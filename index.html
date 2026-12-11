@@ -24,7 +24,8 @@
       background: #04050c;
       color: #f7f6ff;
       overflow-x: hidden;
-      padding-bottom: calc(env(safe-area-inset-bottom, 24px) + 64px);
+      padding-top: var(--app-safe-top, calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px)));
+      padding-bottom: calc(var(--app-safe-bottom, calc(var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 24px)) + var(--tg-content-safe-area-inset-bottom, 0px))) + 64px);
     }
 
     #spaceCanvas {
@@ -579,14 +580,36 @@
     // --- TELEGRAM MINI APP INIT ---
     (function initTelegram() {
       if (!tg) return;
+      function syncSafeAreas() {
+        try {
+          const sa = tg.safeAreaInset || {};
+          const csa = tg.contentSafeAreaInset || {};
+          const top = (sa.top || 0) + (csa.top || 0);
+          const bottom = (sa.bottom || 0) + (csa.bottom || 0);
+          const root = document.documentElement.style;
+          if (top > 0) root.setProperty('--app-safe-top', top + 'px');
+          else if (tg.isFullscreen) root.setProperty('--app-safe-top', 'calc(env(safe-area-inset-top, 44px) + 44px)');
+          else root.setProperty('--app-safe-top', 'env(safe-area-inset-top, 0px)');
+          if (bottom > 0) root.setProperty('--app-safe-bottom', bottom + 'px');
+          else root.setProperty('--app-safe-bottom', 'env(safe-area-inset-bottom, 24px)');
+        } catch {}
+      }
       try {
         tg.ready();
         tg.expand();
+        if (tg.requestFullscreen && !tg.isFullscreen) {
+          try { tg.requestFullscreen(); } catch {}
+        }
         if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+        syncSafeAreas();
         if (tg.onEvent) {
           tg.onEvent('viewportChanged', () => {
             if (!tg.isExpanded) tg.expand();
+            syncSafeAreas();
           });
+          tg.onEvent('fullscreenChanged', syncSafeAreas);
+          tg.onEvent('safeAreaChanged', syncSafeAreas);
+          tg.onEvent('contentSafeAreaChanged', syncSafeAreas);
         }
         if (tg.setHeaderColor) tg.setHeaderColor('#04050c');
         if (tg.setBackgroundColor) tg.setBackgroundColor('#04050c');
