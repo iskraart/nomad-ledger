@@ -464,7 +464,7 @@
           </div>
           <div class="rounded-xl p-2.5 space-y-1" style="background: rgba(10,10,24,0.8); border: 1px solid rgba(173,140,247,0.35);">
             <div class="font-bold" style="color:#cbb2ff;">● Поездки</div>
-            <div style="color:#b8b2d4;">Билеты, отели, бюджет</div>
+            <div style="color:#b8b2d4;">Общие · любые валюты внутри</div>
           </div>
           <div class="rounded-xl p-2.5 space-y-1" style="background: rgba(10,10,24,0.8); border: 1px solid rgba(110,152,247,0.35);">
             <div class="font-bold" style="color:#92b6ff;">● Активы</div>
@@ -516,7 +516,7 @@
   <div id="toast" class="fixed bottom-4 right-4 px-4 py-2.5 rounded-xl text-xs font-bold opacity-0 pointer-events-none transition-opacity duration-200 z-50" style="background: rgba(14,14,30,0.96); border: 1px solid rgba(173,140,247,0.65); color: #efeaff; box-shadow: 0 0 24px rgba(165,128,242,0.32);"></div>
 
   <script>
-    const STORAGE_KEY = 'nomad_orbital_tma_v8';
+    const STORAGE_KEY = 'nomad_orbital_tma_v9';
     const tg = (typeof window !== 'undefined' && window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
 
     // --- TELEGRAM MINI APP INIT ---
@@ -553,6 +553,9 @@
       EUR:  { symbol: '€',    label: 'ЕВРО',    accent: '#cbb2ff' },
       USDT: { symbol: 'USDT', label: 'КРИПТА',  accent: '#f590ba' },
     };
+
+    const CRYPTO_COINS = ['USDT', 'USDC', 'BTC', 'ETH', 'TON', 'SOL', 'BNB', 'CUSTOM'];
+    const STABLE_COINS = new Set(['USDT', 'USDC']);
 
     const ASSET_CLASSES = [
       { id: 'fiat',     label: 'Фиат / Вклады',   color: '#f29e4c' },
@@ -690,15 +693,27 @@
       };
     }
 
+    function getDemoTrips() {
+      return [
+        {
+          id: uid(), title: 'ЕВРОПА / МАРШРУТ', dates: '5 дней · 4 ночи', included: true,
+          items: [
+            { id: uid(), name: 'Авиабилеты',        curr: 'RUB',  qty: 1, price: 24000, paid: true,  note: '' },
+            { id: uid(), name: 'Отель (за ночь)',   curr: 'EUR',  qty: 4, price: 120,   paid: false, note: '' },
+            { id: uid(), name: 'Еда и транспорт',   curr: 'EUR',  qty: 1, price: 250,   paid: false, note: '' },
+            { id: uid(), name: 'eSIM и страховка',  curr: 'USD',  qty: 1, price: 45,    paid: true,  note: '' },
+          ]
+        }
+      ];
+    }
+
     function getEmptyLedger(curr) {
       return {
         periodLabel: curr === 'RUB' ? 'ДЕКАБРЬ 2026' : 'DEC 2026',
-        activeTab: 'income',
         livingFilter: 'all',
         assetFilter: 'all',
         incomes: [],
         living: [],
-        trips: [],
         crypto: []
       };
     }
@@ -706,8 +721,10 @@
     function getDefaultState() {
       return {
         activeCurr: 'RUB',
+        activeTab: 'income',
         sfx: true,
         onboarded: false,
+        trips: [],
         ledgers: {
           RUB:  getEmptyLedger('RUB'),
           USD:  getEmptyLedger('USD'),
@@ -717,15 +734,40 @@
       };
     }
 
+    function normalizeState(p) {
+      const def = getDefaultState();
+      if (!p || !p.ledgers) return def;
+      const mergedTrips = Array.isArray(p.trips) ? p.trips : [];
+      CURRENCY_LIST.forEach(c => {
+        if (!p.ledgers[c]) p.ledgers[c] = def.ledgers[c];
+        // Migrate legacy per-currency trips into shared state.trips
+        if (!Array.isArray(p.trips) && Array.isArray(p.ledgers[c].trips)) {
+          p.ledgers[c].trips.forEach(tr => {
+            mergedTrips.push({
+              ...tr,
+              items: (tr.items || []).map(it => ({ ...it, curr: it.curr || c }))
+            });
+          });
+        }
+        // Normalize crypto coin fields
+        (p.ledgers[c].crypto || []).forEach(a => {
+          if (a.assetClass === 'crypto' && !a.coin) {
+            const sym = String(a.symbol || '').toUpperCase();
+            a.coin = CRYPTO_COINS.includes(sym) ? sym : 'CUSTOM';
+          }
+        });
+      });
+      mergedTrips.forEach(tr => {
+        (tr.items || []).forEach(it => { if (!it.curr || !CURRENCIES[it.curr]) it.curr = 'RUB'; });
+      });
+      return { ...def, ...p, trips: mergedTrips, activeTab: p.activeTab || def.activeTab };
+    }
+
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return getDefaultState();
-        const p = JSON.parse(raw);
-        if (!p || !p.ledgers) return getDefaultState();
-        const def = getDefaultState();
-        CURRENCY_LIST.forEach(c => { if (!p.ledgers[c]) p.ledgers[c] = def.ledgers[c]; });
-        return { ...def, ...p };
+        return normalizeState(JSON.parse(raw));
       } catch {
         return getDefaultState();
       }
@@ -753,7 +795,7 @@
             try {
               const p = JSON.parse(val);
               if (p && p.ledgers) {
-                state = { ...getDefaultState(), ...p };
+                state = normalizeState(p);
                 renderAll();
                 if (state.onboarded) closeOnboarding(false);
               }
@@ -884,19 +926,64 @@
     }
 
     // --- CALCULATIONS ---
-    function computeLedgerStats(ledger) {
+    function flowItemValue(item, currCode) {
+      const amt = Number(item.amount) || 0;
+      if (currCode === 'USDT') {
+        const coin = item.coin || 'USDT';
+        if (!STABLE_COINS.has(coin)) {
+          return amt * (Number(item.rate) || 0);
+        }
+      }
+      return amt;
+    }
+
+    function getTripByCurr(tr) {
+      const byCurr = {};
+      CURRENCY_LIST.forEach(c => { byCurr[c] = 0; });
+      (tr.items || []).forEach(it => {
+        const c = CURRENCIES[it.curr] ? it.curr : 'RUB';
+        byCurr[c] += (Number(it.qty) || 0) * (Number(it.price) || 0);
+      });
+      return byCurr;
+    }
+
+    function formatTripTotals(tr) {
+      const byCurr = getTripByCurr(tr);
+      const parts = CURRENCY_LIST.filter(c => byCurr[c] > 0).map(c => fmtMoney(byCurr[c], c));
+      return parts.length ? parts.join(' · ') : fmtMoney(0, state.activeCurr);
+    }
+
+    function computeLedgerStats(currCode) {
+      const code = typeof currCode === 'string' ? currCode : state.activeCurr;
+      const ledger = state.ledgers[code] || getEmptyLedger(code);
+
       let incTotal = 0, incRec = 0;
-      (ledger.incomes || []).forEach(i => { const v = Number(i.amount) || 0; incTotal += v; if (i.received) incRec += v; });
+      (ledger.incomes || []).forEach(i => {
+        const v = flowItemValue(i, code);
+        incTotal += v;
+        if (i.received) incRec += v;
+      });
 
       let livTotal = 0, livPaid = 0;
-      (ledger.living || []).forEach(l => { const v = Number(l.amount) || 0; livTotal += v; if (l.paid) livPaid += v; });
+      (ledger.living || []).forEach(l => {
+        const v = flowItemValue(l, code);
+        livTotal += v;
+        if (l.paid) livPaid += v;
+      });
 
       let tripsTotal = 0, tripsPaid = 0, activeTrips = 0;
-      (ledger.trips || []).forEach(tr => {
-        let tSum = 0, tPaid = 0;
-        (tr.items || []).forEach(it => { const s = (Number(it.qty) || 0) * (Number(it.price) || 0); tSum += s; if (it.paid) tPaid += s; });
-        tr._sum = tSum; tr._paid = tPaid;
-        if (tr.included) { activeTrips += 1; tripsTotal += tSum; tripsPaid += tPaid; }
+      (state.trips || []).forEach(tr => {
+        if (!tr.included) return;
+        let hasThisCurr = false;
+        (tr.items || []).forEach(it => {
+          const itCurr = CURRENCIES[it.curr] ? it.curr : 'RUB';
+          if (itCurr !== code) return;
+          hasThisCurr = true;
+          const s = (Number(it.qty) || 0) * (Number(it.price) || 0);
+          tripsTotal += s;
+          if (it.paid) tripsPaid += s;
+        });
+        if (hasThisCurr) activeTrips += 1;
       });
 
       const expTotal = livTotal + tripsTotal;
@@ -930,13 +1017,15 @@
 
     function updateMetrics() {
       const L = cur();
-      const s = computeLedgerStats(L);
+      const s = computeLedgerStats(state.activeCurr);
 
       const strip = document.getElementById('walletStrip');
       strip.innerHTML = CURRENCY_LIST.map(code => {
-        const cs = computeLedgerStats(state.ledgers[code]);
+        const cs = computeLedgerStats(code);
         const meta = CURRENCIES[code];
         const active = code === state.activeCurr;
+        const absVal = Math.round(Math.abs(cs.net)).toLocaleString('ru-RU');
+        const sign = cs.net > 0 ? '+' : cs.net < 0 ? '−' : '';
         return `
           <button type="button" data-curr="${code}" class="wallet-card text-left rounded-xl px-2.5 py-2 transition cursor-pointer"
             style="background: ${active ? 'linear-gradient(135deg, rgba(110,152,247,0.22), rgba(165,128,242,0.24))' : 'rgba(9,10,22,0.78)'}; border: 1px solid ${active ? meta.accent : 'rgba(168,148,236,0.22)'};">
@@ -945,7 +1034,7 @@
               <span class="text-[10px]" style="color:${active ? '#ffffff' : '#655f82'};">${active ? '●' : ''}</span>
             </div>
             <div class="font-display text-xs tabular-nums text-white mt-0.5 truncate">
-              ${cs.net > 0 ? '+' : cs.net < 0 ? '−' : ''}${fmtMoney(Math.abs(cs.net), code)}
+              ${sign}${absVal}
             </div>
           </button>
         `;
@@ -953,7 +1042,7 @@
 
       document.getElementById('cntIncome').textContent = L.incomes.length;
       document.getElementById('cntLiving').textContent = L.living.length;
-      document.getElementById('cntTrips').textContent = L.trips.length;
+      document.getElementById('cntTrips').textContent = (state.trips || []).length;
       document.getElementById('cntCrypto').textContent = L.crypto.length;
 
       document.getElementById('sumNetWorth').textContent = fmtMoney(s.cryptoTotal);
@@ -1010,23 +1099,30 @@
         if (savePct > 0) bar.innerHTML += `<div style="width:${savePct}%; background:#6e98f7;" class="h-full transition-all duration-300"></div>`;
       }
 
-      L.trips.forEach(tr => {
+      (state.trips || []).forEach(tr => {
         const el = document.getElementById(`trip-total-${tr.id}`);
-        if (el) el.textContent = fmtMoney(tr._sum || 0);
+        if (el) el.textContent = formatTripTotals(tr);
       });
 
+      const activeTab = state.activeTab || 'income';
       ['income', 'living', 'trips', 'crypto'].forEach(t => {
-        document.getElementById(`panel-${t}`).classList.toggle('hidden', L.activeTab !== t);
+        document.getElementById(`panel-${t}`).classList.toggle('hidden', activeTab !== t);
       });
       document.querySelectorAll('.tab-pill').forEach(b => {
-        b.dataset.active = String(b.dataset.tab === L.activeTab);
+        b.dataset.active = String(b.dataset.tab === activeTab);
       });
+    }
+
+    function coinOptionsHtml(selectedCoin) {
+      const curCoin = selectedCoin || 'USDT';
+      return CRYPTO_COINS.map(co => `<option value="${co}" ${curCoin === co ? 'selected' : ''} style="background:#0c0c1c; color:#f7f6ff;">${co === 'CUSTOM' ? 'Другая...' : co}</option>`).join('');
     }
 
     // --- RENDER INCOMES ---
     function renderIncomes() {
       const L = cur();
       const el = document.getElementById('incomeList');
+      const isCryptoMode = state.activeCurr === 'USDT';
       const sym = CURRENCIES[state.activeCurr].symbol;
       if (L.incomes.length === 0) {
         el.innerHTML = `
@@ -1042,45 +1138,75 @@
       const l1 = state.activeCurr === 'RUB' ? '+5к' : '+100';
       const l2 = state.activeCurr === 'RUB' ? '+10к' : '+500';
 
-      el.innerHTML = L.incomes.map(inc => `
+      el.innerHTML = L.incomes.map(inc => {
+        const coin = inc.coin || 'USDT';
+        const needsRate = isCryptoMode && !STABLE_COINS.has(coin);
+        const usdtVal = flowItemValue(inc, state.activeCurr);
+        return `
         <div class="cyber-panel rounded-2xl p-4 flex flex-col gap-3" style="--glow: ${inc.received ? 'rgba(242,158,76,0.28)' : 'rgba(110,152,247,0.18)'};">
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-center gap-2.5 flex-1 min-w-0">
-              <button type="button" data-inc-toggle="${inc.id}"
+              <button type="button" data-inc-toggle="${inc.id}" title="Отметить как зачисленный"
                 class="w-7 h-7 rounded-xl border flex items-center justify-center shrink-0 text-xs font-bold transition cursor-pointer"
                 style="border-color: ${inc.received ? '#f29e4c' : 'rgba(168,148,236,0.35)'}; background: ${inc.received ? 'rgba(242,158,76,0.24)' : 'rgba(12,12,26,0.8)'}; color: ${inc.received ? '#ffdfb8' : '#b8b2d4'};">
                 ${inc.received ? '✓' : '○'}
               </button>
               <div class="flex-1 min-w-0">
-                <input type="text" data-inc-field="name" data-inc-id="${inc.id}" value="${esc(inc.name)}" placeholder="Источник дохода"
-                  class="inline-input w-full px-1.5 py-0.5 text-sm font-bold text-white" />
-                <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+                <input type="text" data-inc-field="name" data-inc-id="${inc.id}" value="${esc(inc.name)}" placeholder="Название (напр. клиент, зарплата)"
+                  class="inline-input w-full px-2 py-1 text-sm font-bold text-white" style="border-color: rgba(168,148,236,0.2);" />
+                <div class="flex items-center gap-2 mt-1.5 flex-wrap">
                   <select data-inc-field="type" data-inc-id="${inc.id}" class="rounded-lg px-2 py-0.5 text-xs focus:outline-none cursor-pointer" style="background: rgba(8,8,20,0.85); border: 1px solid rgba(168,148,236,0.24); color: #b7caf7;">
                     ${['Регулярный', 'Переменный', 'Пассивный', 'Разовый'].map(t => `<option value="${t}" ${inc.type === t ? 'selected' : ''} style="background:#0c0c1c;">${t}</option>`).join('')}
                   </select>
-                  <span class="text-xs" style="color: ${inc.received ? '#ffbe73' : '#92b6ff'};">${inc.received ? '● НА СЧЁТЕ' : '◌ ПЛАН'}</span>
+                  <span class="text-xs" style="color: ${inc.received ? '#ffbe73' : '#92b6ff'};">${inc.received ? '● На счёте' : '◌ План'}</span>
                 </div>
               </div>
             </div>
             <button type="button" data-inc-del="${inc.id}" class="w-7 h-7 rounded-lg text-xs hover:bg-white/5 flex items-center justify-center shrink-0 cursor-pointer" style="color:#9d97bd;">✕</button>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
-            <div class="flex items-center gap-1.5 rounded-xl px-3 py-1.5" style="background: rgba(8,8,20,0.9); border: 1px solid rgba(242,158,76,0.38);">
-              <input type="number" min="0" step="any" data-inc-field="amount" data-inc-id="${inc.id}" value="${inc.amount}"
-                class="font-display w-32 bg-transparent text-sm tabular-nums focus:outline-none" style="color:#ffbe73;" />
-              <span class="text-xs" style="color:#c99259;">${sym}</span>
+          <div class="space-y-2 pt-2 border-t border-white/10">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5" style="background: rgba(8,8,20,0.9); border: 1px solid rgba(242,158,76,0.38);">
+                <input type="number" min="0" step="any" data-inc-field="amount" data-inc-id="${inc.id}" value="${inc.amount || ''}" placeholder="0"
+                  class="font-display w-24 sm:w-28 bg-transparent text-sm tabular-nums focus:outline-none" style="color:#ffbe73;" />
+                ${isCryptoMode ? `
+                  <select data-inc-field="coin" data-inc-id="${inc.id}" class="rounded-lg px-1.5 py-0.5 text-xs font-bold focus:outline-none cursor-pointer" style="background: rgba(242,158,76,0.16); border: 1px solid rgba(242,158,76,0.45); color:#ffdfb8;">
+                    ${coinOptionsHtml(coin)}
+                  </select>
+                ` : `<span class="text-xs" style="color:#c99259;">${sym}</span>`}
+              </div>
+
+              ${!needsRate ? `
+                <div class="flex items-center gap-1">
+                  <button type="button" data-inc-boost="${inc.id}" data-boost="${b1}" class="cyber-btn px-2 py-1 rounded-lg text-xs cursor-pointer" style="color:#ffbe73;">${l1}</button>
+                  <button type="button" data-inc-boost="${inc.id}" data-boost="${b2}" class="cyber-btn px-2 py-1 rounded-lg text-xs cursor-pointer" style="color:#92b6ff;">${l2}</button>
+                </div>
+              ` : `
+                <span id="inc-usdt-${inc.id}" class="font-display text-xs tabular-nums" style="color:#ffbe73;">= ${fmtMoney(usdtVal, 'USDT')}</span>
+              `}
             </div>
-            <div class="flex items-center gap-1">
-              <button type="button" data-inc-boost="${inc.id}" data-boost="${b1}" class="cyber-btn px-2 py-1 rounded-lg text-xs cursor-pointer" style="color:#ffbe73;">${l1}</button>
-              <button type="button" data-inc-boost="${inc.id}" data-boost="${b2}" class="cyber-btn px-2 py-1 rounded-lg text-xs cursor-pointer" style="color:#92b6ff;">${l2}</button>
-            </div>
+
+            ${needsRate ? `
+              <div class="flex items-center gap-2 flex-wrap">
+                ${coin === 'CUSTOM' ? `
+                  <input type="text" data-inc-field="customCoin" data-inc-id="${inc.id}" value="${esc(inc.customCoin || '')}" placeholder="Тикер (напр. NOT)"
+                    class="rounded-lg px-2 py-1 text-xs uppercase text-white focus:outline-none w-28" style="background: rgba(8,8,20,0.9); border: 1px solid rgba(168,148,236,0.28);" />
+                ` : ''}
+                <label class="flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs" style="background: rgba(8,8,20,0.9); border: 1px solid rgba(168,148,236,0.24); color:#9d97bd;">
+                  <span>Курс 1 ${coin === 'CUSTOM' ? (esc(inc.customCoin) || 'шт') : coin} =</span>
+                  <input type="number" min="0" step="any" data-inc-field="rate" data-inc-id="${inc.id}" value="${inc.rate || ''}" placeholder="0"
+                    class="w-20 bg-transparent font-bold text-right focus:outline-none" style="color:#b7caf7;" />
+                  <span>USDT</span>
+                </label>
+              </div>
+            ` : ''}
           </div>
 
           <input type="text" data-inc-field="note" data-inc-id="${inc.id}" value="${esc(inc.note || '')}" placeholder="Заметка..."
             class="inline-input w-full px-2 py-1 text-xs" style="color:#b8b2d4;" />
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
 
       updateMetrics();
     }
@@ -1099,6 +1225,7 @@
 
       const listEl = document.getElementById('livingList');
       const filtered = L.living.filter(l => L.livingFilter === 'all' || l.cat === L.livingFilter);
+      const isCryptoMode = state.activeCurr === 'USDT';
       const sym = CURRENCIES[state.activeCurr].symbol;
 
       if (filtered.length === 0) {
@@ -1112,37 +1239,58 @@
 
       listEl.innerHTML = filtered.map(item => {
         const catObj = LIVING_CATS.find(c => c.id === item.cat) || LIVING_CATS[6];
+        const coin = item.coin || 'USDT';
+        const needsRate = isCryptoMode && !STABLE_COINS.has(coin);
+        const usdtVal = flowItemValue(item, state.activeCurr);
         return `
-          <div class="p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 hover:bg-white/[0.03] transition">
-            <div class="flex items-center gap-2.5 flex-1 min-w-0">
-              <button type="button" data-liv-toggle="${item.id}"
-                class="w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 text-xs font-bold transition cursor-pointer"
-                style="border-color: ${item.paid ? '#e66c9f' : 'rgba(168,148,236,0.35)'}; background: ${item.paid ? 'rgba(230,108,159,0.24)' : 'transparent'}; color: #ffd4e6;">
-                ${item.paid ? '✓' : ''}
-              </button>
-              <div class="flex-1 min-w-0">
-                <input type="text" data-liv-field="name" data-liv-id="${item.id}" value="${esc(item.name)}" placeholder="Статья расхода"
-                  class="inline-input w-full px-1.5 py-0.5 text-sm font-semibold ${item.paid ? 'line-through opacity-60' : ''}" />
-                <div class="flex items-center gap-2 mt-0.5 flex-wrap">
-                  <span class="w-2 h-2 rounded-full shrink-0" style="background:${catObj.color};"></span>
-                  <select data-liv-field="cat" data-liv-id="${item.id}" class="bg-transparent text-xs focus:outline-none cursor-pointer" style="color:#b8b2d4;">
-                    ${LIVING_CATS.map(c => `<option value="${c.id}" ${item.cat === c.id ? 'selected' : ''} style="background:#0c0c1c; color:#f7f6ff;">${c.label}</option>`).join('')}
-                  </select>
-                  <span style="color:#544e73;">·</span>
-                  <input type="text" data-liv-field="note" data-liv-id="${item.id}" value="${esc(item.note || '')}" placeholder="заметка..."
-                    class="inline-input flex-1 min-w-0 px-1 py-0.5 text-xs" style="color:#aba5c9;" />
+          <div class="p-3 sm:p-4 flex flex-col gap-2.5 hover:bg-white/[0.03] transition">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3">
+              <div class="flex items-center gap-2.5 flex-1 min-w-0">
+                <button type="button" data-liv-toggle="${item.id}"
+                  class="w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 text-xs font-bold transition cursor-pointer"
+                  style="border-color: ${item.paid ? '#e66c9f' : 'rgba(168,148,236,0.35)'}; background: ${item.paid ? 'rgba(230,108,159,0.24)' : 'transparent'}; color: #ffd4e6;">
+                  ${item.paid ? '✓' : ''}
+                </button>
+                <div class="flex-1 min-w-0">
+                  <input type="text" data-liv-field="name" data-liv-id="${item.id}" value="${esc(item.name)}" placeholder="Название расхода..."
+                    class="inline-input w-full px-1.5 py-0.5 text-sm font-semibold ${item.paid ? 'line-through opacity-60' : ''}" />
+                  <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+                    <span class="w-2 h-2 rounded-full shrink-0" style="background:${catObj.color};"></span>
+                    <select data-liv-field="cat" data-liv-id="${item.id}" class="bg-transparent text-xs focus:outline-none cursor-pointer" style="color:#b8b2d4;">
+                      ${LIVING_CATS.map(c => `<option value="${c.id}" ${item.cat === c.id ? 'selected' : ''} style="background:#0c0c1c; color:#f7f6ff;">${c.label}</option>`).join('')}
+                    </select>
+                    <span style="color:#544e73;">·</span>
+                    <input type="text" data-liv-field="note" data-liv-id="${item.id}" value="${esc(item.note || '')}" placeholder="заметка..."
+                      class="inline-input flex-1 min-w-0 px-1 py-0.5 text-xs" style="color:#aba5c9;" />
+                  </div>
                 </div>
+              </div>
+
+              <div class="flex items-center justify-between sm:justify-end gap-2 pl-8 sm:pl-0">
+                <div class="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5" style="background: rgba(8,8,20,0.88); border: 1px solid rgba(230,108,159,0.34);">
+                  <input type="number" min="0" step="any" data-liv-field="amount" data-liv-id="${item.id}" value="${item.amount || ''}" placeholder="0"
+                    class="font-display w-24 text-xs sm:text-sm text-right bg-transparent focus:outline-none" style="color:#f590ba;" />
+                  ${isCryptoMode ? `
+                    <select data-liv-field="coin" data-liv-id="${item.id}" class="rounded-md px-1 py-0.5 text-xs font-bold focus:outline-none cursor-pointer" style="background: rgba(230,108,159,0.18); border: 1px solid rgba(230,108,159,0.45); color:#ffd4e6;">
+                      ${coinOptionsHtml(coin)}
+                    </select>
+                  ` : `<span class="text-xs" style="color:#b8b2d4;">${sym}</span>`}
+                </div>
+                <button type="button" data-liv-del="${item.id}" class="w-7 h-7 rounded-lg text-xs hover:bg-white/5 cursor-pointer" style="color:#9d97bd;">✕</button>
               </div>
             </div>
 
-            <div class="flex items-center justify-between sm:justify-end gap-2 pl-8 sm:pl-0">
-              <div class="flex items-center gap-1 rounded-xl px-2.5 py-1.5" style="background: rgba(8,8,20,0.88); border: 1px solid rgba(230,108,159,0.34);">
-                <input type="number" min="0" step="any" data-liv-field="amount" data-liv-id="${item.id}" value="${item.amount}"
-                  class="font-display w-28 text-xs sm:text-sm text-right bg-transparent focus:outline-none" style="color:#f590ba;" />
-                <span class="text-xs" style="color:#b8b2d4;">${sym}</span>
+            ${needsRate ? `
+              <div class="flex items-center justify-between gap-2 pl-8 flex-wrap text-xs">
+                <label class="flex items-center gap-1.5 rounded-lg px-2 py-1" style="background: rgba(8,8,20,0.88); border: 1px solid rgba(168,148,236,0.24); color:#9d97bd;">
+                  <span>Курс 1 ${coin === 'CUSTOM' ? 'шт' : coin} =</span>
+                  <input type="number" min="0" step="any" data-liv-field="rate" data-liv-id="${item.id}" value="${item.rate || ''}" placeholder="0"
+                    class="w-20 bg-transparent font-bold text-right focus:outline-none" style="color:#b7caf7;" />
+                  <span>USDT</span>
+                </label>
+                <span id="liv-usdt-${item.id}" class="font-display tabular-nums" style="color:#f590ba;">= ${fmtMoney(usdtVal, 'USDT')}</span>
               </div>
-              <button type="button" data-liv-del="${item.id}" class="w-7 h-7 rounded-lg text-xs hover:bg-white/5 cursor-pointer" style="color:#9d97bd;">✕</button>
-            </div>
+            ` : ''}
           </div>
         `;
       }).join('');
@@ -1150,82 +1298,82 @@
       updateMetrics();
     }
 
-    // --- RENDER TRIPS ---
+    // --- RENDER TRIPS (SHARED MULTI-CURRENCY) ---
     function renderTrips() {
-      const L = cur();
       const container = document.getElementById('tripsContainer');
-      const sym = CURRENCIES[state.activeCurr].symbol;
+      const trips = state.trips || [];
 
-      if (L.trips.length === 0) {
+      if (trips.length === 0) {
         container.innerHTML = `
           <div class="cyber-panel rounded-2xl p-6 text-center space-y-2.5">
-            <div class="text-xs" style="color:#b8b2d4;">Поездок в ${state.activeCurr} пока нет</div>
+            <div class="text-xs" style="color:#b8b2d4;">Поездок пока нет — внутри одной поездки можно комбинировать ₽, $, €, USDT</div>
             <button type="button" onclick="document.getElementById('addTripBtn').click()" class="cyber-btn px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer" style="color:#cbb2ff;">+ Добавить поездку</button>
           </div>`;
         updateMetrics(); return;
       }
 
-      container.innerHTML = L.trips.map((tr, idx) => {
-        const tripSum = tr.items.reduce((acc, it) => acc + (Number(it.qty) || 0) * (Number(it.price) || 0), 0);
+      container.innerHTML = trips.map((tr, idx) => {
         const code = String(idx + 1).padStart(2, '0');
         return `
           <article class="cyber-panel rounded-2xl overflow-hidden transition ${tr.included ? '' : 'opacity-65'}" style="--glow: ${tr.included ? 'rgba(173,140,247,0.28)' : 'rgba(110,152,247,0.10)'};">
-            <div class="p-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
-              <div class="flex items-center gap-3 flex-1 min-w-0">
-                <button type="button" data-trip-include="${tr.id}"
-                  class="w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 text-xs font-bold transition cursor-pointer"
-                  style="border-color: ${tr.included ? '#ad8cf7' : 'rgba(168,148,236,0.3)'}; background: ${tr.included ? 'rgba(165,128,242,0.24)' : 'rgba(8,8,20,0.8)'}; color: ${tr.included ? '#e8deff' : '#9d97bd'};">
-                  ${code}
-                </button>
-                <div class="flex-1 min-w-0">
-                  <input type="text" data-trip-field="title" data-trip-id="${tr.id}" value="${esc(tr.title)}" placeholder="НАЗВАНИЕ МИССИИ"
-                    class="inline-input font-heading w-full px-1.5 py-0.5 text-sm uppercase text-white" />
-                  <div class="flex items-center gap-2 mt-0.5">
-                    <span class="text-xs" style="color: ${tr.included ? '#cbb2ff' : '#9d97bd'};">${tr.included ? '● В ОРБИТЕ' : '◌ ЧЕРНОВИК'}</span>
-                    <span style="color:#544e73;">·</span>
-                    <input type="text" data-trip-field="dates" data-trip-id="${tr.id}" value="${esc(tr.dates || '')}" placeholder="даты / дней..."
-                      class="inline-input flex-1 min-w-0 px-1 py-0.5 text-xs" style="color:#b8b2d4;" />
+            <div class="p-4 border-b border-white/10 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5 flex-1 min-w-0">
+                  <button type="button" data-trip-include="${tr.id}" title="Включить или исключить из баланса"
+                    class="w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 text-xs font-bold transition cursor-pointer"
+                    style="border-color: ${tr.included ? '#ad8cf7' : 'rgba(168,148,236,0.3)'}; background: ${tr.included ? 'rgba(165,128,242,0.24)' : 'rgba(8,8,20,0.8)'}; color: ${tr.included ? '#e8deff' : '#9d97bd'};">
+                    ${code}
+                  </button>
+                  <div class="flex-1 min-w-0">
+                    <input type="text" data-trip-field="title" data-trip-id="${tr.id}" value="${esc(tr.title)}" placeholder="Куда едем? (напр. Лиссабон)"
+                      class="inline-input font-heading w-full px-1.5 py-0.5 text-sm uppercase text-white" style="border-color: rgba(168,148,236,0.2);" />
+                    <div class="flex items-center gap-2 mt-1">
+                      <span class="text-xs shrink-0" style="color: ${tr.included ? '#cbb2ff' : '#9d97bd'};">${tr.included ? '● В балансе' : '◌ Черновик'}</span>
+                      <span style="color:#544e73;">·</span>
+                      <input type="text" data-trip-field="dates" data-trip-id="${tr.id}" value="${esc(tr.dates || '')}" placeholder="даты / дней..."
+                        class="inline-input flex-1 min-w-0 px-1 py-0.5 text-xs" style="color:#b8b2d4;" />
+                    </div>
                   </div>
                 </div>
+                <button type="button" data-trip-del="${tr.id}" class="w-7 h-7 rounded-lg text-xs hover:bg-white/5 cursor-pointer shrink-0" style="color:#9d97bd;">✕</button>
               </div>
 
-              <div class="flex items-center gap-2.5">
-                <span id="trip-total-${tr.id}" class="font-display text-sm tabular-nums" style="color: #cbb2ff;">${fmtMoney(tripSum)}</span>
-                <button type="button" data-trip-add-item="${tr.id}" class="cyber-btn px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer">+ СТАТЬЯ</button>
-                <button type="button" data-trip-del="${tr.id}" class="w-7 h-7 rounded-lg text-xs hover:bg-white/5 cursor-pointer" style="color:#9d97bd;">✕</button>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
+                <span id="trip-total-${tr.id}" class="font-display text-xs sm:text-sm tabular-nums" style="color: #cbb2ff;">${formatTripTotals(tr)}</span>
+                <button type="button" data-trip-add-item="${tr.id}" class="cyber-btn px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer">+ Статья</button>
               </div>
             </div>
 
             <div class="divide-y divide-white/5">
-              ${tr.items.length === 0 ? `<div class="p-4 text-xs" style="color:#9d97bd;">Добавьте билеты, жильё, трансфер или рестораны.</div>` : tr.items.map(it => {
+              ${tr.items.length === 0 ? `<div class="p-4 text-xs" style="color:#9d97bd;">Добавьте билеты, отель, еду или трансфер — для каждой статьи можно выбрать свою валюту.</div>` : tr.items.map(it => {
+                const itCurr = CURRENCIES[it.curr] ? it.curr : 'RUB';
                 const rowSum = (Number(it.qty) || 0) * (Number(it.price) || 0);
                 return `
-                  <div class="px-3 sm:px-4 py-2.5 flex flex-col sm:flex-row sm:items-center gap-2 hover:bg-white/[0.03] transition">
-                    <div class="flex items-center gap-2.5 flex-1 min-w-0">
+                  <div class="px-3 sm:px-4 py-2.5 flex flex-col gap-2 hover:bg-white/[0.03] transition">
+                    <div class="flex items-center gap-2.5">
                       <button type="button" data-ti-toggle="${tr.id}:${it.id}"
                         class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 text-xs font-bold cursor-pointer"
                         style="border-color: ${it.paid ? '#6e98f7' : 'rgba(168,148,236,0.32)'}; background: ${it.paid ? 'rgba(110,152,247,0.24)' : 'transparent'}; color: #b7caf7;">
                         ${it.paid ? '✓' : ''}
                       </button>
-                      <div class="flex-1 min-w-0">
-                        <input type="text" data-ti-field="name" data-ti-key="${tr.id}:${it.id}" value="${esc(it.name)}" placeholder="Статья поездки"
-                          class="inline-input w-full px-1.5 py-0.5 text-sm font-semibold ${it.paid ? 'line-through opacity-60' : ''}" />
-                        <input type="text" data-ti-field="note" data-ti-key="${tr.id}:${it.id}" value="${esc(it.note || '')}" placeholder="заметка..."
-                          class="inline-input w-full px-1.5 py-0.5 text-xs" style="color:#aba5c9;" />
-                      </div>
+                      <input type="text" data-ti-field="name" data-ti-key="${tr.id}:${it.id}" value="${esc(it.name)}" placeholder="Статья (билеты, отель...)"
+                        class="inline-input flex-1 min-w-0 px-1.5 py-0.5 text-sm font-semibold ${it.paid ? 'line-through opacity-60' : ''}" />
+                      <button type="button" data-ti-del="${tr.id}:${it.id}" class="w-6 h-6 rounded text-xs hover:bg-white/5 cursor-pointer shrink-0" style="color:#9d97bd;">✕</button>
                     </div>
 
-                    <div class="flex items-center justify-between sm:justify-end gap-1.5 pl-7 sm:pl-0">
-                      <input type="number" min="0" step="any" data-ti-field="qty" data-ti-key="${tr.id}:${it.id}" value="${it.qty}"
-                        class="w-12 text-xs font-bold text-right rounded-lg px-1.5 py-1 focus:outline-none text-white" style="background: rgba(8,8,20,0.88); border: 1px solid rgba(168,148,236,0.24);" />
-                      <span class="text-xs" style="color:#7e789c;">×</span>
-                      <div class="flex items-center gap-1 rounded-lg px-2 py-1" style="background: rgba(8,8,20,0.88); border: 1px solid rgba(168,148,236,0.24);">
-                        <input type="number" min="0" step="any" data-ti-field="price" data-ti-key="${tr.id}:${it.id}" value="${it.price}"
-                          class="w-20 text-xs font-bold text-right bg-transparent focus:outline-none" style="color:#b7caf7;" />
-                        <span class="text-xs" style="color:#aba5c9;">${sym}</span>
+                    <div class="flex flex-wrap items-center justify-between gap-1.5 pl-7">
+                      <div class="flex items-center gap-1.5">
+                        <input type="number" min="0" step="any" data-ti-field="qty" data-ti-key="${tr.id}:${it.id}" value="${it.qty || ''}" placeholder="1"
+                          class="w-11 text-xs font-bold text-right rounded-lg px-1.5 py-1 focus:outline-none text-white" style="background: rgba(8,8,20,0.88); border: 1px solid rgba(168,148,236,0.24);" />
+                        <span class="text-xs" style="color:#7e789c;">×</span>
+                        <input type="number" min="0" step="any" data-ti-field="price" data-ti-key="${tr.id}:${it.id}" value="${it.price || ''}" placeholder="0"
+                          class="w-20 text-xs font-bold text-right rounded-lg px-2 py-1 focus:outline-none" style="background: rgba(8,8,20,0.88); border: 1px solid rgba(168,148,236,0.24); color:#b7caf7;" />
+                        <select data-ti-field="curr" data-ti-key="${tr.id}:${it.id}" class="rounded-lg px-1.5 py-1 text-xs font-bold focus:outline-none cursor-pointer"
+                          style="background: rgba(165,128,242,0.18); border: 1px solid ${CURRENCIES[itCurr].accent}88; color:${CURRENCIES[itCurr].accent};">
+                          ${CURRENCY_LIST.map(c => `<option value="${c}" ${itCurr === c ? 'selected' : ''} style="background:#0c0c1c; color:#f7f6ff;">${CURRENCIES[c].symbol}</option>`).join('')}
+                        </select>
                       </div>
-                      <span id="ti-sum-${it.id}" class="font-display w-28 text-right text-xs tabular-nums text-white shrink-0">${fmtMoney(rowSum)}</span>
-                      <button type="button" data-ti-del="${tr.id}:${it.id}" class="w-6 h-6 rounded text-xs hover:bg-white/5 cursor-pointer" style="color:#9d97bd;">✕</button>
+                      <span id="ti-sum-${it.id}" class="font-display text-xs tabular-nums text-white shrink-0">${fmtMoney(rowSum, itCurr)}</span>
                     </div>
                   </div>
                 `;
@@ -1243,7 +1391,7 @@
       const L = cur();
       const filterBar = document.getElementById('assetFilterBar');
       const curFilter = L.assetFilter || 'all';
-      const allFilters = [{ id: 'all', label: 'ВСЕ АКТИВЫ', color: '#92b6ff' }, ...ASSET_CLASSES];
+      const allFilters = [{ id: 'all', label: 'ВСЕ', color: '#92b6ff' }, ...ASSET_CLASSES];
       filterBar.innerHTML = allFilters.map(f => `
         <button type="button" data-asset-filter="${f.id}" data-active="${curFilter === f.id}"
           class="chip-filter px-2.5 py-1 rounded-full text-xs whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5">
@@ -1265,43 +1413,72 @@
       }
 
       el.innerHTML = list.map(c => {
-        const clsObj = ASSET_CLASSES.find(a => a.id === (c.assetClass || 'crypto')) || ASSET_CLASSES[1];
+        const cls = c.assetClass || 'crypto';
+        const clsObj = ASSET_CLASSES.find(a => a.id === cls) || ASSET_CLASSES[1];
+        const isCryptoAsset = cls === 'crypto';
+        const isStocks = cls === 'stocks';
+        const coin = c.coin || 'USDT';
+        const isStableInUsdt = isCryptoAsset && STABLE_COINS.has(coin) && state.activeCurr === 'USDT';
+        const isSimpleSum = !isCryptoAsset && !isStocks;
         const val = (Number(c.qty) || 0) * (Number(c.price) || 0);
+        const coinLabel = coin === 'CUSTOM' ? (esc(c.symbol) || 'монета') : coin;
+
         return `
           <div class="cyber-panel rounded-2xl p-4 flex flex-col gap-3" style="--glow: ${clsObj.color}38;">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2.5 flex-1 min-w-0">
-                <button type="button" data-cr-shield="${c.id}"
+                <button type="button" data-cr-shield="${c.id}" title="Учитывать в ликвидной подушке"
                   class="w-7 h-7 rounded-xl border flex items-center justify-center shrink-0 text-xs font-bold transition cursor-pointer"
                   style="border-color: ${c.inShield ? clsObj.color : 'rgba(168,148,236,0.32)'}; background: ${c.inShield ? clsObj.color + '33' : 'rgba(10,10,24,0.8)'}; color: ${c.inShield ? '#ffffff' : '#9d97bd'};">
                   ${c.inShield ? '✓' : '○'}
                 </button>
                 <div class="flex-1 min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
-                    <input type="text" data-cr-field="symbol" data-cr-id="${c.id}" value="${esc(c.symbol)}" placeholder="НАЗВАНИЕ / ТИКЕР"
-                      class="inline-input font-heading flex-1 min-w-[90px] px-1.5 py-0.5 text-xs sm:text-sm uppercase text-white" />
-                    <select data-cr-field="assetClass" data-cr-id="${c.id}" class="rounded-lg px-2 py-0.5 text-xs focus:outline-none cursor-pointer" style="background: rgba(8,8,20,0.85); border: 1px solid ${clsObj.color}66; color: ${clsObj.color};">
-                      ${ASSET_CLASSES.map(ac => `<option value="${ac.id}" ${(c.assetClass || 'crypto') === ac.id ? 'selected' : ''} style="background:#0c0c1c; color:#f7f6ff;">${ac.label}</option>`).join('')}
+                    ${isCryptoAsset ? `
+                      <select data-cr-field="coin" data-cr-id="${c.id}" class="rounded-lg px-2.5 py-1 text-xs font-bold uppercase focus:outline-none cursor-pointer"
+                        style="background: rgba(110,152,247,0.2); border: 1px solid rgba(146,182,255,0.55); color: #ffffff;">
+                        ${coinOptionsHtml(coin)}
+                      </select>
+                      ${coin === 'CUSTOM' ? `
+                        <input type="text" data-cr-field="symbol" data-cr-id="${c.id}" value="${esc(c.symbol)}" placeholder="Тикер..."
+                          class="rounded-lg px-2 py-1 text-xs font-bold uppercase text-white focus:outline-none w-24" style="background: rgba(8,8,20,0.9); border: 1px solid rgba(168,148,236,0.35);" />
+                      ` : ''}
+                    ` : `
+                      <input type="text" data-cr-field="symbol" data-cr-id="${c.id}" value="${esc(c.symbol)}" placeholder="${isStocks ? 'Тикер (напр. S&P 500)' : 'Название (напр. вклад, счёт)'}"
+                        class="inline-input flex-1 min-w-[110px] px-2 py-1 text-xs sm:text-sm font-bold text-white" style="border-color: rgba(168,148,236,0.2);" />
+                    `}
+                    <select data-cr-field="assetClass" data-cr-id="${c.id}" class="rounded-lg px-2 py-1 text-xs focus:outline-none cursor-pointer" style="background: rgba(8,8,20,0.85); border: 1px solid ${clsObj.color}66; color: ${clsObj.color};">
+                      ${ASSET_CLASSES.map(ac => `<option value="${ac.id}" ${cls === ac.id ? 'selected' : ''} style="background:#0c0c1c; color:#f7f6ff;">${ac.label}</option>`).join('')}
                     </select>
                   </div>
-                  <div class="text-xs mt-0.5" style="color: ${c.inShield ? '#92b6ff' : '#9d97bd'};">${c.inShield ? '● ЛИКВИДНО · В ПОДУШКЕ RUNWAY' : '◌ ДОЛГОСРОК · В КАПИТАЛЕ'}</div>
+                  <div class="text-xs mt-1" style="color: ${c.inShield ? '#92b6ff' : '#9d97bd'};">${c.inShield ? '● В подушке (Runway)' : '◌ Долгосрок'}</div>
                 </div>
               </div>
               <button type="button" data-cr-del="${c.id}" class="w-7 h-7 rounded-lg text-xs hover:bg-white/5 flex items-center justify-center shrink-0 cursor-pointer" style="color:#9d97bd;">✕</button>
             </div>
 
-            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/10">
-              <label class="rounded-xl px-2.5 py-1.5 flex flex-col" style="background: rgba(8,8,20,0.9); border: 1px solid rgba(168,148,236,0.24);">
-                <span class="text-xs" style="color:#9d97bd;">КОЛ-ВО / ШТ</span>
-                <input type="number" min="0" step="any" data-cr-field="qty" data-cr-id="${c.id}" value="${c.qty}"
-                  class="bg-transparent text-xs sm:text-sm font-bold tabular-nums text-white focus:outline-none w-full" />
-              </label>
-              <label class="rounded-xl px-2.5 py-1.5 flex flex-col" style="background: rgba(8,8,20,0.9); border: 1px solid rgba(168,148,236,0.24);">
-                <span class="text-xs" style="color:#9d97bd;">ЦЕНА / СУММА (${sym})</span>
-                <input type="number" min="0" step="any" data-cr-field="price" data-cr-id="${c.id}" value="${c.price}"
-                  class="bg-transparent text-xs sm:text-sm font-bold tabular-nums focus:outline-none w-full" style="color:#b7caf7;" />
-              </label>
-            </div>
+            ${(isStableInUsdt || isSimpleSum) ? `
+              <div class="pt-2 border-t border-white/10">
+                <label class="rounded-xl px-3 py-1.5 flex items-center justify-between gap-2" style="background: rgba(8,8,20,0.9); border: 1px solid rgba(168,148,236,0.28);">
+                  <span class="text-xs" style="color:#9d97bd;">Сумма (${isStableInUsdt ? coin : sym})</span>
+                  <input type="number" min="0" step="any" data-cr-field="${isStableInUsdt ? 'qty' : 'price'}" data-cr-id="${c.id}" value="${(isStableInUsdt ? c.qty : c.price) || ''}" placeholder="0"
+                    class="font-display bg-transparent text-sm text-right tabular-nums focus:outline-none w-32" style="color:#b7caf7;" />
+                </label>
+              </div>
+            ` : `
+              <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/10">
+                <label class="rounded-xl px-2.5 py-1.5 flex flex-col" style="background: rgba(8,8,20,0.9); border: 1px solid rgba(168,148,236,0.24);">
+                  <span class="text-xs" style="color:#9d97bd;">Кол-во (${isCryptoAsset ? coinLabel : 'шт'})</span>
+                  <input type="number" min="0" step="any" data-cr-field="qty" data-cr-id="${c.id}" value="${c.qty || ''}" placeholder="0"
+                    class="bg-transparent text-xs sm:text-sm font-bold tabular-nums text-white focus:outline-none w-full" />
+                </label>
+                <label class="rounded-xl px-2.5 py-1.5 flex flex-col" style="background: rgba(8,8,20,0.9); border: 1px solid rgba(168,148,236,0.24);">
+                  <span class="text-xs" style="color:#9d97bd;">Цена за 1 (${sym})</span>
+                  <input type="number" min="0" step="any" data-cr-field="price" data-cr-id="${c.id}" value="${c.price || ''}" placeholder="0"
+                    class="bg-transparent text-xs sm:text-sm font-bold tabular-nums focus:outline-none w-full" style="color:#b7caf7;" />
+                </label>
+              </div>
+            `}
 
             <div class="flex items-center justify-between gap-2">
               <input type="text" data-cr-field="wallet" data-cr-id="${c.id}" value="${esc(c.wallet || '')}" placeholder="Кошелёк, банк, брокер..."
@@ -1344,21 +1521,34 @@
     // Income
     document.getElementById('addIncomeBtn').addEventListener('click', (e) => {
       playSfx('powerup'); haptic('success'); spawnBurst(e.clientX, e.clientY, '#f29e4c');
-      cur().incomes.unshift({ id: uid(), name: 'Новый источник', type: 'Переменный', amount: 0, received: false, note: '' });
-      saveState(); renderIncomes(); showToast('ИСТОЧНИК ДОБАВЛЕН');
+      cur().incomes.unshift({ id: uid(), name: '', type: 'Переменный', amount: 0, coin: 'USDT', rate: 1, customCoin: '', received: false, note: '' });
+      saveState(); renderIncomes(); showToast('Доход добавлен');
     });
     document.getElementById('incomeList').addEventListener('input', (e) => {
       const t = e.target;
       const inc = cur().incomes.find(x => x.id === t.dataset.incId);
       if (!inc || !t.dataset.incField) return;
-      inc[t.dataset.incField] = t.dataset.incField === 'amount' ? Math.max(0, Number(t.value) || 0) : t.value;
+      const f = t.dataset.incField;
+      if (f === 'amount' || f === 'rate') {
+        inc[f] = Math.max(0, Number(t.value) || 0);
+        const uEl = document.getElementById(`inc-usdt-${inc.id}`);
+        if (uEl) uEl.textContent = '= ' + fmtMoney(flowItemValue(inc, state.activeCurr), 'USDT');
+      } else {
+        inc[f] = t.value;
+      }
       saveState(); updateMetrics();
     });
     document.getElementById('incomeList').addEventListener('change', (e) => {
       const t = e.target;
+      const inc = cur().incomes.find(x => x.id === t.dataset.incId);
+      if (!inc) return;
       if (t.dataset.incField === 'type') {
-        const inc = cur().incomes.find(x => x.id === t.dataset.incId);
-        if (inc) { inc.type = t.value; saveState(); playSfx('click'); }
+        inc.type = t.value; saveState(); playSfx('click');
+      } else if (t.dataset.incField === 'coin') {
+        inc.coin = t.value;
+        if (STABLE_COINS.has(inc.coin)) inc.rate = 1;
+        else if (!inc.rate || inc.rate === 1) inc.rate = 0;
+        saveState(); playSfx('click'); renderIncomes();
       }
     });
     document.getElementById('incomeList').addEventListener('click', (e) => {
@@ -1388,7 +1578,7 @@
       if (del) {
         playSfx('delete'); haptic('warning');
         cur().incomes = cur().incomes.filter(x => x.id !== del.dataset.incDel);
-        saveState(); renderIncomes(); showToast('УДАЛЕНО');
+        saveState(); renderIncomes(); showToast('Удалено');
       }
     });
 
@@ -1397,8 +1587,8 @@
       playSfx('click'); haptic('light');
       const L = cur();
       const cat = L.livingFilter === 'all' ? 'other' : L.livingFilter;
-      L.living.unshift({ id: uid(), cat, name: 'Новый расход', amount: 0, paid: false, note: '' });
-      saveState(); renderLiving(); showToast('РАСХОД ДОБАВЛЕН');
+      L.living.unshift({ id: uid(), cat, name: '', amount: 0, coin: 'USDT', rate: 1, paid: false, note: '' });
+      saveState(); renderLiving(); showToast('Расход добавлен');
     });
     document.getElementById('livingFilterBar').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-liv-filter]');
@@ -1411,14 +1601,27 @@
       const t = e.target;
       const item = cur().living.find(x => x.id === t.dataset.livId);
       if (!item || !t.dataset.livField) return;
-      item[t.dataset.livField] = t.dataset.livField === 'amount' ? Math.max(0, Number(t.value) || 0) : t.value;
+      const f = t.dataset.livField;
+      if (f === 'amount' || f === 'rate') {
+        item[f] = Math.max(0, Number(t.value) || 0);
+        const uEl = document.getElementById(`liv-usdt-${item.id}`);
+        if (uEl) uEl.textContent = '= ' + fmtMoney(flowItemValue(item, state.activeCurr), 'USDT');
+      } else {
+        item[f] = t.value;
+      }
       saveState(); updateMetrics();
     });
     document.getElementById('livingList').addEventListener('change', (e) => {
       const t = e.target;
+      const item = cur().living.find(x => x.id === t.dataset.livId);
+      if (!item) return;
       if (t.dataset.livField === 'cat') {
-        const item = cur().living.find(x => x.id === t.dataset.livId);
-        if (item) { item.cat = t.value; saveState(); renderLiving(); }
+        item.cat = t.value; saveState(); renderLiving();
+      } else if (t.dataset.livField === 'coin') {
+        item.coin = t.value;
+        if (STABLE_COINS.has(item.coin)) item.rate = 1;
+        else if (!item.rate || item.rate === 1) item.rate = 0;
+        saveState(); playSfx('click'); renderLiving();
       }
     });
     document.getElementById('livingList').addEventListener('click', (e) => {
@@ -1437,75 +1640,92 @@
       if (del) {
         playSfx('delete'); haptic('warning');
         cur().living = cur().living.filter(x => x.id !== del.dataset.livDel);
-        saveState(); renderLiving(); showToast('УДАЛЕНО');
+        saveState(); renderLiving(); showToast('Удалено');
       }
     });
 
-    // Trips
+    // Trips (shared across all currencies)
     document.getElementById('addTripBtn').addEventListener('click', (e) => {
       playSfx('powerup'); haptic('success'); spawnBurst(e.clientX, e.clientY, '#ad8cf7');
-      cur().trips.unshift({
-        id: uid(), title: 'НОВАЯ МИССИЯ', dates: '7 дней', included: true,
+      const defCurr = state.activeCurr || 'RUB';
+      state.trips.unshift({
+        id: uid(), title: '', dates: '', included: true,
         items: [
-          { id: uid(), name: 'Билеты', qty: 1, price: 0, paid: false, note: '' },
-          { id: uid(), name: 'Жильё (за ночь)', qty: 6, price: 0, paid: false, note: '' },
-          { id: uid(), name: 'Питание и транспорт', qty: 1, price: 0, paid: false, note: '' },
+          { id: uid(), name: 'Билеты', curr: defCurr, qty: 1, price: 0, paid: false, note: '' },
+          { id: uid(), name: 'Жильё (за ночь)', curr: defCurr, qty: 3, price: 0, paid: false, note: '' },
+          { id: uid(), name: 'Еда и транспорт', curr: defCurr, qty: 1, price: 0, paid: false, note: '' },
         ]
       });
-      saveState(); renderTrips(); showToast('МИССИЯ СОЗДАНА');
+      saveState(); renderTrips(); showToast('Поездка добавлена');
     });
     document.getElementById('tripsContainer').addEventListener('input', (e) => {
       const t = e.target;
       if (t.dataset.tripField && t.dataset.tripId) {
-        const tr = cur().trips.find(x => x.id === t.dataset.tripId);
+        const tr = state.trips.find(x => x.id === t.dataset.tripId);
         if (tr) { tr[t.dataset.tripField] = t.value; saveState(); }
         return;
       }
       if (t.dataset.tiField && t.dataset.tiKey) {
         const [tid, iid] = t.dataset.tiKey.split(':');
-        const tr = cur().trips.find(x => x.id === tid);
+        const tr = state.trips.find(x => x.id === tid);
         const it = tr?.items.find(x => x.id === iid);
         if (!it) return;
         const f = t.dataset.tiField;
         if (f === 'qty' || f === 'price') {
           it[f] = Math.max(0, Number(t.value) || 0);
           const sumEl = document.getElementById(`ti-sum-${it.id}`);
-          if (sumEl) sumEl.textContent = fmtMoney(it.qty * it.price);
+          if (sumEl) sumEl.textContent = fmtMoney(it.qty * it.price, it.curr || 'RUB');
         } else { it[f] = t.value; }
         saveState(); updateMetrics();
+      }
+    });
+    document.getElementById('tripsContainer').addEventListener('change', (e) => {
+      const t = e.target;
+      if (t.dataset.tiField === 'curr' && t.dataset.tiKey) {
+        const [tid, iid] = t.dataset.tiKey.split(':');
+        const tr = state.trips.find(x => x.id === tid);
+        const it = tr?.items.find(x => x.id === iid);
+        if (it && CURRENCIES[t.value]) {
+          it.curr = t.value;
+          playSfx('click'); haptic('light');
+          saveState(); renderTrips();
+        }
       }
     });
     document.getElementById('tripsContainer').addEventListener('click', (e) => {
       const incBtn = e.target.closest('[data-trip-include]');
       if (incBtn) {
-        const tr = cur().trips.find(x => x.id === incBtn.dataset.tripInclude);
+        const tr = state.trips.find(x => x.id === incBtn.dataset.tripInclude);
         if (tr) {
           tr.included = !tr.included;
           playSfx(tr.included ? 'powerup' : 'click'); haptic('light');
           if (tr.included) spawnBurst(e.clientX, e.clientY, '#ad8cf7');
           saveState(); renderTrips();
-          showToast(tr.included ? 'МИССИЯ В ОРБИТЕ' : 'ПЕРЕВЕДЕНО В ЧЕРНОВИК');
+          showToast(tr.included ? 'Поездка в балансе' : 'Переведено в черновик');
         }
         return;
       }
       const addIt = e.target.closest('[data-trip-add-item]');
       if (addIt) {
         playSfx('click'); haptic('light');
-        const tr = cur().trips.find(x => x.id === addIt.dataset.tripAddItem);
-        if (tr) { tr.items.push({ id: uid(), name: 'Новая статья', qty: 1, price: 0, paid: false, note: '' }); saveState(); renderTrips(); }
+        const tr = state.trips.find(x => x.id === addIt.dataset.tripAddItem);
+        if (tr) {
+          tr.items.push({ id: uid(), name: '', curr: state.activeCurr || 'RUB', qty: 1, price: 0, paid: false, note: '' });
+          saveState(); renderTrips();
+        }
         return;
       }
       const delTrip = e.target.closest('[data-trip-del]');
       if (delTrip) {
         playSfx('delete'); haptic('warning');
-        cur().trips = cur().trips.filter(x => x.id !== delTrip.dataset.tripDel);
-        saveState(); renderTrips(); showToast('МИССИЯ УДАЛЕНА');
+        state.trips = state.trips.filter(x => x.id !== delTrip.dataset.tripDel);
+        saveState(); renderTrips(); showToast('Поездка удалена');
         return;
       }
       const togIt = e.target.closest('[data-ti-toggle]');
       if (togIt) {
         const [tid, iid] = togIt.dataset.tiToggle.split(':');
-        const tr = cur().trips.find(x => x.id === tid);
+        const tr = state.trips.find(x => x.id === tid);
         const it = tr?.items.find(x => x.id === iid);
         if (it) {
           it.paid = !it.paid;
@@ -1519,7 +1739,7 @@
       if (delIt) {
         playSfx('delete'); haptic('warning');
         const [tid, iid] = delIt.dataset.tiDel.split(':');
-        const tr = cur().trips.find(x => x.id === tid);
+        const tr = state.trips.find(x => x.id === tid);
         if (tr) { tr.items = tr.items.filter(x => x.id !== iid); saveState(); renderTrips(); }
       }
     });
@@ -1536,8 +1756,17 @@
       playSfx('powerup'); haptic('success'); spawnBurst(e.clientX, e.clientY, '#6e98f7');
       const L = cur();
       const cls = (L.assetFilter && L.assetFilter !== 'all') ? L.assetFilter : (state.activeCurr === 'USDT' ? 'crypto' : 'fiat');
-      L.crypto.unshift({ id: uid(), assetClass: cls, symbol: cls === 'crypto' ? 'SOL' : 'НОВЫЙ АКТИВ', qty: 1, price: 0, inShield: cls === 'fiat' || cls === 'crypto', wallet: '' });
-      saveState(); renderCrypto(); showToast('АКТИВ ДОБАВЛЕН');
+      if (cls === 'crypto') {
+        L.crypto.unshift({
+          id: uid(), assetClass: 'crypto', coin: 'USDT', symbol: 'USDT',
+          qty: 0, price: state.activeCurr === 'USDT' ? 1 : 0, inShield: true, wallet: ''
+        });
+      } else if (cls === 'stocks') {
+        L.crypto.unshift({ id: uid(), assetClass: 'stocks', symbol: '', qty: 0, price: 0, inShield: false, wallet: '' });
+      } else {
+        L.crypto.unshift({ id: uid(), assetClass: cls, symbol: '', qty: 1, price: 0, inShield: cls === 'fiat', wallet: '' });
+      }
+      saveState(); renderCrypto(); showToast('Актив добавлен');
     });
     document.getElementById('cryptoList').addEventListener('input', (e) => {
       const t = e.target;
@@ -1553,9 +1782,31 @@
     });
     document.getElementById('cryptoList').addEventListener('change', (e) => {
       const t = e.target;
+      const c = cur().crypto.find(x => x.id === t.dataset.crId);
+      if (!c) return;
       if (t.dataset.crField === 'assetClass') {
-        const c = cur().crypto.find(x => x.id === t.dataset.crId);
-        if (c) { c.assetClass = t.value; saveState(); playSfx('click'); renderCrypto(); }
+        c.assetClass = t.value;
+        if (c.assetClass === 'crypto') {
+          c.coin = c.coin || 'USDT';
+          if (c.coin !== 'CUSTOM') c.symbol = c.coin;
+          if (STABLE_COINS.has(c.coin) && state.activeCurr === 'USDT') c.price = 1;
+        } else if (c.assetClass !== 'stocks') {
+          c.qty = 1;
+        }
+        saveState(); playSfx('click'); renderCrypto();
+      } else if (t.dataset.crField === 'coin') {
+        c.coin = t.value;
+        if (c.coin !== 'CUSTOM') {
+          c.symbol = c.coin;
+        } else if (CRYPTO_COINS.includes(c.symbol)) {
+          c.symbol = '';
+        }
+        if (STABLE_COINS.has(c.coin) && state.activeCurr === 'USDT') {
+          c.price = 1;
+        } else if (c.price === 1) {
+          c.price = 0;
+        }
+        saveState(); playSfx('click'); renderCrypto();
       }
     });
     document.getElementById('cryptoList').addEventListener('click', (e) => {
@@ -1567,7 +1818,7 @@
           playSfx(c.inShield ? 'powerup' : 'click'); haptic(c.inShield ? 'success' : 'light');
           if (c.inShield) spawnBurst(e.clientX, e.clientY, '#6e98f7');
           saveState(); renderCrypto();
-          showToast(c.inShield ? 'АКТИВ В ПОДУШКЕ RUNWAY' : 'ПЕРЕВЕДЕНО В ДОЛГОСРОК');
+          showToast(c.inShield ? 'В подушке Runway' : 'Переведено в долгосрок');
         }
         return;
       }
@@ -1575,7 +1826,7 @@
       if (del) {
         playSfx('delete'); haptic('warning');
         cur().crypto = cur().crypto.filter(x => x.id !== del.dataset.crDel);
-        saveState(); renderCrypto(); showToast('АКТИВ УДАЛЁН');
+        saveState(); renderCrypto(); showToast('Актив удалён');
       }
     });
 
@@ -1583,7 +1834,7 @@
     document.querySelectorAll('.tab-pill').forEach(btn => {
       btn.addEventListener('click', () => {
         playSfx('click'); haptic('light');
-        cur().activeTab = btn.dataset.tab;
+        state.activeTab = btn.dataset.tab;
         saveState(); updateMetrics();
       });
     });
@@ -1665,6 +1916,7 @@
     obDemoBtn.addEventListener('click', () => {
       playSfx('powerup'); haptic('success');
       state.ledgers[state.activeCurr] = getDemoLedger(state.activeCurr);
+      if (!state.trips || state.trips.length === 0) state.trips = getDemoTrips();
       state.onboarded = true;
       saveState(); renderAll();
       closeOnboarding(false);
@@ -1692,6 +1944,7 @@
       closeMoreMenu();
       playSfx('powerup'); haptic('success');
       state.ledgers[state.activeCurr] = getDemoLedger(state.activeCurr);
+      if (!state.trips || state.trips.length === 0) state.trips = getDemoTrips();
       saveState(); renderAll();
       showToast(`${state.activeCurr}: пример загружен`);
     });
@@ -1700,7 +1953,7 @@
       closeMoreMenu();
       const lines = ['N0MAD L3DG3R'];
       CURRENCY_LIST.forEach(code => {
-        const s = computeLedgerStats(state.ledgers[code]);
+        const s = computeLedgerStats(code);
         if (s.incTotal || s.expTotal || s.cryptoTotal) {
           lines.push(`[${code}] Доходы: ${fmtMoney(s.incTotal, code)} | Расходы: ${fmtMoney(s.expTotal, code)} | Остаток: ${s.net >= 0 ? '+' : '−'}${fmtMoney(Math.abs(s.net), code)} | Капитал: ${fmtMoney(s.cryptoTotal, code)}`);
         }
@@ -1735,9 +1988,7 @@
         try {
           const parsed = JSON.parse(reader.result);
           if (!parsed || !parsed.ledgers) throw new Error();
-          const def = getDefaultState();
-          CURRENCY_LIST.forEach(c => { if (!parsed.ledgers[c]) parsed.ledgers[c] = def.ledgers[c]; });
-          state = { ...def, ...parsed, onboarded: true };
+          state = { ...normalizeState(parsed), onboarded: true };
           saveState(); renderAll();
           playSfx('powerup'); haptic('success');
           showToast('Данные загружены');
