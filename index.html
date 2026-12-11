@@ -15,6 +15,10 @@
     .font-heading, .font-heading * { font-family: 'AKONY', 'JetBrains Mono', sans-serif !important; letter-spacing: 0.04em; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
 
+    html, body {
+      overscroll-behavior-y: none;
+    }
+
     body {
       background: #04050c;
       color: #f7f6ff;
@@ -576,6 +580,12 @@
       try {
         tg.ready();
         tg.expand();
+        if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+        if (tg.onEvent) {
+          tg.onEvent('viewportChanged', () => {
+            if (!tg.isExpanded) tg.expand();
+          });
+        }
         if (tg.setHeaderColor) tg.setHeaderColor('#04050c');
         if (tg.setBackgroundColor) tg.setBackgroundColor('#04050c');
         const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
