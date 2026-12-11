@@ -217,7 +217,7 @@
   <div class="hud-shell max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
 
     <!-- COMPACT HEADER -->
-    <header class="cyber-panel hud-corners scan-grid rounded-2xl p-3 sm:p-4 space-y-2.5" style="--glow: rgba(165, 128, 242, 0.26); --accent-edge: #ad8cf7;">
+    <header class="cyber-panel hud-corners scan-grid relative z-30 rounded-2xl p-3 sm:p-4 space-y-2.5" style="--glow: rgba(165, 128, 242, 0.26); --accent-edge: #ad8cf7;">
       <!-- Row 1: Logo + Title + Compact Controls -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
@@ -239,7 +239,7 @@
           <button id="moreMenuBtn" type="button" title="Ещё" class="cyber-btn w-7 h-7 sm:w-8 sm:h-8 rounded-xl text-sm font-bold flex items-center justify-center cursor-pointer">⋯</button>
 
           <!-- Secondary Actions Popover -->
-          <div id="moreMenu" class="menu-popover hidden absolute right-0 top-9 w-48 rounded-2xl p-1.5 z-40 space-y-0.5 text-xs">
+          <div id="moreMenu" class="menu-popover hidden absolute right-0 top-9 w-52 rounded-2xl p-1.5 z-50 space-y-0.5 text-xs">
             <button id="copyBtn" type="button" class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 transition cursor-pointer text-white">Скопировать сводку</button>
             <button id="exportBtn" type="button" class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 transition cursor-pointer text-white">Сохранить JSON</button>
             <label class="block w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 transition cursor-pointer text-white">
@@ -249,6 +249,7 @@
             <div class="my-1 border-t border-white/10"></div>
             <button id="demoResetBtn" type="button" class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 transition cursor-pointer" style="color:#92b6ff;">Загрузить пример</button>
             <button id="zeroBtn" type="button" class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 transition cursor-pointer" style="color:#ffbe73;">Очистить валюту</button>
+            <button id="zeroAllBtn" type="button" class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 transition cursor-pointer" style="color:#f590ba;">Очистить всё (с нуля)</button>
           </div>
         </div>
       </div>
@@ -267,6 +268,12 @@
       <!-- Single 4-Currency Switcher Strip -->
       <div id="walletStrip" class="grid grid-cols-4 gap-1.5 sm:gap-2 pt-2 border-t border-white/10"></div>
     </header>
+
+    <!-- DEMO MODE BANNER (shown only when viewing example) -->
+    <div id="demoBanner" class="hidden cyber-panel rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs" style="--glow: rgba(110, 152, 247, 0.22); border-color: rgba(146,182,255,0.45);">
+      <span style="color:#c9c3e2;">Режим примера · тестовые цифры</span>
+      <button id="demoExitBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer shrink-0" style="background: rgba(230,108,159,0.22); border: 1px solid rgba(230,108,159,0.55); color:#ffd4e6;">Начать с нуля</button>
+    </div>
 
     <!-- MAIN GRID -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
@@ -495,7 +502,7 @@
         <div class="grid grid-cols-2 gap-2 text-xs">
           <div class="rounded-xl p-2.5 space-y-1" style="background: rgba(10,10,24,0.8); border: 1px solid rgba(242,158,76,0.35);">
             <div class="font-bold" style="color:#ffbe73;">● Поток [+]</div>
-            <div style="color:#b8b2d4;">Зарплата, клиенты, крипта</div>
+            <div style="color:#b8b2d4;">Зарплата, клиенты, проекты</div>
           </div>
           <div class="rounded-xl p-2.5 space-y-1" style="background: rgba(10,10,24,0.8); border: 1px solid rgba(230,108,159,0.35);">
             <div class="font-bold" style="color:#f590ba;">● Поток [-]</div>
@@ -522,7 +529,7 @@
           </div>
           <div class="flex items-start gap-2.5">
             <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 font-bold" style="background: rgba(230,108,159,0.22); color:#f590ba;">2</span>
-            <span>Нажми <strong class="text-white">+ Доход</strong> или <strong class="text-white">+ Расход</strong> — баланс пересчитается сам.</span>
+            <span>Выбери готовый чип в <strong class="text-white">Поток [+]</strong> или <strong class="text-white">Поток [-]</strong> — баланс пересчитается сам.</span>
           </div>
           <div class="flex items-start gap-2.5">
             <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 font-bold" style="background: rgba(110,152,247,0.22); color:#92b6ff;">3</span>
@@ -533,16 +540,21 @@
 
       <!-- Dots + Buttons -->
       <div class="pt-2 space-y-2.5">
-        <div class="flex items-center justify-center gap-1.5">
-          <span data-ob-dot="0" class="w-5 h-1.5 rounded-full transition-all" style="background:#cbb2ff;"></span>
-          <span data-ob-dot="1" class="w-1.5 h-1.5 rounded-full transition-all" style="background:rgba(168,148,236,0.3);"></span>
-          <span data-ob-dot="2" class="w-1.5 h-1.5 rounded-full transition-all" style="background:rgba(168,148,236,0.3);"></span>
+        <div class="flex items-center justify-center gap-2">
+          <button type="button" data-ob-dot="0" aria-label="Шаг 1" class="w-5 h-2 rounded-full transition-all cursor-pointer" style="background:#cbb2ff;"></button>
+          <button type="button" data-ob-dot="1" aria-label="Шаг 2" class="w-2 h-2 rounded-full transition-all cursor-pointer" style="background:rgba(168,148,236,0.3);"></button>
+          <button type="button" data-ob-dot="2" aria-label="Шаг 3" class="w-2 h-2 rounded-full transition-all cursor-pointer" style="background:rgba(168,148,236,0.3);"></button>
         </div>
 
-        <button id="obNextBtn" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-white transition cursor-pointer"
-          style="background: linear-gradient(135deg, rgba(110,152,247,0.55), rgba(165,128,242,0.65), rgba(230,108,159,0.55)); border: 1px solid rgba(203,178,255,0.75);">
-          Далее →
-        </button>
+        <div class="flex items-center gap-2">
+          <button id="obPrevBtn" type="button" class="hidden cyber-btn px-3.5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition cursor-pointer shrink-0" style="color:#c9c3e2;">
+            ← Назад
+          </button>
+          <button id="obNextBtn" type="button" class="flex-1 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-white transition cursor-pointer"
+            style="background: linear-gradient(135deg, rgba(110,152,247,0.55), rgba(165,128,242,0.65), rgba(230,108,159,0.55)); border: 1px solid rgba(203,178,255,0.75);">
+            Далее →
+          </button>
+        </div>
 
         <button id="obDemoBtn" type="button" class="hidden w-full py-2 rounded-xl text-xs transition cursor-pointer hover:text-white" style="color:#9d97bd;">
           или посмотреть на примере
@@ -555,7 +567,7 @@
   <div id="toast" class="fixed bottom-4 right-4 px-4 py-2.5 rounded-xl text-xs font-bold opacity-0 pointer-events-none transition-opacity duration-200 z-50" style="background: rgba(14,14,30,0.96); border: 1px solid rgba(173,140,247,0.65); color: #efeaff; box-shadow: 0 0 24px rgba(165,128,242,0.32);"></div>
 
   <script>
-    const STORAGE_KEY = 'nomad_orbital_tma_v12';
+    const STORAGE_KEY = 'nomad_orbital_tma_v13';
     const tg = (typeof window !== 'undefined' && window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
 
     // --- TELEGRAM MINI APP INIT ---
@@ -1174,16 +1186,26 @@
       };
     }
 
+    function fmtCompact(n) {
+      const a = Math.abs(Math.round(n));
+      if (a >= 1000000) return (a / 1000000).toFixed(1).replace(/\.0$/, '') + 'м';
+      if (a >= 10000) return Math.round(a / 1000) + 'к';
+      return a.toLocaleString('ru-RU');
+    }
+
     function updateMetrics() {
       const L = cur();
       const s = computeLedgerStats(state.activeCurr);
+
+      const demoBanner = document.getElementById('demoBanner');
+      if (demoBanner) demoBanner.classList.toggle('hidden', !state.isDemo);
 
       const strip = document.getElementById('walletStrip');
       strip.innerHTML = CURRENCY_LIST.map(code => {
         const cs = computeLedgerStats(code);
         const meta = CURRENCIES[code];
         const active = code === state.activeCurr;
-        const absVal = Math.round(Math.abs(cs.net)).toLocaleString('ru-RU');
+        const absVal = fmtCompact(cs.net);
         const sign = cs.net > 0 ? '+' : cs.net < 0 ? '−' : '';
         return `
           <button type="button" data-curr="${code}" class="wallet-card text-left rounded-xl px-2.5 py-2 transition cursor-pointer"
@@ -2293,6 +2315,7 @@
     // 3-Step Micro-Onboarding
     const onboardingModal = document.getElementById('onboardingModal');
     const obStepLabel = document.getElementById('obStepLabel');
+    const obPrevBtn = document.getElementById('obPrevBtn');
     const obNextBtn = document.getElementById('obNextBtn');
     const obSkipBtn = document.getElementById('obSkipBtn');
     const obDemoBtn = document.getElementById('obDemoBtn');
@@ -2306,9 +2329,10 @@
       });
       onboardingModal.querySelectorAll('[data-ob-dot]').forEach(dot => {
         const active = Number(dot.dataset.obDot) === obStep;
-        dot.style.width = active ? '20px' : '6px';
+        dot.style.width = active ? '20px' : '8px';
         dot.style.background = active ? '#cbb2ff' : 'rgba(168,148,236,0.3)';
       });
+      obPrevBtn.classList.toggle('hidden', obStep === 0);
       obNextBtn.textContent = obStep < 2 ? 'Далее →' : 'Начать с нуля';
       obDemoBtn.classList.toggle('hidden', obStep !== 2);
     }
@@ -2326,16 +2350,37 @@
       }
     }
 
+    function resetAllToZero() {
+      playSfx('delete'); haptic('warning');
+      const keepSfx = state.sfx;
+      const keepCurr = state.activeCurr;
+      state = { ...getDefaultState(), sfx: keepSfx, activeCurr: keepCurr, onboarded: true, isDemo: false };
+      saveState(); renderAll();
+      showToast('Всё очищено — старт с нуля');
+    }
+
     document.getElementById('guideBtn').addEventListener('click', () => {
       playSfx('click'); haptic('light');
       closeMoreMenu();
       openOnboarding();
     });
 
+    obPrevBtn.addEventListener('click', () => {
+      playSfx('click'); haptic('light');
+      if (obStep > 0) setOnboardingStep(obStep - 1);
+    });
+
     obNextBtn.addEventListener('click', () => {
       playSfx(obStep < 2 ? 'click' : 'powerup'); haptic('light');
       if (obStep < 2) setOnboardingStep(obStep + 1);
       else closeOnboarding(true);
+    });
+
+    onboardingModal.querySelectorAll('[data-ob-dot]').forEach(dot => {
+      dot.addEventListener('click', () => {
+        playSfx('click'); haptic('light');
+        setOnboardingStep(Number(dot.dataset.obDot));
+      });
     });
 
     obSkipBtn.addEventListener('click', () => {
@@ -2348,6 +2393,7 @@
       state.ledgers[state.activeCurr] = getDemoLedger(state.activeCurr);
       if (!state.trips || state.trips.length === 0) state.trips = getDemoTrips();
       state.onboarded = true;
+      state.isDemo = true;
       saveState(); renderAll();
       closeOnboarding(false);
       showToast(`${state.activeCurr}: пример загружен`);
@@ -2370,11 +2416,21 @@
       showToast(`${state.activeCurr}: очищено`);
     });
 
+    document.getElementById('zeroAllBtn').addEventListener('click', () => {
+      closeMoreMenu();
+      resetAllToZero();
+    });
+
+    document.getElementById('demoExitBtn').addEventListener('click', () => {
+      resetAllToZero();
+    });
+
     document.getElementById('demoResetBtn').addEventListener('click', () => {
       closeMoreMenu();
       playSfx('powerup'); haptic('success');
       state.ledgers[state.activeCurr] = getDemoLedger(state.activeCurr);
       if (!state.trips || state.trips.length === 0) state.trips = getDemoTrips();
+      state.isDemo = true;
       saveState(); renderAll();
       showToast(`${state.activeCurr}: пример загружен`);
     });
