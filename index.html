@@ -24,7 +24,6 @@
       background: #04050c;
       color: #f7f6ff;
       overflow-x: hidden;
-      padding-top: var(--app-safe-top, calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px)));
       padding-bottom: calc(var(--app-safe-bottom, calc(var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 24px)) + var(--tg-content-safe-area-inset-bottom, 0px))) + 64px);
     }
 
@@ -217,10 +216,11 @@
     })();
   </script>
 </head>
-<body class="antialiased m-0 p-0">
+<body class="antialiased m-0">
   <canvas id="spaceCanvas"></canvas>
 
-  <div class="hud-shell max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
+  <div id="safeTopSpacer" aria-hidden="true" style="height: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));"></div>
+  <div class="hud-shell max-w-6xl mx-auto px-3 sm:px-6 py-3 sm:py-6 space-y-4">
 
     <!-- COMPACT HEADER -->
     <header class="cyber-panel hud-corners scan-grid relative z-30 rounded-2xl p-3 sm:p-4 space-y-2.5" style="--glow: rgba(165, 128, 242, 0.26); --accent-edge: #ad8cf7;">
@@ -586,10 +586,18 @@
           const csa = tg.contentSafeAreaInset || {};
           const top = (sa.top || 0) + (csa.top || 0);
           const bottom = (sa.bottom || 0) + (csa.bottom || 0);
+          const spacer = document.getElementById('safeTopSpacer');
+          const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || tg.platform === 'ios' || tg.platform === 'android';
+          if (spacer) {
+            if (top > 0) {
+              spacer.style.height = top + 'px';
+            } else if (tg.isFullscreen && isMobile) {
+              spacer.style.height = '104px';
+            } else {
+              spacer.style.height = 'calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px))';
+            }
+          }
           const root = document.documentElement.style;
-          if (top > 0) root.setProperty('--app-safe-top', top + 'px');
-          else if (tg.isFullscreen) root.setProperty('--app-safe-top', 'calc(env(safe-area-inset-top, 44px) + 44px)');
-          else root.setProperty('--app-safe-top', 'env(safe-area-inset-top, 0px)');
           if (bottom > 0) root.setProperty('--app-safe-bottom', bottom + 'px');
           else root.setProperty('--app-safe-bottom', 'env(safe-area-inset-bottom, 24px)');
         } catch {}
@@ -602,6 +610,8 @@
         }
         if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
         syncSafeAreas();
+        setTimeout(syncSafeAreas, 150);
+        setTimeout(syncSafeAreas, 500);
         if (tg.onEvent) {
           tg.onEvent('viewportChanged', () => {
             if (!tg.isExpanded) tg.expand();
