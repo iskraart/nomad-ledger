@@ -159,6 +159,23 @@
       background: rgba(230, 108, 159, 0.22);
       color: #ffe2ee;
     }
+
+    .menu-popover {
+      background: linear-gradient(160deg, rgba(20, 18, 42, 0.98), rgba(9, 9, 22, 0.99));
+      border: 1px solid rgba(176, 158, 240, 0.42);
+      box-shadow: 0 18px 44px rgba(2, 3, 10, 0.85);
+      backdrop-filter: blur(18px);
+    }
+
+    .onboard-backdrop {
+      background: rgba(4, 5, 12, 0.82);
+      backdrop-filter: blur(10px);
+    }
+    .onboard-card {
+      background: linear-gradient(155deg, rgba(24, 21, 50, 0.98), rgba(10, 10, 24, 0.99));
+      border: 1px solid rgba(186, 166, 250, 0.48);
+      box-shadow: 0 24px 64px rgba(2, 3, 12, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    }
   </style>
   <script>
     (function loadEmbeddedFonts() {
@@ -195,232 +212,182 @@
 <body class="antialiased m-0 p-0">
   <canvas id="spaceCanvas"></canvas>
 
-  <div class="hud-shell max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+  <div class="hud-shell max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
 
-    <!-- TOP ORBITAL MASTHEAD (Asymmetric, Not 3-Card Row) -->
-    <header class="cyber-panel hud-corners scan-grid rounded-2xl p-4 sm:p-5 space-y-3.5" style="--glow: rgba(165, 128, 242, 0.28); --accent-edge: #ad8cf7;">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0" style="border: 1px solid rgba(173,140,247,0.5); background: rgba(165,128,242,0.14); box-shadow: 0 0 22px rgba(165,128,242,0.22);">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#cbb2ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <!-- COMPACT HEADER -->
+    <header class="cyber-panel hud-corners scan-grid rounded-2xl p-3.5 sm:p-4 space-y-3" style="--glow: rgba(165, 128, 242, 0.26); --accent-edge: #ad8cf7;">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="border: 1px solid rgba(173,140,247,0.5); background: rgba(165,128,242,0.14);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#cbb2ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="4"/>
               <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-24 12 12)"/>
             </svg>
           </div>
           <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-xs px-2 py-0.5 rounded-md tracking-widest" style="background: rgba(110,152,247,0.18); border: 1px solid rgba(110,152,247,0.45); color: #b7caf7;"><span id="pilotBadge">NOMAD OS // TMA</span></span>
-              <h1 class="font-heading text-base sm:text-xl font-normal uppercase bg-clip-text text-transparent" style="background-image: linear-gradient(90deg, #92b6ff, #cbb2ff, #f792bd, #ffbf75);">
-                ORBITAL LEDGER
-              </h1>
-            </div>
-            <div class="flex items-center gap-2.5 text-xs mt-1 flex-wrap" style="color: #b8b2d4;">
-              <span class="inline-flex items-center gap-1.5" style="color: #ffbe73;">
-                <span class="w-2 h-2 rounded-full pulse-dot" style="background: #f29e4c;"></span>
-                <span id="missionRankText">LVL 1 // СБОР ТЕЛЕМЕТРИИ</span>
-              </span>
-              <span style="color: #544e73;">|</span>
-              <span id="saveIndicator" style="color: #aba5c9;">100% ЛОКАЛЬНО · SYNC OK</span>
+            <h1 class="font-heading text-sm sm:text-lg font-normal uppercase bg-clip-text text-transparent truncate" style="background-image: linear-gradient(90deg, #92b6ff, #cbb2ff, #f792bd, #ffbf75);">
+              N0MAD L3DG3R
+            </h1>
+            <div class="flex items-center gap-1.5 text-xs" style="color: #9d97bd;">
+              <input id="periodLabel" type="text" value="ДЕКАБРЬ 2026" aria-label="Период"
+                class="inline-input text-xs font-semibold w-28 px-1 py-0 uppercase" style="color:#f590ba;" />
+              <span style="color:#544e73;">·</span>
+              <span id="saveIndicator" class="truncate">Локально</span>
             </div>
           </div>
         </div>
 
-        <!-- Global Console Controls -->
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <div class="inline-flex rounded-xl overflow-hidden" style="border: 1px solid rgba(176,158,240,0.36); background: rgba(12,12,26,0.9);">
-            <button data-curr="RUB" class="curr-btn px-2.5 py-1.5 text-xs font-bold cursor-pointer">₽</button>
-            <button data-curr="USD" class="curr-btn px-2.5 py-1.5 text-xs font-bold cursor-pointer" style="border-left: 1px solid rgba(176,158,240,0.22);">$</button>
-            <button data-curr="EUR" class="curr-btn px-2.5 py-1.5 text-xs font-bold cursor-pointer" style="border-left: 1px solid rgba(176,158,240,0.22);">€</button>
-            <button data-curr="USDT" class="curr-btn px-2.5 py-1.5 text-xs font-bold cursor-pointer" style="border-left: 1px solid rgba(176,158,240,0.22);">USDT</button>
+        <!-- Compact Controls: Guide, SFX, More Menu -->
+        <div class="flex items-center gap-1.5 shrink-0 relative">
+          <button id="guideBtn" type="button" title="Как пользоваться" class="cyber-btn w-8 h-8 rounded-xl text-xs font-bold flex items-center justify-center cursor-pointer" style="color:#cbb2ff;">?</button>
+          <button id="sfxBtn" type="button" title="Звук" class="cyber-btn w-8 h-8 rounded-xl text-xs flex items-center justify-center cursor-pointer">🔊</button>
+          <button id="moreMenuBtn" type="button" title="Ещё" class="cyber-btn w-8 h-8 rounded-xl text-sm font-bold flex items-center justify-center cursor-pointer">⋯</button>
+
+          <!-- Secondary Actions Popover -->
+          <div id="moreMenu" class="menu-popover hidden absolute right-0 top-10 w-48 rounded-2xl p-1.5 z-40 space-y-0.5 text-xs">
+            <button id="copyBtn" type="button" class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 transition cursor-pointer text-white">📋 Скопировать сводку</button>
+            <button id="exportBtn" type="button" class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 transition cursor-pointer text-white">↓ Сохранить JSON</button>
+            <label class="block w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 transition cursor-pointer text-white">
+              ↑ Загрузить JSON
+              <input id="importInput" type="file" accept="application/json" class="hidden" />
+            </label>
+            <div class="my-1 border-t border-white/10"></div>
+            <button id="demoResetBtn" type="button" class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 transition cursor-pointer" style="color:#92b6ff;">✨ Загрузить пример</button>
+            <button id="zeroBtn" type="button" class="w-full text-left px-3 py-2 rounded-xl hover:bg-white/10 transition cursor-pointer" style="color:#ffbe73;">↺ Очистить валюту</button>
           </div>
-          <button id="sfxBtn" type="button" class="cyber-btn px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer">SFX // ON</button>
-          <button id="zeroBtn" type="button" class="cyber-btn px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer" style="color: #ffbe73;">0 СБРОС</button>
-          <button id="copyBtn" type="button" class="cyber-btn px-2.5 py-1.5 rounded-xl text-xs cursor-pointer">СВОДКА</button>
-          <button id="exportBtn" type="button" class="cyber-btn px-2.5 py-1.5 rounded-xl text-xs cursor-pointer">JSON ↓</button>
-          <label class="cyber-btn px-2.5 py-1.5 rounded-xl text-xs cursor-pointer">
-            ИМПОРТ ↑
-            <input id="importInput" type="file" accept="application/json" class="hidden" />
-          </label>
         </div>
       </div>
 
-      <!-- Telemetry Ticker Line -->
-      <div class="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 pt-3 border-t border-white/10 text-xs" style="color: #b8b2d4;">
-        <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
-          <span>НОРМА СБЕРЕЖЕНИЙ: <strong id="tickerSavingsRate" style="color:#92b6ff;">0%</strong></span>
-          <span>АВТОНОМНОСТЬ: <strong id="tickerRunway" style="color:#ffbe73;">—</strong></span>
-          <span>АКТИВНЫЕ МИССИИ: <strong id="tickerTripsCount" style="color:#cbb2ff;">0</strong></span>
-        </div>
-        <div class="flex items-center gap-2">
-          <span style="color:#9892b8;">ПЕРИОД:</span>
-          <input id="periodLabel" type="text" value="ДЕКАБРЬ 2026" class="inline-input text-xs font-bold text-right w-32 px-1.5 py-0.5 uppercase" style="color:#f590ba;" />
-        </div>
-      </div>
-
-      <!-- Independent 4-Currency Ledger Switcher Strip -->
-      <div id="walletStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-white/10"></div>
+      <!-- Single 4-Currency Switcher Strip -->
+      <div id="walletStrip" class="grid grid-cols-4 gap-1.5 sm:gap-2 pt-2 border-t border-white/10"></div>
     </header>
 
-    <!-- ASYMMETRIC 12-COL ORBITAL COCKPIT -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- MAIN GRID -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
-      <!-- LEFT RAIL (4 cols): STICKY TELEMETRY & REACTOR CORE -->
-      <aside class="lg:col-span-4 space-y-4 lg:sticky lg:top-5">
+      <!-- LEFT RAIL (4 cols): BALANCE & CAPITAL -->
+      <aside class="lg:col-span-4 space-y-3 lg:sticky lg:top-5">
 
-        <!-- Core Balance Reactor -->
-        <section class="cyber-panel hud-corners rounded-2xl p-5 space-y-4" style="--glow: rgba(110, 152, 247, 0.30); --accent-edge: #6e98f7;">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold tracking-widest uppercase" style="color: #92b6ff;">CORE // БАЛАНС ОРБИТЫ</span>
-            <span id="balanceStateTag" class="text-xs px-2 py-0.5 rounded-full" style="background: rgba(110,152,247,0.16); border: 1px solid rgba(110,152,247,0.4); color: #b7caf7;">СТАБИЛЬНО</span>
+        <!-- Balance Card -->
+        <section class="cyber-panel hud-corners rounded-2xl p-4 space-y-3" style="--glow: rgba(110, 152, 247, 0.28); --accent-edge: #6e98f7;">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold tracking-wider uppercase" style="color: #92b6ff;">Баланс</span>
+            <span id="balanceStateTag" class="text-xs px-2 py-0.5 rounded-full" style="background: rgba(110,152,247,0.16); border: 1px solid rgba(110,152,247,0.4); color: #b7caf7;">₽ · 0</span>
           </div>
 
           <div>
-            <div class="text-xs uppercase" style="color: #aba5c9;">Свободный остаток</div>
-            <div id="netBalanceBig" class="font-display text-2xl sm:text-3xl tabular-nums glow-blue mt-1">0 ₽</div>
-            <div id="netBalanceSub" class="text-xs mt-1" style="color: #b8b2d4;">топливо минус база и миссии</div>
+            <div id="netBalanceBig" class="font-display text-2xl sm:text-3xl tabular-nums glow-blue">0 ₽</div>
           </div>
 
-          <!-- Fuel Coverage Reactor Bar -->
-          <div class="space-y-1.5 pt-2 border-t border-white/10">
+          <!-- Coverage Bar -->
+          <div class="space-y-1">
             <div class="flex items-center justify-between text-xs">
-              <span style="color: #aba5c9;">ПОКРЫТИЕ РАСХОДОВ</span>
+              <span style="color: #9d97bd;">Покрытие</span>
               <span id="coveragePct" class="font-display text-xs" style="color: #ffbe73;">0%</span>
             </div>
-            <div class="w-full h-3 rounded-full overflow-hidden p-0.5" style="background: rgba(6,7,18,0.95); border: 1px solid rgba(168,148,236,0.28);">
+            <div class="w-full h-2 rounded-full overflow-hidden p-0.5" style="background: rgba(6,7,18,0.95); border: 1px solid rgba(168,148,236,0.25);">
               <div id="reactorFill" class="reactor-bar h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
             </div>
           </div>
 
-          <!-- Ledger Telemetry Breakdown -->
-          <div class="space-y-2.5 pt-2 border-t border-white/10 text-xs">
+          <!-- Compact 3-line Breakdown -->
+          <div class="space-y-2 pt-2 border-t border-white/10 text-xs">
             <div class="flex items-center justify-between">
               <span class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full" style="background: #f29e4c; box-shadow: 0 0 8px #f29e4c;"></span>
-                <span>Топливо (Доходы)</span>
+                <span class="w-2 h-2 rounded-full" style="background: #f29e4c;"></span>
+                <span>Доходы</span>
               </span>
-              <span id="sumIncome" class="font-display text-xs" style="color: #ffbe73;">0 ₽</span>
-            </div>
-            <div class="flex items-center justify-between pl-4" style="color: #9d97bd;">
-              <span>зачислено на счёт</span>
-              <span id="sumIncomeReceived" class="tabular-nums">0 ₽</span>
+              <span class="flex items-center gap-2">
+                <span id="sumIncomeReceivedWrap" class="hidden text-xs tabular-nums" style="color:#9d97bd;">(<span id="sumIncomeReceived">0 ₽</span>)</span>
+                <span id="sumIncome" class="font-display text-xs" style="color: #ffbe73;">0 ₽</span>
+              </span>
             </div>
 
-            <div class="flex items-center justify-between pt-2 border-t border-white/10">
+            <div class="flex items-center justify-between">
               <span class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full" style="background: #e66c9f; box-shadow: 0 0 8px #e66c9f;"></span>
-                <span>База жизни</span>
+                <span class="w-2 h-2 rounded-full" style="background: #e66c9f;"></span>
+                <span>Расходы</span>
               </span>
               <span id="sumLiving" class="font-display text-xs" style="color: #f590ba;">0 ₽</span>
             </div>
 
             <div class="flex items-center justify-between">
               <span class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full" style="background: #ad8cf7; box-shadow: 0 0 8px #ad8cf7;"></span>
-                <span>Поездки (в орбите)</span>
+                <span class="w-2 h-2 rounded-full" style="background: #ad8cf7;"></span>
+                <span>Поездки</span>
               </span>
               <span id="sumTrips" class="font-display text-xs" style="color: #cbb2ff;">0 ₽</span>
             </div>
-
-            <div class="flex items-center justify-between pt-2 border-t border-white/10">
-              <span class="font-bold text-white">Всего расход</span>
-              <span id="sumExpensesTotal" class="font-display text-xs text-white">0 ₽</span>
-            </div>
-            <div class="flex items-center justify-between pl-4" style="color: #9d97bd;">
-              <span>уже оплачено</span>
-              <span id="sumExpensesPaid" class="tabular-nums">0 ₽</span>
-            </div>
           </div>
 
-          <!-- Proportional Allocation Strip -->
-          <div class="pt-1 space-y-1.5">
-            <div id="allocationBar" class="w-full h-2 rounded-full overflow-hidden flex gap-0.5" style="background: rgba(6,7,18,0.95);"></div>
-            <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs" style="color: #9d97bd;">
-              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm" style="background:#e66c9f"></span>База</span>
-              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm" style="background:#ad8cf7"></span>Поездки</span>
-              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm" style="background:#6e98f7"></span>Остаток</span>
-            </div>
+          <!-- Allocation Strip (hidden when empty) -->
+          <div id="allocationWrap" class="hidden pt-1">
+            <div id="allocationBar" class="w-full h-1.5 rounded-full overflow-hidden flex gap-0.5" style="background: rgba(6,7,18,0.95);"></div>
           </div>
         </section>
 
-        <!-- Net Worth & Autonomy Runway Shield Module -->
-        <section class="cyber-panel hud-corners rounded-2xl p-5 space-y-3" style="--glow: rgba(242, 158, 76, 0.26); --accent-edge: #f29e4c;">
+        <!-- Capital & Runway Card -->
+        <section class="cyber-panel hud-corners rounded-2xl p-4 space-y-2.5" style="--glow: rgba(242, 158, 76, 0.24); --accent-edge: #f29e4c;">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold tracking-widest uppercase" style="color: #ffbe73;">VAULT // КАПИТАЛ И RUNWAY</span>
-            <span id="runwayBadge" class="font-display text-xs px-2 py-0.5 rounded-md" style="background: rgba(242,158,76,0.16); border: 1px solid rgba(242,158,76,0.42); color: #ffbe73;">— МЕС</span>
+            <span class="text-xs font-bold tracking-wider uppercase" style="color: #ffbe73;">Капитал</span>
+            <span id="runwayBadge" class="font-display text-xs px-2 py-0.5 rounded-md" style="background: rgba(242,158,76,0.16); border: 1px solid rgba(242,158,76,0.42); color: #ffbe73;">— мес</span>
           </div>
 
-          <div>
-            <div class="text-xs uppercase" style="color: #aba5c9;">Чистый капитал (все активы)</div>
-            <div id="sumNetWorth" class="font-display text-xl sm:text-2xl tabular-nums glow-amber mt-0.5">0 ₽</div>
+          <div id="sumNetWorth" class="font-display text-xl sm:text-2xl tabular-nums glow-amber">0 ₽</div>
+
+          <div id="assetMiniBarWrap" class="hidden">
+            <div id="assetMiniBar" class="w-full h-1.5 rounded-full overflow-hidden flex gap-0.5" style="background: rgba(6,7,18,0.95);"></div>
           </div>
 
-          <div id="assetMiniBar" class="w-full h-2 rounded-full overflow-hidden flex gap-0.5" style="background: rgba(6,7,18,0.95);"></div>
-
-          <div class="space-y-1.5 pt-2 border-t border-white/10 text-xs">
-            <div class="flex items-center justify-between">
-              <span style="color: #b8b2d4;">Ликвидная подушка (Runway)</span>
-              <span id="sumTotalReserve" class="font-display text-xs" style="color: #92b6ff;">0 ₽</span>
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/10 text-xs">
+            <div>
+              <div style="color:#9d97bd;">Подушка</div>
+              <div id="sumTotalReserve" class="font-display text-xs mt-0.5" style="color:#92b6ff;">0 ₽</div>
             </div>
-            <div class="flex items-center justify-between">
-              <span style="color: #b8b2d4;">Долгосрок / инвестиции</span>
-              <span id="sumLongTerm" class="font-display text-xs" style="color: #cbb2ff;">0 ₽</span>
+            <div>
+              <div style="color:#9d97bd;">Долгосрок</div>
+              <div id="sumLongTerm" class="font-display text-xs mt-0.5" style="color:#cbb2ff;">0 ₽</div>
             </div>
           </div>
-
-          <p id="runwayHint" class="text-xs leading-relaxed" style="color: #aba5c9;">
-            Добавляйте любые активы во вкладке «04 // АКТИВЫ» — ликвидные автоматически формируют подушку.
-          </p>
         </section>
-
-        <!-- Minimal Privacy / Free Tool Note -->
-        <div class="px-1 text-xs leading-relaxed flex items-center justify-between gap-2" style="color: #8f8aad;">
-          <span>Локальное хранилище · без облака</span>
-          <button id="demoResetBtn" type="button" class="underline hover:text-white cursor-pointer">пример ↺</button>
-        </div>
       </aside>
 
-      <!-- RIGHT WORKSPACE (8 cols): 3 MODULAR CONSOLES -->
-      <main class="lg:col-span-8 space-y-4">
+      <!-- RIGHT WORKSPACE (8 cols): 4 TABS -->
+      <main class="lg:col-span-8 space-y-3">
 
-        <!-- Console Mode Tabs (shown for RUB / USD / EUR) -->
-        <nav id="cashflowTabs" class="flex items-center gap-2 overflow-x-auto pb-1">
-          <button data-tab="income" class="tab-pill px-3.5 py-2 rounded-xl text-xs font-bold tracking-wide whitespace-nowrap cursor-pointer">
-            01 // ДОХОДЫ (<span id="cntIncome">0</span>)
+        <!-- Simple 4 Tabs -->
+        <nav id="cashflowTabs" class="grid grid-cols-4 gap-1.5 sm:gap-2">
+          <button data-tab="income" class="tab-pill px-2 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer text-center">
+            Доходы <span id="cntIncome" class="opacity-70">0</span>
           </button>
-          <button data-tab="living" class="tab-pill px-3.5 py-2 rounded-xl text-xs font-bold tracking-wide whitespace-nowrap cursor-pointer">
-            02 // БАЗА ЖИЗНИ (<span id="cntLiving">0</span>)
+          <button data-tab="living" class="tab-pill px-2 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer text-center">
+            Расходы <span id="cntLiving" class="opacity-70">0</span>
           </button>
-          <button data-tab="trips" class="tab-pill px-3.5 py-2 rounded-xl text-xs font-bold tracking-wide whitespace-nowrap cursor-pointer">
-            03 // ПОЕЗДКИ (<span id="cntTrips">0</span>)
+          <button data-tab="trips" class="tab-pill px-2 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer text-center">
+            Поездки <span id="cntTrips" class="opacity-70">0</span>
           </button>
-          <button data-tab="crypto" class="tab-pill px-3.5 py-2 rounded-xl text-xs font-bold tracking-wide whitespace-nowrap cursor-pointer">
-            04 // АКТИВЫ (<span id="cntCrypto">0</span>)
+          <button data-tab="crypto" class="tab-pill px-2 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer text-center">
+            Активы <span id="cntCrypto" class="opacity-70">0</span>
           </button>
         </nav>
 
-        <!-- PANEL 01: INCOME STREAMS -->
+        <!-- PANEL 01: INCOME -->
         <section id="panel-income" class="space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-            <div>
-              <h2 class="font-heading text-sm sm:text-base uppercase" style="color: #ffbe73;">ТОПЛИВНЫЕ ПОТОКИ · ДОХОДЫ</h2>
-              <p class="text-xs mt-0.5" style="color: #b8b2d4;">Удалёнка, клиенты, продукты, блог, кэш · клик по чекбоксу = зачислено</p>
-            </div>
+          <div class="flex items-center justify-between gap-2 px-1">
+            <h2 class="font-heading text-sm uppercase" style="color: #ffbe73;">Доходы</h2>
             <button id="addIncomeBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer" style="background: rgba(242,158,76,0.18); border: 1px solid rgba(242,158,76,0.52); color: #ffdfb8;">
-              + ИСТОЧНИК
+              + Доход
             </button>
           </div>
           <div id="incomeList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </section>
 
-        <!-- PANEL 02: LIVING BASE -->
+        <!-- PANEL 02: LIVING -->
         <section id="panel-living" class="space-y-3 hidden">
-          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-            <div>
-              <h2 class="font-heading text-sm sm:text-base uppercase" style="color: #f590ba;">СИСТЕМЫ ЖИЗНЕОБЕСПЕЧЕНИЯ · БАЗА</h2>
-              <p class="text-xs mt-0.5" style="color: #b8b2d4;">Жильё, еда, AI и подписки, здоровье, транспорт, налоги — любые регулярные и разовые траты</p>
-            </div>
+          <div class="flex items-center justify-between gap-2 px-1">
+            <h2 class="font-heading text-sm uppercase" style="color: #f590ba;">Расходы</h2>
             <button id="addLivingBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer" style="background: rgba(230,108,159,0.18); border: 1px solid rgba(230,108,159,0.52); color: #ffd4e6;">
-              + РАСХОД
+              + Расход
             </button>
           </div>
 
@@ -428,34 +395,25 @@
           <div id="livingList" class="cyber-panel rounded-2xl divide-y divide-white/10 overflow-hidden" style="--glow: rgba(230, 108, 159, 0.20);"></div>
         </section>
 
-        <!-- PANEL 03: MULTI-TRIP MISSIONS -->
-        <section id="panel-trips" class="space-y-4 hidden">
-          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-            <div>
-              <h2 class="font-heading text-sm sm:text-base uppercase" style="color: #cbb2ff;">ПОЛЁТНЫЕ МИССИИ · ПОЕЗДКИ</h2>
-              <p class="text-xs mt-0.5" style="color: #b8b2d4;">Создавайте поездки, командировки и зимовки — тумблер включает или убирает миссию из общего баланса</p>
-            </div>
+        <!-- PANEL 03: TRIPS -->
+        <section id="panel-trips" class="space-y-3 hidden">
+          <div class="flex items-center justify-between gap-2 px-1">
+            <h2 class="font-heading text-sm uppercase" style="color: #cbb2ff;">Поездки</h2>
             <button id="addTripBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer" style="background: rgba(165,128,242,0.20); border: 1px solid rgba(173,140,247,0.55); color: #e8deff;">
-              + НОВАЯ МИССИЯ
+              + Поездка
             </button>
           </div>
 
-          <div id="tripsContainer" class="space-y-4"></div>
+          <div id="tripsContainer" class="space-y-3"></div>
         </section>
 
-        <!-- PANEL 04: MULTI-ASSET VAULT (Crypto, Fiat, Stocks/ETF, Real Estate, Business) -->
+        <!-- PANEL 04: ASSETS -->
         <section id="panel-crypto" class="space-y-3 hidden">
-          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-            <div>
-              <h2 class="font-heading text-sm sm:text-base uppercase" style="color: #92b6ff;">СЕЙФ АКТИВОВ · КАПИТАЛ И КРИПТА</h2>
-              <p class="text-xs mt-0.5" style="color: #b8b2d4;">Фиат, крипта, акции/ETF, недвижимость, бизнес · чекбокс включает актив в подушку Runway</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <span id="cryptoVaultTotal" class="font-display text-sm tabular-nums" style="color: #92b6ff;">0 ₽</span>
-              <button id="addCryptoBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer" style="background: rgba(110,152,247,0.20); border: 1px solid rgba(110,152,247,0.55); color: #dce7ff;">
-                + АКТИВ
-              </button>
-            </div>
+          <div class="flex items-center justify-between gap-2 px-1">
+            <h2 class="font-heading text-sm uppercase" style="color: #92b6ff;">Активы</h2>
+            <button id="addCryptoBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer" style="background: rgba(110,152,247,0.20); border: 1px solid rgba(110,152,247,0.55); color: #dce7ff;">
+              + Актив
+            </button>
           </div>
 
           <div id="assetFilterBar" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
@@ -466,11 +424,99 @@
     </div>
   </div>
 
+  <!-- 3-STEP MICRO-ONBOARDING MODAL -->
+  <div id="onboardingModal" class="onboard-backdrop hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="onboard-card w-full max-w-sm rounded-3xl p-5 space-y-4">
+      <!-- Top row: step counter & skip -->
+      <div class="flex items-center justify-between text-xs">
+        <span id="obStepLabel" class="font-bold tracking-wider uppercase" style="color:#cbb2ff;">1 / 3</span>
+        <button id="obSkipBtn" type="button" class="hover:text-white transition cursor-pointer" style="color:#9d97bd;">Пропустить</button>
+      </div>
+
+      <!-- Step 1 -->
+      <div data-ob-step="0" class="space-y-3">
+        <div class="w-11 h-11 rounded-2xl flex items-center justify-center" style="background: rgba(165,128,242,0.18); border: 1px solid rgba(173,140,247,0.5);">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#cbb2ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-24 12 12)"/>
+          </svg>
+        </div>
+        <h2 class="font-heading text-base uppercase text-white">N0MAD L3DG3R</h2>
+        <p class="text-xs leading-relaxed" style="color:#c9c3e2;">
+          Личный финансовый журнал в 4 валютах: <strong class="text-white">₽, $, €, USDT</strong>.
+        </p>
+        <p class="text-xs leading-relaxed" style="color:#9d97bd;">
+          Всё хранится локально у тебя в Telegram — без серверов, регистраций и сложных таблиц.
+        </p>
+      </div>
+
+      <!-- Step 2 -->
+      <div data-ob-step="1" class="hidden space-y-3">
+        <h2 class="font-heading text-base uppercase text-white">4 простые вкладки</h2>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="rounded-xl p-2.5 space-y-1" style="background: rgba(10,10,24,0.8); border: 1px solid rgba(242,158,76,0.35);">
+            <div class="font-bold" style="color:#ffbe73;">● Доходы</div>
+            <div style="color:#b8b2d4;">Зарплата, клиенты, проекты</div>
+          </div>
+          <div class="rounded-xl p-2.5 space-y-1" style="background: rgba(10,10,24,0.8); border: 1px solid rgba(230,108,159,0.35);">
+            <div class="font-bold" style="color:#f590ba;">● Расходы</div>
+            <div style="color:#b8b2d4;">Жильё, еда, подписки</div>
+          </div>
+          <div class="rounded-xl p-2.5 space-y-1" style="background: rgba(10,10,24,0.8); border: 1px solid rgba(173,140,247,0.35);">
+            <div class="font-bold" style="color:#cbb2ff;">● Поездки</div>
+            <div style="color:#b8b2d4;">Билеты, отели, бюджет</div>
+          </div>
+          <div class="rounded-xl p-2.5 space-y-1" style="background: rgba(10,10,24,0.8); border: 1px solid rgba(110,152,247,0.35);">
+            <div class="font-bold" style="color:#92b6ff;">● Активы</div>
+            <div style="color:#b8b2d4;">Вклады, крипта, подушка</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div data-ob-step="2" class="hidden space-y-3">
+        <h2 class="font-heading text-base uppercase text-white">Старт за 30 секунд</h2>
+        <div class="space-y-2 text-xs" style="color:#c9c3e2;">
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 font-bold" style="background: rgba(242,158,76,0.22); color:#ffbe73;">1</span>
+            <span>Выбери валюту сверху (<strong class="text-white">₽ / $ / € / USDT</strong>).</span>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 font-bold" style="background: rgba(230,108,159,0.22); color:#f590ba;">2</span>
+            <span>Нажми <strong class="text-white">+ Доход</strong> или <strong class="text-white">+ Расход</strong> — баланс пересчитается сам.</span>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 font-bold" style="background: rgba(110,152,247,0.22); color:#92b6ff;">3</span>
+            <span>Отмечай <strong class="text-white">✓</strong> то, что уже на счёте или оплачено.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dots + Buttons -->
+      <div class="pt-2 space-y-2.5">
+        <div class="flex items-center justify-center gap-1.5">
+          <span data-ob-dot="0" class="w-5 h-1.5 rounded-full transition-all" style="background:#cbb2ff;"></span>
+          <span data-ob-dot="1" class="w-1.5 h-1.5 rounded-full transition-all" style="background:rgba(168,148,236,0.3);"></span>
+          <span data-ob-dot="2" class="w-1.5 h-1.5 rounded-full transition-all" style="background:rgba(168,148,236,0.3);"></span>
+        </div>
+
+        <button id="obNextBtn" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-white transition cursor-pointer"
+          style="background: linear-gradient(135deg, rgba(110,152,247,0.55), rgba(165,128,242,0.65), rgba(230,108,159,0.55)); border: 1px solid rgba(203,178,255,0.75);">
+          Далее →
+        </button>
+
+        <button id="obDemoBtn" type="button" class="hidden w-full py-2 rounded-xl text-xs transition cursor-pointer hover:text-white" style="color:#9d97bd;">
+          или посмотреть на примере
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="fixed bottom-4 right-4 px-4 py-2.5 rounded-xl text-xs font-bold opacity-0 pointer-events-none transition-opacity duration-200 z-50" style="background: rgba(14,14,30,0.96); border: 1px solid rgba(173,140,247,0.65); color: #efeaff; box-shadow: 0 0 24px rgba(165,128,242,0.32);"></div>
 
   <script>
-    const STORAGE_KEY = 'nomad_orbital_tma_v7';
+    const STORAGE_KEY = 'nomad_orbital_tma_v8';
     const tg = (typeof window !== 'undefined' && window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
 
     // --- TELEGRAM MINI APP INIT ---
@@ -644,15 +690,29 @@
       };
     }
 
+    function getEmptyLedger(curr) {
+      return {
+        periodLabel: curr === 'RUB' ? 'ДЕКАБРЬ 2026' : 'DEC 2026',
+        activeTab: 'income',
+        livingFilter: 'all',
+        assetFilter: 'all',
+        incomes: [],
+        living: [],
+        trips: [],
+        crypto: []
+      };
+    }
+
     function getDefaultState() {
       return {
         activeCurr: 'RUB',
         sfx: true,
+        onboarded: false,
         ledgers: {
-          RUB:  getDemoLedger('RUB'),
-          USD:  getDemoLedger('USD'),
-          EUR:  getDemoLedger('EUR'),
-          USDT: getDemoLedger('USDT'),
+          RUB:  getEmptyLedger('RUB'),
+          USD:  getEmptyLedger('USD'),
+          EUR:  getEmptyLedger('EUR'),
+          USDT: getEmptyLedger('USDT'),
         }
       };
     }
@@ -682,8 +742,7 @@
       }
       const el = document.getElementById('saveIndicator');
       if (el) {
-        const mode = tg ? 'TG MINI APP' : '100% ЛОКАЛЬНО';
-        el.textContent = mode + ' · SYNC ' + new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        el.textContent = 'Сохранено ' + new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
       }
     }
 
@@ -693,7 +752,11 @@
           if (!err && val) {
             try {
               const p = JSON.parse(val);
-              if (p && p.ledgers) { state = { ...getDefaultState(), ...p }; renderAll(); }
+              if (p && p.ledgers) {
+                state = { ...getDefaultState(), ...p };
+                renderAll();
+                if (state.onboarded) closeOnboarding(false);
+              }
             } catch {}
           }
         });
@@ -875,17 +938,14 @@
         const meta = CURRENCIES[code];
         const active = code === state.activeCurr;
         return `
-          <button type="button" data-curr="${code}" class="wallet-card text-left rounded-xl px-3 py-2 transition cursor-pointer"
+          <button type="button" data-curr="${code}" class="wallet-card text-left rounded-xl px-2.5 py-2 transition cursor-pointer"
             style="background: ${active ? 'linear-gradient(135deg, rgba(110,152,247,0.22), rgba(165,128,242,0.24))' : 'rgba(9,10,22,0.78)'}; border: 1px solid ${active ? meta.accent : 'rgba(168,148,236,0.22)'};">
             <div class="flex items-center justify-between gap-1">
-              <span class="text-xs font-bold tracking-wider" style="color:${meta.accent};">${meta.symbol} · ${meta.label}</span>
-              <span class="text-xs" style="color:${active ? '#ffffff' : '#7e789c'};">${active ? '●' : '○'}</span>
+              <span class="text-xs font-bold" style="color:${meta.accent};">${meta.symbol}</span>
+              <span class="text-[10px]" style="color:${active ? '#ffffff' : '#655f82'};">${active ? '●' : ''}</span>
             </div>
-            <div class="font-display text-xs sm:text-sm tabular-nums text-white mt-0.5 truncate">
+            <div class="font-display text-xs tabular-nums text-white mt-0.5 truncate">
               ${cs.net > 0 ? '+' : cs.net < 0 ? '−' : ''}${fmtMoney(Math.abs(cs.net), code)}
-            </div>
-            <div class="text-xs tabular-nums truncate" style="color:#9d97bd;">
-              капитал: ${fmtMoney(cs.cryptoTotal, code)}
             </div>
           </button>
         `;
@@ -899,10 +959,11 @@
       document.getElementById('sumNetWorth').textContent = fmtMoney(s.cryptoTotal);
       document.getElementById('sumTotalReserve').textContent = fmtMoney(s.totalReserve);
       document.getElementById('sumLongTerm').textContent = fmtMoney(s.longTermTotal);
-      document.getElementById('cryptoVaultTotal').textContent = fmtMoney(s.cryptoTotal);
 
+      const aBarWrap = document.getElementById('assetMiniBarWrap');
       const aBar = document.getElementById('assetMiniBar');
-      if (aBar) {
+      if (aBar && aBarWrap) {
+        aBarWrap.classList.toggle('hidden', s.cryptoTotal <= 0);
         aBar.innerHTML = '';
         ASSET_CLASSES.forEach(ac => {
           const pct = s.cryptoTotal > 0 ? (s.classTotals[ac.id] / s.cryptoTotal) * 100 : 0;
@@ -913,63 +974,47 @@
       const netEl = document.getElementById('netBalanceBig');
       netEl.textContent = (s.net > 0 ? '+' : s.net < 0 ? '−' : '') + fmtMoney(Math.abs(s.net));
       netEl.className = s.net >= 0
-        ? 'font-display text-2xl sm:text-3xl tabular-nums glow-blue mt-1'
-        : 'font-display text-2xl sm:text-3xl tabular-nums glow-rose mt-1';
+        ? 'font-display text-2xl sm:text-3xl tabular-nums glow-blue'
+        : 'font-display text-2xl sm:text-3xl tabular-nums glow-rose';
 
       const tagEl = document.getElementById('balanceStateTag');
-      tagEl.textContent = `${state.activeCurr} · ${s.net > 0 ? 'ПРОФИЦИТ' : s.net < 0 ? 'ДЕФИЦИТ' : 'НОЛЬ'}`;
+      tagEl.textContent = `${state.activeCurr} · ${s.net > 0 ? 'ПЛЮС' : s.net < 0 ? 'МИНУС' : '0'}`;
       tagEl.style.borderColor = s.net >= 0 ? 'rgba(110,152,247,0.45)' : 'rgba(230,108,159,0.5)';
       tagEl.style.color = s.net >= 0 ? '#b7caf7' : '#ffd4e6';
 
       document.getElementById('coveragePct').textContent = `${s.coveragePct}%`;
       document.getElementById('reactorFill').style.width = Math.min(100, s.coveragePct) + '%';
 
-      let rank = `LVL 1 // ${state.activeCurr} · СБОР`;
-      if (s.runwayMonths >= 6 && s.savingsRate >= 25) rank = `LVL 5 // ${state.activeCurr} · FREE ORBIT`;
-      else if (s.coveragePct >= 120 && s.expTotal > 0) rank = `LVL 4 // ${state.activeCurr} · ПРОФИЦИТ`;
-      else if (s.coveragePct >= 100 && s.expTotal > 0) rank = `LVL 3 // ${state.activeCurr} · СТАБИЛЬНО`;
-      else if (s.incTotal > 0 || s.expTotal > 0) rank = `LVL 2 // ${state.activeCurr} · ЗАПРАВКА`;
-      document.getElementById('missionRankText').textContent = rank;
-
       document.getElementById('sumIncome').textContent = fmtMoney(s.incTotal);
       document.getElementById('sumIncomeReceived').textContent = fmtMoney(s.incRec);
+      const recWrap = document.getElementById('sumIncomeReceivedWrap');
+      if (recWrap) recWrap.classList.toggle('hidden', s.incRec <= 0);
       document.getElementById('sumLiving').textContent = fmtMoney(s.livTotal);
       document.getElementById('sumTrips').textContent = fmtMoney(s.tripsTotal);
-      document.getElementById('sumExpensesTotal').textContent = fmtMoney(s.expTotal);
-      document.getElementById('sumExpensesPaid').textContent = fmtMoney(s.expPaid);
 
-      document.getElementById('tickerSavingsRate').textContent = `${s.savingsRate}%`;
-      document.getElementById('tickerTripsCount').textContent = `${s.activeTrips} из ${L.trips.length}`;
-
-      const rwText = s.runwayMonths > 0 ? `${s.runwayMonths.toFixed(1)} МЕС` : '—';
-      document.getElementById('tickerRunway').textContent = rwText;
+      const rwText = s.runwayMonths > 0 ? `${s.runwayMonths.toFixed(1)} мес` : '— мес';
       document.getElementById('runwayBadge').textContent = rwText;
-      document.getElementById('runwayHint').textContent = s.runwayMonths > 0
-        ? `В контуре ${state.activeCurr} при расходе ${fmtMoney(s.livTotal || s.expTotal)}/мес подушки хватит на ${s.runwayMonths.toFixed(1)} мес.`
-        : `Добавьте ликвидные активы в «04 // АКТИВЫ» (${state.activeCurr}), чтобы рассчитать Runway.`;
 
-      const denom = Math.max(s.incTotal, s.expTotal, 1);
-      const livPct = (s.livTotal / denom) * 100;
-      const tripPct = (s.tripsTotal / denom) * 100;
-      const savePct = s.net > 0 ? (s.net / denom) * 100 : 0;
+      const allocWrap = document.getElementById('allocationWrap');
       const bar = document.getElementById('allocationBar');
-      bar.innerHTML = '';
-      if (livPct > 0) bar.innerHTML += `<div style="width:${livPct}%; background:#e66c9f;" class="h-full transition-all duration-300"></div>`;
-      if (tripPct > 0) bar.innerHTML += `<div style="width:${tripPct}%; background:#ad8cf7;" class="h-full transition-all duration-300"></div>`;
-      if (savePct > 0) bar.innerHTML += `<div style="width:${savePct}%; background:#6e98f7;" class="h-full transition-all duration-300"></div>`;
+      const hasFlow = s.incTotal > 0 || s.expTotal > 0;
+      if (allocWrap) allocWrap.classList.toggle('hidden', !hasFlow);
+      if (bar) {
+        const denom = Math.max(s.incTotal, s.expTotal, 1);
+        const livPct = (s.livTotal / denom) * 100;
+        const tripPct = (s.tripsTotal / denom) * 100;
+        const savePct = s.net > 0 ? (s.net / denom) * 100 : 0;
+        bar.innerHTML = '';
+        if (livPct > 0) bar.innerHTML += `<div style="width:${livPct}%; background:#e66c9f;" class="h-full transition-all duration-300"></div>`;
+        if (tripPct > 0) bar.innerHTML += `<div style="width:${tripPct}%; background:#ad8cf7;" class="h-full transition-all duration-300"></div>`;
+        if (savePct > 0) bar.innerHTML += `<div style="width:${savePct}%; background:#6e98f7;" class="h-full transition-all duration-300"></div>`;
+      }
 
       L.trips.forEach(tr => {
         const el = document.getElementById(`trip-total-${tr.id}`);
         if (el) el.textContent = fmtMoney(tr._sum || 0);
       });
 
-      document.querySelectorAll('.curr-btn').forEach(btn => {
-        const active = btn.dataset.curr === state.activeCurr;
-        btn.style.background = active ? 'rgba(173,140,247,0.38)' : 'transparent';
-        btn.style.color = active ? '#ffffff' : '#9d97bd';
-      });
-
-      document.getElementById('cashflowTabs').classList.remove('hidden');
       ['income', 'living', 'trips', 'crypto'].forEach(t => {
         document.getElementById(`panel-${t}`).classList.toggle('hidden', L.activeTab !== t);
       });
@@ -984,7 +1029,11 @@
       const el = document.getElementById('incomeList');
       const sym = CURRENCIES[state.activeCurr].symbol;
       if (L.incomes.length === 0) {
-        el.innerHTML = `<div class="cyber-panel rounded-2xl p-5 text-xs md:col-span-2" style="color:#b8b2d4;">В контуре ${state.activeCurr} нет доходов — нажмите «+ ИСТОЧНИК».</div>`;
+        el.innerHTML = `
+          <div class="cyber-panel rounded-2xl p-6 text-center md:col-span-2 space-y-2.5">
+            <div class="text-xs" style="color:#b8b2d4;">Доходов в ${state.activeCurr} пока нет</div>
+            <button type="button" onclick="document.getElementById('addIncomeBtn').click()" class="cyber-btn px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer" style="color:#ffbe73;">+ Добавить первый доход</button>
+          </div>`;
         updateMetrics(); return;
       }
 
@@ -1053,7 +1102,11 @@
       const sym = CURRENCIES[state.activeCurr].symbol;
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="p-5 text-xs" style="color:#b8b2d4;">В контуре ${state.activeCurr} нет расходов в этом фильтре — нажмите «+ РАСХОД».</div>`;
+        listEl.innerHTML = `
+          <div class="p-6 text-center space-y-2.5">
+            <div class="text-xs" style="color:#b8b2d4;">Расходов в ${state.activeCurr} пока нет</div>
+            <button type="button" onclick="document.getElementById('addLivingBtn').click()" class="cyber-btn px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer" style="color:#f590ba;">+ Добавить расход</button>
+          </div>`;
         updateMetrics(); return;
       }
 
@@ -1104,7 +1157,11 @@
       const sym = CURRENCIES[state.activeCurr].symbol;
 
       if (L.trips.length === 0) {
-        container.innerHTML = `<div class="cyber-panel rounded-2xl p-6 text-xs" style="color:#b8b2d4;">В контуре ${state.activeCurr} поездок пока нет — нажмите «+ НОВАЯ МИССИЯ».</div>`;
+        container.innerHTML = `
+          <div class="cyber-panel rounded-2xl p-6 text-center space-y-2.5">
+            <div class="text-xs" style="color:#b8b2d4;">Поездок в ${state.activeCurr} пока нет</div>
+            <button type="button" onclick="document.getElementById('addTripBtn').click()" class="cyber-btn px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer" style="color:#cbb2ff;">+ Добавить поездку</button>
+          </div>`;
         updateMetrics(); return;
       }
 
@@ -1199,7 +1256,11 @@
       const list = (L.crypto || []).filter(c => curFilter === 'all' || (c.assetClass || 'crypto') === curFilter);
 
       if (list.length === 0) {
-        el.innerHTML = `<div class="cyber-panel rounded-2xl p-5 text-xs md:col-span-2" style="color:#b8b2d4;">В контуре ${state.activeCurr} нет активов в этом фильтре — нажмите «+ АКТИВ».</div>`;
+        el.innerHTML = `
+          <div class="cyber-panel rounded-2xl p-6 text-center md:col-span-2 space-y-2.5">
+            <div class="text-xs" style="color:#b8b2d4;">Активов в ${state.activeCurr} пока нет</div>
+            <button type="button" onclick="document.getElementById('addCryptoBtn').click()" class="cyber-btn px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer" style="color:#92b6ff;">+ Добавить актив</button>
+          </div>`;
         updateMetrics(); return;
       }
 
@@ -1530,9 +1591,88 @@
     const sfxBtn = document.getElementById('sfxBtn');
     sfxBtn.addEventListener('click', () => {
       state.sfx = !state.sfx;
-      sfxBtn.textContent = state.sfx ? 'SFX // ON' : 'SFX // OFF';
+      sfxBtn.textContent = state.sfx ? '🔊' : '🔇';
       saveState();
       if (state.sfx) playSfx('powerup');
+    });
+
+    // Popover menu (⋯)
+    const moreMenuBtn = document.getElementById('moreMenuBtn');
+    const moreMenu = document.getElementById('moreMenu');
+    function closeMoreMenu() { moreMenu.classList.add('hidden'); }
+    moreMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      playSfx('click'); haptic('light');
+      moreMenu.classList.toggle('hidden');
+    });
+    document.addEventListener('click', (e) => {
+      if (!moreMenu.contains(e.target) && e.target !== moreMenuBtn) closeMoreMenu();
+    });
+
+    // 3-Step Micro-Onboarding
+    const onboardingModal = document.getElementById('onboardingModal');
+    const obStepLabel = document.getElementById('obStepLabel');
+    const obNextBtn = document.getElementById('obNextBtn');
+    const obSkipBtn = document.getElementById('obSkipBtn');
+    const obDemoBtn = document.getElementById('obDemoBtn');
+    let obStep = 0;
+
+    function setOnboardingStep(idx) {
+      obStep = Math.max(0, Math.min(2, idx));
+      obStepLabel.textContent = `${obStep + 1} / 3`;
+      onboardingModal.querySelectorAll('[data-ob-step]').forEach(el => {
+        el.classList.toggle('hidden', Number(el.dataset.obStep) !== obStep);
+      });
+      onboardingModal.querySelectorAll('[data-ob-dot]').forEach(dot => {
+        const active = Number(dot.dataset.obDot) === obStep;
+        dot.style.width = active ? '20px' : '6px';
+        dot.style.background = active ? '#cbb2ff' : 'rgba(168,148,236,0.3)';
+      });
+      obNextBtn.textContent = obStep < 2 ? 'Далее →' : 'Начать с нуля';
+      obDemoBtn.classList.toggle('hidden', obStep !== 2);
+    }
+
+    function openOnboarding() {
+      setOnboardingStep(0);
+      onboardingModal.classList.remove('hidden');
+    }
+
+    function closeOnboarding(persist = true) {
+      onboardingModal.classList.add('hidden');
+      if (persist && !state.onboarded) {
+        state.onboarded = true;
+        saveState();
+      }
+    }
+
+    document.getElementById('guideBtn').addEventListener('click', () => {
+      playSfx('click'); haptic('light');
+      closeMoreMenu();
+      openOnboarding();
+    });
+
+    obNextBtn.addEventListener('click', () => {
+      playSfx(obStep < 2 ? 'click' : 'powerup'); haptic('light');
+      if (obStep < 2) setOnboardingStep(obStep + 1);
+      else closeOnboarding(true);
+    });
+
+    obSkipBtn.addEventListener('click', () => {
+      playSfx('click'); haptic('light');
+      closeOnboarding(true);
+    });
+
+    obDemoBtn.addEventListener('click', () => {
+      playSfx('powerup'); haptic('success');
+      state.ledgers[state.activeCurr] = getDemoLedger(state.activeCurr);
+      state.onboarded = true;
+      saveState(); renderAll();
+      closeOnboarding(false);
+      showToast(`${state.activeCurr}: пример загружен`);
+    });
+
+    onboardingModal.addEventListener('click', (e) => {
+      if (e.target === onboardingModal) closeOnboarding(true);
     });
 
     document.getElementById('periodLabel').addEventListener('input', (e) => {
@@ -1541,51 +1681,53 @@
     });
 
     document.getElementById('zeroBtn').addEventListener('click', () => {
+      closeMoreMenu();
       playSfx('delete'); haptic('warning');
-      const L = cur();
-      L.incomes.forEach(i => { i.amount = 0; i.received = false; });
-      L.living.forEach(l => { l.amount = 0; l.paid = false; });
-      L.trips.forEach(tr => tr.items.forEach(it => { it.price = 0; it.paid = false; }));
-      L.crypto.forEach(c => { c.qty = 0; });
+      state.ledgers[state.activeCurr] = getEmptyLedger(state.activeCurr);
       saveState(); renderAll();
-      showToast(`${state.activeCurr}: ЦИФРЫ ОБНУЛЕНЫ`);
+      showToast(`${state.activeCurr}: очищено`);
     });
 
     document.getElementById('demoResetBtn').addEventListener('click', () => {
+      closeMoreMenu();
       playSfx('powerup'); haptic('success');
       state.ledgers[state.activeCurr] = getDemoLedger(state.activeCurr);
       saveState(); renderAll();
-      showToast(`${state.activeCurr}: ПРИМЕР ЗАГРУЖЕН`);
+      showToast(`${state.activeCurr}: пример загружен`);
     });
 
     document.getElementById('copyBtn').addEventListener('click', async () => {
-      const lines = ['NOMAD // ORBITAL LEDGER'];
+      closeMoreMenu();
+      const lines = ['N0MAD L3DG3R'];
       CURRENCY_LIST.forEach(code => {
         const s = computeLedgerStats(state.ledgers[code]);
         if (s.incTotal || s.expTotal || s.cryptoTotal) {
           lines.push(`[${code}] Доходы: ${fmtMoney(s.incTotal, code)} | Расходы: ${fmtMoney(s.expTotal, code)} | Остаток: ${s.net >= 0 ? '+' : '−'}${fmtMoney(Math.abs(s.net), code)} | Капитал: ${fmtMoney(s.cryptoTotal, code)}`);
         }
       });
+      if (lines.length === 1) lines.push('Пока все счета по нулям.');
       try {
         await navigator.clipboard.writeText(lines.join('\n'));
         playSfx('powerup'); haptic('success');
-        showToast('СВОДКА ПО ВСЕМ ВАЛЮТАМ СКОПИРОВАНА');
-      } catch { showToast('ОШИБКА КОПИРОВАНИЯ'); }
+        showToast('Сводка скопирована');
+      } catch { showToast('Ошибка копирования'); }
     });
 
     document.getElementById('exportBtn').addEventListener('click', () => {
+      closeMoreMenu();
       playSfx('click'); haptic('light');
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'nomad-orbital-ledger-all-currencies.json';
+      a.download = 'nomad-ledger-backup.json';
       a.click();
       URL.revokeObjectURL(url);
-      showToast('JSON СОХРАНЁН (ВСЕ 4 ВАЛЮТЫ)');
+      showToast('JSON сохранён');
     });
 
     document.getElementById('importInput').addEventListener('change', (e) => {
+      closeMoreMenu();
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
@@ -1595,11 +1737,11 @@
           if (!parsed || !parsed.ledgers) throw new Error();
           const def = getDefaultState();
           CURRENCY_LIST.forEach(c => { if (!parsed.ledgers[c]) parsed.ledgers[c] = def.ledgers[c]; });
-          state = { ...def, ...parsed };
+          state = { ...def, ...parsed, onboarded: true };
           saveState(); renderAll();
           playSfx('powerup'); haptic('success');
-          showToast('ДАННЫЕ ЗАГРУЖЕНЫ');
-        } catch { showToast('ОШИБКА JSON'); }
+          showToast('Данные загружены');
+        } catch { showToast('Ошибка JSON'); }
       };
       reader.readAsText(file);
       e.target.value = '';
@@ -1607,10 +1749,11 @@
 
     function syncTopInputs() {
       document.getElementById('periodLabel').value = cur().periodLabel || '';
-      sfxBtn.textContent = state.sfx ? 'SFX // ON' : 'SFX // OFF';
+      sfxBtn.textContent = state.sfx ? '🔊' : '🔇';
     }
 
     renderAll();
+    if (!state.onboarded) openOnboarding();
   </script>
 </body>
 </html>
