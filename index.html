@@ -262,7 +262,7 @@
 
       <!-- Row 2: Telegram Pilot Badge + Period + Save Status -->
       <div class="flex items-center justify-between gap-2 text-xs">
-        <span id="pilotBadge" class="text-[11px] px-2 py-0.5 rounded-md tracking-wider truncate" style="background: rgba(110,152,247,0.16); border: 1px solid rgba(110,152,247,0.42); color: #b7caf7;">PILOT // NOMAD</span>
+        <span id="pilotBadge" class="text-[11px] px-2 py-0.5 rounded-md tracking-wider truncate" style="background: rgba(110,152,247,0.16); border: 1px solid rgba(110,152,247,0.42); color: #b7caf7;">COMMANDER // NOMAD</span>
         <div class="flex items-center gap-1.5 shrink-0" style="color: #9d97bd;">
           <input id="periodLabel" type="text" value="ДЕКАБРЬ 2026" aria-label="Период"
             class="inline-input text-xs font-semibold w-24 text-right px-1 py-0 uppercase" style="color:#f590ba;" />
@@ -628,7 +628,7 @@
         if (user && (user.first_name || user.username)) {
           const badge = document.getElementById('pilotBadge');
           const pilotName = user.first_name || ('@' + user.username);
-          if (badge) badge.textContent = 'PILOT // ' + String(pilotName).toUpperCase().slice(0, 18);
+          if (badge) badge.textContent = 'COMMANDER // ' + String(pilotName).toUpperCase().slice(0, 18);
         }
       } catch {}
     })();
