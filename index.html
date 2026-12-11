@@ -1451,7 +1451,7 @@
                       ${ASSET_CLASSES.map(ac => `<option value="${ac.id}" ${cls === ac.id ? 'selected' : ''} style="background:#0c0c1c; color:#f7f6ff;">${ac.label}</option>`).join('')}
                     </select>
                   </div>
-                  <div class="text-xs mt-1" style="color: ${c.inShield ? '#92b6ff' : '#9d97bd'};">${c.inShield ? '● В подушке (Runway)' : '◌ Долгосрок'}</div>
+                  <div class="text-xs mt-1" style="color: ${c.inShield ? '#92b6ff' : '#9d97bd'};">${c.inShield ? '● В подушке' : '◌ Долгосрок'}</div>
                 </div>
               </div>
               <button type="button" data-cr-del="${c.id}" class="w-7 h-7 rounded-lg text-xs hover:bg-white/5 flex items-center justify-center shrink-0 cursor-pointer" style="color:#9d97bd;">✕</button>
@@ -1818,7 +1818,7 @@
           playSfx(c.inShield ? 'powerup' : 'click'); haptic(c.inShield ? 'success' : 'light');
           if (c.inShield) spawnBurst(e.clientX, e.clientY, '#6e98f7');
           saveState(); renderCrypto();
-          showToast(c.inShield ? 'В подушке Runway' : 'Переведено в долгосрок');
+          showToast(c.inShield ? 'В финансовой подушке' : 'Переведено в долгосрок');
         }
         return;
       }
