@@ -301,7 +301,7 @@
             <div class="flex items-center justify-between">
               <span class="flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full" style="background: #f29e4c;"></span>
-                <span>Поток</span>
+                <span>Поток [+]</span>
               </span>
               <span class="flex items-center gap-2">
                 <span id="sumIncomeReceivedWrap" class="hidden text-xs tabular-nums" style="color:#9d97bd;">(<span id="sumIncomeReceived">0 ₽</span>)</span>
@@ -312,7 +312,7 @@
             <div class="flex items-center justify-between">
               <span class="flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full" style="background: #e66c9f;"></span>
-                <span>Траты</span>
+                <span>Поток [-]</span>
               </span>
               <span id="sumLiving" class="font-display text-xs" style="color: #f590ba;">0 ₽</span>
             </div>
@@ -362,17 +362,17 @@
       <main class="lg:col-span-8 space-y-3">
 
         <!-- Simple 4 Tabs -->
-        <nav id="cashflowTabs" class="grid grid-cols-4 gap-1.5 sm:gap-2">
-          <button data-tab="income" class="tab-pill px-2 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer text-center">
-            Поток <span id="cntIncome" class="opacity-70">0</span>
+        <nav id="cashflowTabs" class="grid grid-cols-4 gap-1 sm:gap-2">
+          <button data-tab="income" class="tab-pill px-1.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap cursor-pointer text-center">
+            Поток [+] <span id="cntIncome" class="opacity-70">0</span>
           </button>
-          <button data-tab="living" class="tab-pill px-2 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer text-center">
-            Траты <span id="cntLiving" class="opacity-70">0</span>
+          <button data-tab="living" class="tab-pill px-1.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap cursor-pointer text-center">
+            Поток [-] <span id="cntLiving" class="opacity-70">0</span>
           </button>
-          <button data-tab="trips" class="tab-pill px-2 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer text-center">
+          <button data-tab="trips" class="tab-pill px-1.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap cursor-pointer text-center">
             Миссии <span id="cntTrips" class="opacity-70">0</span>
           </button>
-          <button data-tab="crypto" class="tab-pill px-2 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer text-center">
+          <button data-tab="crypto" class="tab-pill px-1.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap cursor-pointer text-center">
             Резерв <span id="cntCrypto" class="opacity-70">0</span>
           </button>
         </nav>
@@ -380,7 +380,7 @@
         <!-- PANEL 01: INCOME -->
         <section id="panel-income" class="space-y-3">
           <div class="flex items-center justify-between gap-2 px-1">
-            <h2 class="font-heading text-sm uppercase" style="color: #ffbe73;">Поток</h2>
+            <h2 class="font-heading text-sm uppercase" style="color: #ffbe73;">Поток [+]</h2>
             <button id="addIncomeBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer" style="background: rgba(242,158,76,0.18); border: 1px solid rgba(242,158,76,0.52); color: #ffdfb8;">
               + Своё
             </button>
@@ -494,11 +494,11 @@
         <h2 class="font-heading text-base uppercase text-white">4 вкладки</h2>
         <div class="grid grid-cols-2 gap-2 text-xs">
           <div class="rounded-xl p-2.5 space-y-1" style="background: rgba(10,10,24,0.8); border: 1px solid rgba(242,158,76,0.35);">
-            <div class="font-bold" style="color:#ffbe73;">● Поток</div>
+            <div class="font-bold" style="color:#ffbe73;">● Поток [+]</div>
             <div style="color:#b8b2d4;">Зарплата, клиенты, крипта</div>
           </div>
           <div class="rounded-xl p-2.5 space-y-1" style="background: rgba(10,10,24,0.8); border: 1px solid rgba(230,108,159,0.35);">
-            <div class="font-bold" style="color:#f590ba;">● Траты</div>
+            <div class="font-bold" style="color:#f590ba;">● Поток [-]</div>
             <div style="color:#b8b2d4;">База, подписки и кредиты</div>
           </div>
           <div class="rounded-xl p-2.5 space-y-1" style="background: rgba(10,10,24,0.8); border: 1px solid rgba(173,140,247,0.35);">
@@ -555,7 +555,7 @@
   <div id="toast" class="fixed bottom-4 right-4 px-4 py-2.5 rounded-xl text-xs font-bold opacity-0 pointer-events-none transition-opacity duration-200 z-50" style="background: rgba(14,14,30,0.96); border: 1px solid rgba(173,140,247,0.65); color: #efeaff; box-shadow: 0 0 24px rgba(165,128,242,0.32);"></div>
 
   <script>
-    const STORAGE_KEY = 'nomad_orbital_tma_v11';
+    const STORAGE_KEY = 'nomad_orbital_tma_v12';
     const tg = (typeof window !== 'undefined' && window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
 
     // --- TELEGRAM MINI APP INIT ---
