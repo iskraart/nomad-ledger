@@ -16,6 +16,7 @@
     .tabular-nums { font-variant-numeric: tabular-nums; }
 
     html, body {
+      background: #04050c;
       overscroll-behavior-y: none;
     }
 
@@ -589,6 +590,7 @@
         }
         if (tg.setHeaderColor) tg.setHeaderColor('#04050c');
         if (tg.setBackgroundColor) tg.setBackgroundColor('#04050c');
+        if (tg.setBottomBarColor) tg.setBottomBarColor('#04050c');
         const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
         if (user && (user.first_name || user.username)) {
           const badge = document.getElementById('pilotBadge');
