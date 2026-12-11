@@ -318,7 +318,7 @@
             <div class="flex items-center justify-between">
               <span class="flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full" style="background: #ad8cf7;"></span>
-                <span>Поездки</span>
+                <span>Миссии</span>
               </span>
               <span id="sumTrips" class="font-display text-xs" style="color: #cbb2ff;">0 ₽</span>
             </div>
@@ -330,7 +330,7 @@
           </div>
         </section>
 
-        <!-- Capital & Runway Card -->
+        <!-- Capital Card -->
         <section class="cyber-panel hud-corners rounded-2xl p-4 space-y-2.5" style="--glow: rgba(242, 158, 76, 0.24); --accent-edge: #f29e4c;">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold tracking-wider uppercase" style="color: #ffbe73;">Капитал</span>
@@ -368,7 +368,7 @@
             Расходы <span id="cntLiving" class="opacity-70">0</span>
           </button>
           <button data-tab="trips" class="tab-pill px-2 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer text-center">
-            Поездки <span id="cntTrips" class="opacity-70">0</span>
+            Миссии <span id="cntTrips" class="opacity-70">0</span>
           </button>
           <button data-tab="crypto" class="tab-pill px-2 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer text-center">
             Активы <span id="cntCrypto" class="opacity-70">0</span>
@@ -380,34 +380,67 @@
           <div class="flex items-center justify-between gap-2 px-1">
             <h2 class="font-heading text-sm uppercase" style="color: #ffbe73;">Доходы</h2>
             <button id="addIncomeBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer" style="background: rgba(242,158,76,0.18); border: 1px solid rgba(242,158,76,0.52); color: #ffdfb8;">
-              + Доход
+              + Своё
             </button>
           </div>
+          <div id="incomePresetsBar" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
           <div id="incomeList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </section>
 
-        <!-- PANEL 02: LIVING -->
+        <!-- PANEL 02: EXPENSES & CREDITS -->
         <section id="panel-living" class="space-y-3 hidden">
           <div class="flex items-center justify-between gap-2 px-1">
-            <h2 class="font-heading text-sm uppercase" style="color: #f590ba;">Расходы</h2>
+            <!-- Sub-tabs: Траты | Кредиты -->
+            <div class="inline-flex rounded-xl p-0.5" style="background: rgba(12,12,26,0.9); border: 1px solid rgba(168,148,236,0.28);">
+              <button type="button" data-exp-sub="living" class="exp-sub-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">
+                Траты <span id="cntExpensesOnly" class="opacity-70">0</span>
+              </button>
+              <button type="button" data-exp-sub="credits" class="exp-sub-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">
+                Кредиты <span id="cntCredits" class="opacity-70">0</span>
+              </button>
+            </div>
             <button id="addLivingBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer" style="background: rgba(230,108,159,0.18); border: 1px solid rgba(230,108,159,0.52); color: #ffd4e6;">
-              + Расход
+              + Своё
+            </button>
+            <button id="addCreditBtn" type="button" class="hidden px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer" style="background: rgba(242,158,76,0.18); border: 1px solid rgba(242,158,76,0.52); color: #ffdfb8;">
+              + Кредит
             </button>
           </div>
 
-          <div id="livingFilterBar" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
-          <div id="livingList" class="cyber-panel rounded-2xl divide-y divide-white/10 overflow-hidden" style="--glow: rgba(230, 108, 159, 0.20);"></div>
+          <!-- Sub-panel: Regular Expenses -->
+          <div id="livingSubExpenses" class="space-y-2.5">
+            <div id="livingPresetsBar" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+            <div id="livingFilterBar" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+            <div id="livingList" class="cyber-panel rounded-2xl divide-y divide-white/10 overflow-hidden" style="--glow: rgba(230, 108, 159, 0.20);"></div>
+          </div>
+
+          <!-- Sub-panel: Credits & Debts -->
+          <div id="livingSubCredits" class="hidden space-y-2.5">
+            <div id="creditsSummaryBar" class="cyber-panel rounded-2xl px-4 py-3 flex items-center justify-between gap-2 text-xs" style="--glow: rgba(242, 158, 76, 0.18);">
+              <div>
+                <div style="color:#9d97bd;">Платёж в месяц</div>
+                <div id="sumCreditsMonthly" class="font-display text-sm mt-0.5" style="color:#f590ba;">0 ₽</div>
+              </div>
+              <div class="text-right">
+                <div style="color:#9d97bd;">Остаток долга</div>
+                <div id="sumCreditsDebt" class="font-display text-sm mt-0.5" style="color:#ffbe73;">0 ₽</div>
+              </div>
+            </div>
+            <div id="creditPresetsBar" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+            <div id="creditsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
         </section>
 
-        <!-- PANEL 03: TRIPS -->
+        <!-- PANEL 03: MISSIONS (MULTI-CURRENCY: TRAVEL, BUSINESS, RELOCATION, GOALS...) -->
         <section id="panel-trips" class="space-y-3 hidden">
           <div class="flex items-center justify-between gap-2 px-1">
-            <h2 class="font-heading text-sm uppercase" style="color: #cbb2ff;">Поездки</h2>
+            <h2 class="font-heading text-sm uppercase" style="color: #cbb2ff;">Миссии</h2>
             <button id="addTripBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer" style="background: rgba(165,128,242,0.20); border: 1px solid rgba(173,140,247,0.55); color: #e8deff;">
-              + Поездка
+              + Своя
             </button>
           </div>
 
+          <div id="missionPresetsBar" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
           <div id="tripsContainer" class="space-y-3"></div>
         </section>
 
@@ -460,15 +493,15 @@
         <div class="grid grid-cols-2 gap-2 text-xs">
           <div class="rounded-xl p-2.5 space-y-1" style="background: rgba(10,10,24,0.8); border: 1px solid rgba(242,158,76,0.35);">
             <div class="font-bold" style="color:#ffbe73;">● Доходы</div>
-            <div style="color:#b8b2d4;">Зарплата, клиенты, проекты</div>
+            <div style="color:#b8b2d4;">Зарплата, клиенты, крипта</div>
           </div>
           <div class="rounded-xl p-2.5 space-y-1" style="background: rgba(10,10,24,0.8); border: 1px solid rgba(230,108,159,0.35);">
             <div class="font-bold" style="color:#f590ba;">● Расходы</div>
-            <div style="color:#b8b2d4;">Жильё, еда, подписки</div>
+            <div style="color:#b8b2d4;">Траты, подписки и кредиты</div>
           </div>
           <div class="rounded-xl p-2.5 space-y-1" style="background: rgba(10,10,24,0.8); border: 1px solid rgba(173,140,247,0.35);">
-            <div class="font-bold" style="color:#cbb2ff;">● Поездки</div>
-            <div style="color:#b8b2d4;">Общие · любые валюты внутри</div>
+            <div class="font-bold" style="color:#cbb2ff;">● Миссии</div>
+            <div style="color:#b8b2d4;">Поездки, бизнес, переезд, цели</div>
           </div>
           <div class="rounded-xl p-2.5 space-y-1" style="background: rgba(10,10,24,0.8); border: 1px solid rgba(110,152,247,0.35);">
             <div class="font-bold" style="color:#92b6ff;">● Активы</div>
@@ -520,7 +553,7 @@
   <div id="toast" class="fixed bottom-4 right-4 px-4 py-2.5 rounded-xl text-xs font-bold opacity-0 pointer-events-none transition-opacity duration-200 z-50" style="background: rgba(14,14,30,0.96); border: 1px solid rgba(173,140,247,0.65); color: #efeaff; box-shadow: 0 0 24px rgba(165,128,242,0.32);"></div>
 
   <script>
-    const STORAGE_KEY = 'nomad_orbital_tma_v9';
+    const STORAGE_KEY = 'nomad_orbital_tma_v10';
     const tg = (typeof window !== 'undefined' && window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
 
     // --- TELEGRAM MINI APP INIT ---
@@ -578,6 +611,92 @@
       { id: 'transport',     label: 'Транспорт',      color: '#e38372' },
       { id: 'taxes',         label: 'Налоги / eSIM',  color: '#8e8ee0' },
       { id: 'other',         label: 'Прочее',         color: '#b8b2d4' },
+    ];
+
+    const INCOME_PRESETS = [
+      { name: 'Зарплата',   type: 'Регулярный' },
+      { name: 'Клиент',     type: 'Переменный' },
+      { name: 'Фриланс',    type: 'Переменный' },
+      { name: 'Бизнес',     type: 'Регулярный' },
+      { name: 'Пассивный',  type: 'Пассивный'  },
+      { name: 'Подарок',    type: 'Разовый'    },
+    ];
+
+    const LIVING_PRESETS = [
+      { name: 'Жильё / аренда',    cat: 'housing'       },
+      { name: 'Еда и кофе',        cat: 'food'          },
+      { name: 'Такси / транспорт', cat: 'transport'     },
+      { name: 'AI / подписки',     cat: 'subscriptions' },
+      { name: 'Здоровье / спорт',  cat: 'health'        },
+      { name: 'Связь / eSIM',      cat: 'taxes'         },
+      { name: 'Налоги',            cat: 'taxes'         },
+    ];
+
+    const CREDIT_PRESETS = [
+      { name: 'Кредитная карта' },
+      { name: 'Рассрочка'       },
+      { name: 'Ипотека'         },
+      { name: 'Потребкредит'    },
+      { name: 'Долг другу'      },
+    ];
+
+    const MISSION_TYPES = [
+      {
+        id: 'travel', icon: '✈️', label: 'Путешествие', color: '#cbb2ff',
+        placeholder: 'Куда едем? (напр. Бали)',
+        titleHints: ['Бали', 'Дубай', 'Европа', 'Таиланд', 'Турция', 'Сочи', 'Москва'],
+        dateHints: ['Выходные', '7 дней', '14 дней', 'Месяц', 'Зимовка'],
+        itemPresets: ['Авиабилеты', 'Отель / жильё', 'Еда и кафе', 'Трансфер', 'Страховка', 'eSIM'],
+        starterItems: ['Авиабилеты', 'Отель / жильё', 'Еда и транспорт']
+      },
+      {
+        id: 'business', icon: '💼', label: 'Бизнес', color: '#ffbe73',
+        placeholder: 'Название проекта / задачи',
+        titleHints: ['Запуск проекта', 'Маркетинг', 'Команда', 'Новый продукт'],
+        dateHints: ['Месяц', 'Квартал', 'Спринт', 'Год'],
+        itemPresets: ['Подрядчики', 'Реклама', 'AI / Сервисы', 'Налоги', 'Оборудование', 'Комиссии'],
+        starterItems: ['Подрядчики', 'Реклама', 'AI / Сервисы']
+      },
+      {
+        id: 'relocation', icon: '🏠', label: 'Переезд', color: '#92b6ff',
+        placeholder: 'Куда переезжаем?',
+        titleHints: ['Европа', 'Азия', 'Дубай', 'Новый город'],
+        dateHints: ['1 месяц', '3 месяца', 'Полгода'],
+        itemPresets: ['Депозит за жильё', 'Билеты', 'Виза / документы', 'Обустройство', 'Страховка'],
+        starterItems: ['Депозит за жильё', 'Билеты', 'Виза / документы']
+      },
+      {
+        id: 'goal', icon: '🎯', label: 'Цель', color: '#f590ba',
+        placeholder: 'На что копим / тратим?',
+        titleHints: ['Техника', 'Обучение', 'Авто', 'Ремонт'],
+        dateHints: ['1 месяц', '3 месяца', 'Полгода', '2026'],
+        itemPresets: ['Основная покупка', 'Аксессуары', 'Доставка', 'Запас'],
+        starterItems: ['Основная покупка', 'Запас']
+      },
+      {
+        id: 'health', icon: '❤️', label: 'Здоровье', color: '#f792bd',
+        placeholder: 'Чекап, лечение, спорт...',
+        titleHints: ['Чекап', 'Стоматология', 'Спорт / зал', 'Восстановление'],
+        dateHints: ['Разово', 'Курс 1 мес', '3 месяца', 'Год'],
+        itemPresets: ['Анализы', 'Приём врача', 'Препараты / БАДы', 'Абонемент'],
+        starterItems: ['Анализы', 'Приём врача']
+      },
+      {
+        id: 'event', icon: '🎉', label: 'Событие', color: '#e38372',
+        placeholder: 'Название события',
+        titleHints: ['День рождения', 'Ретрит', 'Мероприятие', 'Подарки'],
+        dateHints: ['1 день', 'Выходные', 'Неделя'],
+        itemPresets: ['Площадка', 'Еда / кейтеринг', 'Подарки', 'Декор / фото'],
+        starterItems: ['Площадка', 'Еда / кейтеринг', 'Подарки']
+      },
+      {
+        id: 'custom', icon: '✦', label: 'Своя', color: '#b8b2d4',
+        placeholder: 'Название миссии',
+        titleHints: [],
+        dateHints: ['Неделя', 'Месяц', 'Квартал'],
+        itemPresets: ['Основное', 'Доп. расходы', 'Запас'],
+        starterItems: ['Основное']
+      }
     ];
 
     function uid() {
@@ -701,12 +820,19 @@
     function getDemoTrips() {
       return [
         {
-          id: uid(), title: 'ЕВРОПА / МАРШРУТ', dates: '5 дней · 4 ночи', included: true,
+          id: uid(), missionType: 'travel', title: 'Европа', dates: '5 дней', included: true,
           items: [
             { id: uid(), name: 'Авиабилеты',        curr: 'RUB',  qty: 1, price: 24000, paid: true,  note: '' },
-            { id: uid(), name: 'Отель (за ночь)',   curr: 'EUR',  qty: 4, price: 120,   paid: false, note: '' },
-            { id: uid(), name: 'Еда и транспорт',   curr: 'EUR',  qty: 1, price: 250,   paid: false, note: '' },
+            { id: uid(), name: 'Отель / жильё',     curr: 'EUR',  qty: 4, price: 120,   paid: false, note: '' },
+            { id: uid(), name: 'Еда и кафе',        curr: 'EUR',  qty: 1, price: 250,   paid: false, note: '' },
             { id: uid(), name: 'eSIM и страховка',  curr: 'USD',  qty: 1, price: 45,    paid: true,  note: '' },
+          ]
+        },
+        {
+          id: uid(), missionType: 'business', title: 'Запуск проекта', dates: 'Месяц', included: true,
+          items: [
+            { id: uid(), name: 'Подрядчики',        curr: 'RUB',  qty: 1, price: 35000, paid: false, note: '' },
+            { id: uid(), name: 'AI / Сервисы',      curr: 'USD',  qty: 1, price: 120,   paid: true,  note: '' },
           ]
         }
       ];
@@ -719,6 +845,7 @@
         assetFilter: 'all',
         incomes: [],
         living: [],
+        credits: [],
         crypto: []
       };
     }
@@ -727,6 +854,7 @@
       return {
         activeCurr: 'RUB',
         activeTab: 'income',
+        expSubTab: 'living',
         sfx: true,
         onboarded: false,
         trips: [],
@@ -745,11 +873,13 @@
       const mergedTrips = Array.isArray(p.trips) ? p.trips : [];
       CURRENCY_LIST.forEach(c => {
         if (!p.ledgers[c]) p.ledgers[c] = def.ledgers[c];
+        if (!Array.isArray(p.ledgers[c].credits)) p.ledgers[c].credits = [];
         // Migrate legacy per-currency trips into shared state.trips
         if (!Array.isArray(p.trips) && Array.isArray(p.ledgers[c].trips)) {
           p.ledgers[c].trips.forEach(tr => {
             mergedTrips.push({
               ...tr,
+              missionType: tr.missionType || 'travel',
               items: (tr.items || []).map(it => ({ ...it, curr: it.curr || c }))
             });
           });
@@ -763,9 +893,16 @@
         });
       });
       mergedTrips.forEach(tr => {
+        if (!tr.missionType) tr.missionType = 'travel';
         (tr.items || []).forEach(it => { if (!it.curr || !CURRENCIES[it.curr]) it.curr = 'RUB'; });
       });
-      return { ...def, ...p, trips: mergedTrips, activeTab: p.activeTab || def.activeTab };
+      return {
+        ...def,
+        ...p,
+        trips: mergedTrips,
+        activeTab: p.activeTab || def.activeTab,
+        expSubTab: p.expSubTab || 'living'
+      };
     }
 
     function loadLocalState() {
@@ -969,12 +1106,26 @@
         if (i.received) incRec += v;
       });
 
-      let livTotal = 0, livPaid = 0;
+      let livOnlyTotal = 0, livPaid = 0;
       (ledger.living || []).forEach(l => {
         const v = flowItemValue(l, code);
-        livTotal += v;
+        livOnlyTotal += v;
         if (l.paid) livPaid += v;
       });
+
+      let creditsMonthly = 0, creditsPaid = 0, creditsDebt = 0;
+      (ledger.credits || []).forEach(cr => {
+        const m = Number(cr.monthly) || 0;
+        const d = Number(cr.totalDebt) || 0;
+        creditsDebt += d;
+        if (cr.included !== false) {
+          creditsMonthly += m;
+          if (cr.paid) creditsPaid += m;
+        }
+      });
+
+      const livTotal = livOnlyTotal + creditsMonthly;
+      livPaid += creditsPaid;
 
       let tripsTotal = 0, tripsPaid = 0, activeTrips = 0;
       (state.trips || []).forEach(tr => {
@@ -1014,7 +1165,8 @@
       const runwayMonths = burnBase > 0 && totalReserve > 0 ? (totalReserve / burnBase) : 0;
 
       return {
-        incTotal, incRec, livTotal, livPaid, tripsTotal, tripsPaid, activeTrips,
+        incTotal, incRec, livOnlyTotal, livTotal, livPaid, creditsMonthly, creditsDebt,
+        tripsTotal, tripsPaid, activeTrips,
         expTotal, expPaid, net, savingsRate, coveragePct,
         cryptoTotal, cryptoShield, totalReserve, longTermTotal, classTotals, runwayMonths
       };
@@ -1045,10 +1197,16 @@
         `;
       }).join('');
 
+      const creditsLen = (L.credits || []).length;
       document.getElementById('cntIncome').textContent = L.incomes.length;
-      document.getElementById('cntLiving').textContent = L.living.length;
+      document.getElementById('cntLiving').textContent = L.living.length + creditsLen;
+      document.getElementById('cntExpensesOnly').textContent = L.living.length;
+      document.getElementById('cntCredits').textContent = creditsLen;
       document.getElementById('cntTrips').textContent = (state.trips || []).length;
       document.getElementById('cntCrypto').textContent = L.crypto.length;
+
+      document.getElementById('sumCreditsMonthly').textContent = fmtMoney(s.creditsMonthly);
+      document.getElementById('sumCreditsDebt').textContent = fmtMoney(s.creditsDebt);
 
       document.getElementById('sumNetWorth').textContent = fmtMoney(s.cryptoTotal);
       document.getElementById('sumTotalReserve').textContent = fmtMoney(s.totalReserve);
@@ -1116,6 +1274,116 @@
       document.querySelectorAll('.tab-pill').forEach(b => {
         b.dataset.active = String(b.dataset.tab === activeTab);
       });
+
+      const expSub = state.expSubTab || 'living';
+      document.getElementById('livingSubExpenses').classList.toggle('hidden', expSub !== 'living');
+      document.getElementById('livingSubCredits').classList.toggle('hidden', expSub !== 'credits');
+      document.getElementById('addLivingBtn').classList.toggle('hidden', expSub !== 'living');
+      document.getElementById('addCreditBtn').classList.toggle('hidden', expSub !== 'credits');
+      document.querySelectorAll('.exp-sub-btn').forEach(b => {
+        const active = b.dataset.expSub === expSub;
+        b.style.background = active ? (expSub === 'credits' ? 'rgba(242,158,76,0.26)' : 'rgba(230,108,159,0.26)') : 'transparent';
+        b.style.color = active ? '#ffffff' : '#9d97bd';
+      });
+    }
+
+    function renderPresetBars() {
+      const incBar = document.getElementById('incomePresetsBar');
+      if (incBar) {
+        incBar.innerHTML = INCOME_PRESETS.map((p, idx) => `
+          <button type="button" data-inc-preset="${idx}" class="chip-filter px-2.5 py-1 rounded-full text-xs whitespace-nowrap cursor-pointer hover:text-white" style="border-color: rgba(242,158,76,0.35); color:#ffdfb8;">
+            + ${p.name}
+          </button>
+        `).join('');
+      }
+      const livBar = document.getElementById('livingPresetsBar');
+      if (livBar) {
+        livBar.innerHTML = LIVING_PRESETS.map((p, idx) => `
+          <button type="button" data-liv-preset="${idx}" class="chip-filter px-2.5 py-1 rounded-full text-xs whitespace-nowrap cursor-pointer hover:text-white" style="border-color: rgba(230,108,159,0.35); color:#ffd4e6;">
+            + ${p.name}
+          </button>
+        `).join('');
+      }
+      const crBar = document.getElementById('creditPresetsBar');
+      if (crBar) {
+        crBar.innerHTML = CREDIT_PRESETS.map((p, idx) => `
+          <button type="button" data-credit-preset="${idx}" class="chip-filter px-2.5 py-1 rounded-full text-xs whitespace-nowrap cursor-pointer hover:text-white" style="border-color: rgba(242,158,76,0.35); color:#ffdfb8;">
+            + ${p.name}
+          </button>
+        `).join('');
+      }
+      const mBar = document.getElementById('missionPresetsBar');
+      if (mBar) {
+        mBar.innerHTML = MISSION_TYPES.filter(m => m.id !== 'custom').map(m => `
+          <button type="button" data-mission-preset="${m.id}" class="chip-filter px-2.5 py-1 rounded-full text-xs whitespace-nowrap cursor-pointer hover:text-white" style="border-color: ${m.color}55; color: ${m.color};">
+            ${m.icon} ${m.label}
+          </button>
+        `).join('');
+      }
+    }
+
+    function renderCredits() {
+      const L = cur();
+      const el = document.getElementById('creditsList');
+      const sym = CURRENCIES[state.activeCurr].symbol;
+      const list = L.credits || [];
+
+      if (list.length === 0) {
+        el.innerHTML = `
+          <div class="cyber-panel rounded-2xl p-6 text-center md:col-span-2 space-y-2.5">
+            <div class="text-xs" style="color:#b8b2d4;">Кредитов и рассрочек в ${state.activeCurr} пока нет — выбери чип сверху или добавь свой</div>
+            <button type="button" onclick="document.getElementById('addCreditBtn').click()" class="cyber-btn px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer" style="color:#ffbe73;">+ Добавить кредит</button>
+          </div>`;
+        updateMetrics(); return;
+      }
+
+      el.innerHTML = list.map(cr => {
+        const included = cr.included !== false;
+        return `
+          <div class="cyber-panel rounded-2xl p-4 flex flex-col gap-3 transition ${included ? '' : 'opacity-65'}" style="--glow: ${cr.paid ? 'rgba(110,152,247,0.22)' : 'rgba(242,158,76,0.22)'};">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5 flex-1 min-w-0">
+                <button type="button" data-crd-paid="${cr.id}" title="Оплачен в этом месяце"
+                  class="w-7 h-7 rounded-xl border flex items-center justify-center shrink-0 text-xs font-bold transition cursor-pointer"
+                  style="border-color: ${cr.paid ? '#6e98f7' : 'rgba(168,148,236,0.35)'}; background: ${cr.paid ? 'rgba(110,152,247,0.24)' : 'rgba(12,12,26,0.8)'}; color: ${cr.paid ? '#dce7ff' : '#b8b2d4'};">
+                  ${cr.paid ? '✓' : '○'}
+                </button>
+                <div class="flex-1 min-w-0">
+                  <input type="text" data-crd-field="name" data-crd-id="${cr.id}" value="${esc(cr.name)}" placeholder="Название (напр. Кредитка)"
+                    class="inline-input w-full px-2 py-1 text-sm font-bold text-white" style="border-color: rgba(168,148,236,0.2);" />
+                  <div class="flex items-center gap-2 mt-1 flex-wrap text-xs">
+                    <button type="button" data-crd-include="${cr.id}" class="cursor-pointer" style="color: ${included ? '#f590ba' : '#9d97bd'};">
+                      ${included ? '● В расходах' : '◌ Пауза'}
+                    </button>
+                    <span style="color:#544e73;">·</span>
+                    <span style="color:#9d97bd;">число:</span>
+                    <select data-crd-field="day" data-crd-id="${cr.id}" class="rounded-md px-1.5 py-0.5 text-xs focus:outline-none cursor-pointer" style="background: rgba(8,8,20,0.85); border: 1px solid rgba(168,148,236,0.24); color: #b7caf7;">
+                      <option value="" style="background:#0c0c1c;">—</option>
+                      ${Array.from({ length: 31 }, (_, i) => i + 1).map(d => `<option value="${d}" ${String(cr.day || '') === String(d) ? 'selected' : ''} style="background:#0c0c1c;">${d}-е</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <button type="button" data-crd-del="${cr.id}" class="w-7 h-7 rounded-lg text-xs hover:bg-white/5 flex items-center justify-center shrink-0 cursor-pointer" style="color:#9d97bd;">✕</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/10">
+              <label class="rounded-xl px-2.5 py-1.5 flex flex-col" style="background: rgba(8,8,20,0.9); border: 1px solid rgba(230,108,159,0.34);">
+                <span class="text-xs" style="color:#9d97bd;">Платёж / мес (${sym})</span>
+                <input type="number" min="0" step="any" data-crd-field="monthly" data-crd-id="${cr.id}" value="${cr.monthly || ''}" placeholder="0"
+                  class="font-display bg-transparent text-xs sm:text-sm tabular-nums focus:outline-none w-full" style="color:#f590ba;" />
+              </label>
+              <label class="rounded-xl px-2.5 py-1.5 flex flex-col" style="background: rgba(8,8,20,0.9); border: 1px solid rgba(242,158,76,0.34);">
+                <span class="text-xs" style="color:#9d97bd;">Остаток долга (${sym})</span>
+                <input type="number" min="0" step="any" data-crd-field="totalDebt" data-crd-id="${cr.id}" value="${cr.totalDebt || ''}" placeholder="0"
+                  class="font-display bg-transparent text-xs sm:text-sm tabular-nums focus:outline-none w-full" style="color:#ffbe73;" />
+              </label>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateMetrics();
     }
 
     function coinOptionsHtml(selectedCoin) {
@@ -1303,7 +1571,11 @@
       updateMetrics();
     }
 
-    // --- RENDER TRIPS (SHARED MULTI-CURRENCY) ---
+    // --- RENDER MISSIONS (SHARED MULTI-CURRENCY) ---
+    function getMissionMeta(typeId) {
+      return MISSION_TYPES.find(m => m.id === typeId) || MISSION_TYPES[0];
+    }
+
     function renderTrips() {
       const container = document.getElementById('tripsContainer');
       const trips = state.trips || [];
@@ -1311,46 +1583,72 @@
       if (trips.length === 0) {
         container.innerHTML = `
           <div class="cyber-panel rounded-2xl p-6 text-center space-y-2.5">
-            <div class="text-xs" style="color:#b8b2d4;">Поездок пока нет — внутри одной поездки можно комбинировать ₽, $, €, USDT</div>
-            <button type="button" onclick="document.getElementById('addTripBtn').click()" class="cyber-btn px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer" style="color:#cbb2ff;">+ Добавить поездку</button>
+            <div class="text-xs" style="color:#b8b2d4;">Миссий пока нет — выбери тип сверху (путешествие, бизнес, переезд, цель) и комбинируй ₽, $, €, USDT внутри</div>
           </div>`;
         updateMetrics(); return;
       }
 
-      container.innerHTML = trips.map((tr, idx) => {
-        const code = String(idx + 1).padStart(2, '0');
+      container.innerHTML = trips.map((tr) => {
+        const meta = getMissionMeta(tr.missionType);
         return `
-          <article class="cyber-panel rounded-2xl overflow-hidden transition ${tr.included ? '' : 'opacity-65'}" style="--glow: ${tr.included ? 'rgba(173,140,247,0.28)' : 'rgba(110,152,247,0.10)'};">
+          <article class="cyber-panel rounded-2xl overflow-hidden transition ${tr.included ? '' : 'opacity-65'}" style="--glow: ${tr.included ? meta.color + '38' : 'rgba(110,152,247,0.10)'};">
             <div class="p-4 border-b border-white/10 space-y-2.5">
               <div class="flex items-start justify-between gap-2">
                 <div class="flex items-center gap-2.5 flex-1 min-w-0">
                   <button type="button" data-trip-include="${tr.id}" title="Включить или исключить из баланса"
-                    class="w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 text-xs font-bold transition cursor-pointer"
-                    style="border-color: ${tr.included ? '#ad8cf7' : 'rgba(168,148,236,0.3)'}; background: ${tr.included ? 'rgba(165,128,242,0.24)' : 'rgba(8,8,20,0.8)'}; color: ${tr.included ? '#e8deff' : '#9d97bd'};">
-                    ${code}
+                    class="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 text-base transition cursor-pointer"
+                    style="border-color: ${tr.included ? meta.color : 'rgba(168,148,236,0.3)'}; background: ${tr.included ? meta.color + '26' : 'rgba(8,8,20,0.8)'};">
+                    ${meta.icon}
                   </button>
                   <div class="flex-1 min-w-0">
-                    <input type="text" data-trip-field="title" data-trip-id="${tr.id}" value="${esc(tr.title)}" placeholder="Куда едем? (напр. Лиссабон)"
-                      class="inline-input font-heading w-full px-1.5 py-0.5 text-sm uppercase text-white" style="border-color: rgba(168,148,236,0.2);" />
-                    <div class="flex items-center gap-2 mt-1">
-                      <span class="text-xs shrink-0" style="color: ${tr.included ? '#cbb2ff' : '#9d97bd'};">${tr.included ? '● В балансе' : '◌ Черновик'}</span>
-                      <span style="color:#544e73;">·</span>
-                      <input type="text" data-trip-field="dates" data-trip-id="${tr.id}" value="${esc(tr.dates || '')}" placeholder="даты / дней..."
-                        class="inline-input flex-1 min-w-0 px-1 py-0.5 text-xs" style="color:#b8b2d4;" />
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <select data-trip-field="missionType" data-trip-id="${tr.id}" class="rounded-md px-1.5 py-0.5 text-[11px] font-bold focus:outline-none cursor-pointer"
+                        style="background: rgba(8,8,20,0.85); border: 1px solid ${meta.color}66; color: ${meta.color};">
+                        ${MISSION_TYPES.map(m => `<option value="${m.id}" ${meta.id === m.id ? 'selected' : ''} style="background:#0c0c1c; color:#f7f6ff;">${m.icon} ${m.label}</option>`).join('')}
+                      </select>
+                      <span class="text-[11px]" style="color: ${tr.included ? meta.color : '#9d97bd'};">${tr.included ? '● В балансе' : '◌ Черновик'}</span>
                     </div>
+                    <input type="text" data-trip-field="title" data-trip-id="${tr.id}" value="${esc(tr.title)}" placeholder="${meta.placeholder}"
+                      class="inline-input font-heading w-full px-2 py-1 mt-1 text-sm uppercase text-white" style="border-color: rgba(168,148,236,0.2);" />
                   </div>
                 </div>
                 <button type="button" data-trip-del="${tr.id}" class="w-7 h-7 rounded-lg text-xs hover:bg-white/5 cursor-pointer shrink-0" style="color:#9d97bd;">✕</button>
               </div>
 
+              ${!tr.title && meta.titleHints.length ? `
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                  ${meta.titleHints.map(h => `
+                    <button type="button" data-trip-set-title="${tr.id}" data-val="${esc(h)}" class="chip-filter px-2 py-0.5 rounded-full text-[11px] whitespace-nowrap cursor-pointer hover:text-white">${h}</button>
+                  `).join('')}
+                </div>
+              ` : ''}
+
+              <div class="flex items-center gap-2 flex-wrap">
+                <input type="text" data-trip-field="dates" data-trip-id="${tr.id}" value="${esc(tr.dates || '')}" placeholder="Когда / срок..."
+                  class="inline-input px-2 py-0.5 text-xs w-32" style="border-color: rgba(168,148,236,0.18); color:#b8b2d4;" />
+                ${!tr.dates && meta.dateHints.length ? `
+                  <div class="flex items-center gap-1 overflow-x-auto">
+                    ${meta.dateHints.map(d => `
+                      <button type="button" data-trip-set-dates="${tr.id}" data-val="${esc(d)}" class="chip-filter px-2 py-0.5 rounded-full text-[11px] whitespace-nowrap cursor-pointer hover:text-white">${d}</button>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+
               <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
-                <span id="trip-total-${tr.id}" class="font-display text-xs sm:text-sm tabular-nums" style="color: #cbb2ff;">${formatTripTotals(tr)}</span>
-                <button type="button" data-trip-add-item="${tr.id}" class="cyber-btn px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer">+ Статья</button>
+                <span id="trip-total-${tr.id}" class="font-display text-xs sm:text-sm tabular-nums" style="color: ${meta.color};">${formatTripTotals(tr)}</span>
+                <button type="button" data-trip-add-item="${tr.id}" class="cyber-btn px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer">+ Своя статья</button>
+              </div>
+
+              <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                ${meta.itemPresets.map(p => `
+                  <button type="button" data-trip-preset-item="${tr.id}" data-val="${esc(p)}" class="chip-filter px-2 py-0.5 rounded-full text-[11px] whitespace-nowrap cursor-pointer hover:text-white" style="border-color: ${meta.color}44; color: #dcd6f7;">+ ${p}</button>
+                `).join('')}
               </div>
             </div>
 
             <div class="divide-y divide-white/5">
-              ${tr.items.length === 0 ? `<div class="p-4 text-xs" style="color:#9d97bd;">Добавьте билеты, отель, еду или трансфер — для каждой статьи можно выбрать свою валюту.</div>` : tr.items.map(it => {
+              ${tr.items.length === 0 ? `<div class="p-4 text-xs" style="color:#9d97bd;">Нажми на чип статьи выше или «+ Своя статья» — для каждой статьи можно выбрать ₽, $, €, USDT.</div>` : tr.items.map(it => {
                 const itCurr = CURRENCIES[it.curr] ? it.curr : 'RUB';
                 const rowSum = (Number(it.qty) || 0) * (Number(it.price) || 0);
                 return `
@@ -1361,7 +1659,7 @@
                         style="border-color: ${it.paid ? '#6e98f7' : 'rgba(168,148,236,0.32)'}; background: ${it.paid ? 'rgba(110,152,247,0.24)' : 'transparent'}; color: #b7caf7;">
                         ${it.paid ? '✓' : ''}
                       </button>
-                      <input type="text" data-ti-field="name" data-ti-key="${tr.id}:${it.id}" value="${esc(it.name)}" placeholder="Статья (билеты, отель...)"
+                      <input type="text" data-ti-field="name" data-ti-key="${tr.id}:${it.id}" value="${esc(it.name)}" placeholder="Статья расхода..."
                         class="inline-input flex-1 min-w-0 px-1.5 py-0.5 text-sm font-semibold ${it.paid ? 'line-through opacity-60' : ''}" />
                       <button type="button" data-ti-del="${tr.id}:${it.id}" class="w-6 h-6 rounded text-xs hover:bg-white/5 cursor-pointer shrink-0" style="color:#9d97bd;">✕</button>
                     </div>
@@ -1499,8 +1797,10 @@
 
     function renderAll() {
       syncTopInputs();
+      renderPresetBars();
       renderIncomes();
       renderLiving();
+      renderCredits();
       renderTrips();
       renderCrypto();
     }
@@ -1511,7 +1811,7 @@
       state.activeCurr = code;
       saveState();
       renderAll();
-      showToast(`КОНТУР: ${CURRENCIES[code].symbol} ${CURRENCIES[code].label}`);
+      showToast(`${CURRENCIES[code].symbol} ${CURRENCIES[code].label}`);
     }
 
     // --- EVENTS ---
@@ -1519,15 +1819,21 @@
       const btn = e.target.closest('[data-curr]');
       if (btn) switchCurrency(btn.dataset.curr);
     });
-    document.querySelectorAll('.curr-btn').forEach(btn => {
-      btn.addEventListener('click', () => switchCurrency(btn.dataset.curr));
-    });
 
-    // Income
-    document.getElementById('addIncomeBtn').addEventListener('click', (e) => {
-      playSfx('powerup'); haptic('success'); spawnBurst(e.clientX, e.clientY, '#f29e4c');
-      cur().incomes.unshift({ id: uid(), name: '', type: 'Переменный', amount: 0, coin: 'USDT', rate: 1, customCoin: '', received: false, note: '' });
-      saveState(); renderIncomes(); showToast('Доход добавлен');
+    // Income + Presets
+    function addIncomeItem(name = '', type = 'Переменный', ev = null) {
+      playSfx('powerup'); haptic('success');
+      if (ev) spawnBurst(ev.clientX, ev.clientY, '#f29e4c');
+      cur().incomes.unshift({ id: uid(), name, type, amount: 0, coin: 'USDT', rate: 1, customCoin: '', received: false, note: '' });
+      saveState(); renderIncomes();
+      showToast(name ? `Доход: ${name}` : 'Доход добавлен');
+    }
+    document.getElementById('addIncomeBtn').addEventListener('click', (e) => addIncomeItem('', 'Переменный', e));
+    document.getElementById('incomePresetsBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-inc-preset]');
+      if (!btn) return;
+      const p = INCOME_PRESETS[Number(btn.dataset.incPreset)];
+      if (p) addIncomeItem(p.name, p.type, e);
     });
     document.getElementById('incomeList').addEventListener('input', (e) => {
       const t = e.target;
@@ -1587,13 +1893,31 @@
       }
     });
 
-    // Living
-    document.getElementById('addLivingBtn').addEventListener('click', () => {
+    // Expenses Sub-tab switcher (Траты | Кредиты)
+    document.querySelectorAll('.exp-sub-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        playSfx('click'); haptic('light');
+        state.expSubTab = btn.dataset.expSub;
+        saveState(); updateMetrics();
+      });
+    });
+
+    // Living + Presets
+    function addLivingItem(name = '', cat = null) {
       playSfx('click'); haptic('light');
       const L = cur();
-      const cat = L.livingFilter === 'all' ? 'other' : L.livingFilter;
-      L.living.unshift({ id: uid(), cat, name: '', amount: 0, coin: 'USDT', rate: 1, paid: false, note: '' });
-      saveState(); renderLiving(); showToast('Расход добавлен');
+      const chosenCat = cat || (L.livingFilter === 'all' ? 'other' : L.livingFilter);
+      L.living.unshift({ id: uid(), cat: chosenCat, name, amount: 0, coin: 'USDT', rate: 1, paid: false, note: '' });
+      if (L.livingFilter !== 'all' && L.livingFilter !== chosenCat) L.livingFilter = 'all';
+      saveState(); renderLiving();
+      showToast(name ? `Расход: ${name}` : 'Расход добавлен');
+    }
+    document.getElementById('addLivingBtn').addEventListener('click', () => addLivingItem(''));
+    document.getElementById('livingPresetsBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-liv-preset]');
+      if (!btn) return;
+      const p = LIVING_PRESETS[Number(btn.dataset.livPreset)];
+      if (p) addLivingItem(p.name, p.cat);
     });
     document.getElementById('livingFilterBar').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-liv-filter]');
@@ -1649,19 +1973,87 @@
       }
     });
 
-    // Trips (shared across all currencies)
-    document.getElementById('addTripBtn').addEventListener('click', (e) => {
-      playSfx('powerup'); haptic('success'); spawnBurst(e.clientX, e.clientY, '#ad8cf7');
+    // Credits (inside Expenses)
+    function addCreditItem(name = '') {
+      playSfx('powerup'); haptic('success');
+      const L = cur();
+      if (!Array.isArray(L.credits)) L.credits = [];
+      L.credits.unshift({ id: uid(), name, monthly: 0, totalDebt: 0, day: '', paid: false, included: true });
+      saveState(); renderCredits();
+      showToast(name ? `Кредит: ${name}` : 'Кредит добавлен');
+    }
+    document.getElementById('addCreditBtn').addEventListener('click', () => addCreditItem(''));
+    document.getElementById('creditPresetsBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-credit-preset]');
+      if (!btn) return;
+      const p = CREDIT_PRESETS[Number(btn.dataset.creditPreset)];
+      if (p) addCreditItem(p.name);
+    });
+    document.getElementById('creditsList').addEventListener('input', (e) => {
+      const t = e.target;
+      const cr = (cur().credits || []).find(x => x.id === t.dataset.crdId);
+      if (!cr || !t.dataset.crdField) return;
+      const f = t.dataset.crdField;
+      cr[f] = (f === 'monthly' || f === 'totalDebt') ? Math.max(0, Number(t.value) || 0) : t.value;
+      saveState(); updateMetrics();
+    });
+    document.getElementById('creditsList').addEventListener('change', (e) => {
+      const t = e.target;
+      if (t.dataset.crdField === 'day') {
+        const cr = (cur().credits || []).find(x => x.id === t.dataset.crdId);
+        if (cr) { cr.day = t.value; saveState(); playSfx('click'); }
+      }
+    });
+    document.getElementById('creditsList').addEventListener('click', (e) => {
+      const paidBtn = e.target.closest('[data-crd-paid]');
+      if (paidBtn) {
+        const cr = (cur().credits || []).find(x => x.id === paidBtn.dataset.crdPaid);
+        if (cr) {
+          cr.paid = !cr.paid;
+          playSfx(cr.paid ? 'powerup' : 'click'); haptic(cr.paid ? 'success' : 'light');
+          if (cr.paid) spawnBurst(e.clientX, e.clientY, '#6e98f7');
+          saveState(); renderCredits();
+        }
+        return;
+      }
+      const incBtn = e.target.closest('[data-crd-include]');
+      if (incBtn) {
+        const cr = (cur().credits || []).find(x => x.id === incBtn.dataset.crdInclude);
+        if (cr) {
+          cr.included = cr.included === false ? true : false;
+          playSfx('click'); haptic('light');
+          saveState(); renderCredits();
+          showToast(cr.included ? 'Платёж в расходах' : 'Платёж на паузе');
+        }
+        return;
+      }
+      const del = e.target.closest('[data-crd-del]');
+      if (del) {
+        playSfx('delete'); haptic('warning');
+        cur().credits = (cur().credits || []).filter(x => x.id !== del.dataset.crdDel);
+        saveState(); renderCredits(); showToast('Удалено');
+      }
+    });
+
+    // Missions (shared multi-currency)
+    function createMission(typeId = 'custom', ev = null) {
+      const meta = getMissionMeta(typeId);
+      playSfx('powerup'); haptic('success');
+      if (ev) spawnBurst(ev.clientX, ev.clientY, meta.color);
       const defCurr = state.activeCurr || 'RUB';
       state.trips.unshift({
-        id: uid(), title: '', dates: '', included: true,
-        items: [
-          { id: uid(), name: 'Билеты', curr: defCurr, qty: 1, price: 0, paid: false, note: '' },
-          { id: uid(), name: 'Жильё (за ночь)', curr: defCurr, qty: 3, price: 0, paid: false, note: '' },
-          { id: uid(), name: 'Еда и транспорт', curr: defCurr, qty: 1, price: 0, paid: false, note: '' },
-        ]
+        id: uid(), missionType: meta.id, title: '', dates: '', included: true,
+        items: (meta.starterItems || []).map(name => ({
+          id: uid(), name, curr: defCurr, qty: 1, price: 0, paid: false, note: ''
+        }))
       });
-      saveState(); renderTrips(); showToast('Поездка добавлена');
+      saveState(); renderTrips();
+      showToast(`${meta.icon} Миссия создана`);
+    }
+    document.getElementById('addTripBtn').addEventListener('click', (e) => createMission('custom', e));
+    document.getElementById('missionPresetsBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-mission-preset]');
+      if (btn) createMission(btn.dataset.missionPreset, e);
     });
     document.getElementById('tripsContainer').addEventListener('input', (e) => {
       const t = e.target;
@@ -1686,6 +2078,15 @@
     });
     document.getElementById('tripsContainer').addEventListener('change', (e) => {
       const t = e.target;
+      if (t.dataset.tripField === 'missionType' && t.dataset.tripId) {
+        const tr = state.trips.find(x => x.id === t.dataset.tripId);
+        if (tr) {
+          tr.missionType = t.value;
+          playSfx('click'); haptic('light');
+          saveState(); renderTrips();
+        }
+        return;
+      }
       if (t.dataset.tiField === 'curr' && t.dataset.tiKey) {
         const [tid, iid] = t.dataset.tiKey.split(':');
         const tr = state.trips.find(x => x.id === tid);
@@ -1698,6 +2099,28 @@
       }
     });
     document.getElementById('tripsContainer').addEventListener('click', (e) => {
+      const setTitle = e.target.closest('[data-trip-set-title]');
+      if (setTitle) {
+        const tr = state.trips.find(x => x.id === setTitle.dataset.tripSetTitle);
+        if (tr) { tr.title = setTitle.dataset.val; playSfx('click'); haptic('light'); saveState(); renderTrips(); }
+        return;
+      }
+      const setDates = e.target.closest('[data-trip-set-dates]');
+      if (setDates) {
+        const tr = state.trips.find(x => x.id === setDates.dataset.tripSetDates);
+        if (tr) { tr.dates = setDates.dataset.val; playSfx('click'); haptic('light'); saveState(); renderTrips(); }
+        return;
+      }
+      const presetIt = e.target.closest('[data-trip-preset-item]');
+      if (presetIt) {
+        const tr = state.trips.find(x => x.id === presetIt.dataset.tripPresetItem);
+        if (tr) {
+          playSfx('click'); haptic('light');
+          tr.items.push({ id: uid(), name: presetIt.dataset.val, curr: state.activeCurr || 'RUB', qty: 1, price: 0, paid: false, note: '' });
+          saveState(); renderTrips();
+        }
+        return;
+      }
       const incBtn = e.target.closest('[data-trip-include]');
       if (incBtn) {
         const tr = state.trips.find(x => x.id === incBtn.dataset.tripInclude);
@@ -1706,7 +2129,7 @@
           playSfx(tr.included ? 'powerup' : 'click'); haptic('light');
           if (tr.included) spawnBurst(e.clientX, e.clientY, '#ad8cf7');
           saveState(); renderTrips();
-          showToast(tr.included ? 'Поездка в балансе' : 'Переведено в черновик');
+          showToast(tr.included ? 'Миссия в балансе' : 'Переведено в черновик');
         }
         return;
       }
@@ -1724,7 +2147,7 @@
       if (delTrip) {
         playSfx('delete'); haptic('warning');
         state.trips = state.trips.filter(x => x.id !== delTrip.dataset.tripDel);
-        saveState(); renderTrips(); showToast('Поездка удалена');
+        saveState(); renderTrips(); showToast('Миссия удалена');
         return;
       }
       const togIt = e.target.closest('[data-ti-toggle]');
