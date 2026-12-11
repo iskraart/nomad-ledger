@@ -2383,6 +2383,31 @@
       });
     });
 
+    // Touch swipe left/right on onboarding card
+    const onboardCard = onboardingModal.querySelector('.onboard-card');
+    if (onboardCard) {
+      let obTouchX = 0, obTouchY = 0;
+      onboardCard.addEventListener('touchstart', (e) => {
+        if (!e.touches || !e.touches[0]) return;
+        obTouchX = e.touches[0].clientX;
+        obTouchY = e.touches[0].clientY;
+      }, { passive: true });
+      onboardCard.addEventListener('touchend', (e) => {
+        if (!e.changedTouches || !e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - obTouchX;
+        const dy = e.changedTouches[0].clientY - obTouchY;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          if (dx < 0 && obStep < 2) {
+            playSfx('click'); haptic('light');
+            setOnboardingStep(obStep + 1);
+          } else if (dx > 0 && obStep > 0) {
+            playSfx('click'); haptic('light');
+            setOnboardingStep(obStep - 1);
+          }
+        }
+      }, { passive: true });
+    }
+
     obSkipBtn.addEventListener('click', () => {
       playSfx('click'); haptic('light');
       closeOnboarding(true);
