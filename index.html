@@ -1694,6 +1694,11 @@
 
       container.innerHTML = trips.map((tr) => {
         const meta = getMissionMeta(tr.missionType);
+        const isRoute = meta.id === 'travel' || meta.id === 'relocation';
+        const isRoundTrip = tr.roundTrip !== undefined ? !!tr.roundTrip : (meta.id === 'travel');
+        const originVal = tr.origin || '';
+        const destVal = tr.destination !== undefined ? tr.destination : (isRoute ? (tr.title || '') : '');
+        const cityTarget = !originVal ? 'origin' : (!destVal ? 'destination' : '');
         return `
           <article class="cyber-panel rounded-2xl overflow-hidden transition ${tr.included ? '' : 'opacity-65'}" style="--glow: ${tr.included ? meta.color + '38' : 'rgba(110,152,247,0.10)'};">
             <div class="p-4 border-b border-white/10 space-y-2.5">
@@ -1711,21 +1716,69 @@
                         ${MISSION_TYPES.map(m => `<option value="${m.id}" ${meta.id === m.id ? 'selected' : ''} style="background:#0c0c1c; color:#f7f6ff;">${m.label}</option>`).join('')}
                       </select>
                       <span class="text-[11px]" style="color: ${tr.included ? meta.color : '#9d97bd'};">${tr.included ? '● В балансе' : '◌ Черновик'}</span>
+                      ${isRoute ? `
+                        <button type="button" data-trip-roundtrip="${tr.id}" class="px-1.5 py-0.5 rounded-md text-[10px] font-bold cursor-pointer"
+                          style="background: ${isRoundTrip ? 'rgba(165,128,242,0.22)' : 'rgba(12,12,26,0.8)'}; border: 1px solid ${isRoundTrip ? 'rgba(173,140,247,0.55)' : 'rgba(168,148,236,0.24)'}; color: ${isRoundTrip ? '#cbb2ff' : '#9d97bd'};">
+                          ${isRoundTrip ? '⇄ Туда и обратно' : '→ В одну сторону'}
+                        </button>
+                      ` : ''}
                     </div>
-                    <input type="text" data-trip-field="title" data-trip-id="${tr.id}" value="${esc(tr.title)}" placeholder="${meta.placeholder}"
-                      class="inline-input font-heading w-full px-2 py-1 mt-1 text-sm uppercase text-white" style="border-color: rgba(168,148,236,0.2);" />
+                    ${!isRoute ? `
+                      <div class="relative mt-1">
+                        <input type="text" data-trip-field="title" data-trip-id="${tr.id}" value="${esc(tr.title)}" placeholder="${meta.placeholder}"
+                          class="inline-input font-heading w-full pl-2 pr-7 py-1 text-sm uppercase text-white" style="border-color: rgba(168,148,236,0.2);" />
+                        ${tr.title ? `
+                          <button type="button" data-trip-clear-field="title" data-trip-id="${tr.id}" aria-label="Стереть"
+                            class="absolute right-1 top-1/2 -translate-y-1/2 w-5 h-5 rounded-md flex items-center justify-center text-xs hover:bg-white/10 cursor-pointer" style="color:#9d97bd;">✕</button>
+                        ` : ''}
+                      </div>
+                    ` : ''}
                   </div>
                 </div>
                 <button type="button" data-trip-del="${tr.id}" class="w-7 h-7 rounded-lg text-xs hover:bg-white/5 cursor-pointer shrink-0" style="color:#9d97bd;">✕</button>
               </div>
 
-              ${!tr.title && meta.titleHints.length ? `
-                <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-                  ${meta.titleHints.map(h => `
-                    <button type="button" data-trip-set-title="${tr.id}" data-val="${esc(h)}" class="chip-filter px-2 py-0.5 rounded-full text-[11px] whitespace-nowrap cursor-pointer hover:text-white">${h}</button>
-                  `).join('')}
+              ${isRoute ? `
+                <div class="flex items-center gap-1.5">
+                  <div class="relative flex-1 min-w-0">
+                    <input type="text" data-trip-field="origin" data-trip-id="${tr.id}" value="${esc(originVal)}" placeholder="Откуда"
+                      class="inline-input font-heading w-full pl-2 pr-6 py-1.5 text-xs uppercase text-white" style="border-color: rgba(168,148,236,0.24);" />
+                    ${originVal ? `
+                      <button type="button" data-trip-clear-field="origin" data-trip-id="${tr.id}" aria-label="Стереть город отправления"
+                        class="absolute right-1 top-1/2 -translate-y-1/2 w-5 h-5 rounded-md flex items-center justify-center text-[11px] hover:bg-white/10 cursor-pointer" style="color:#9d97bd;">✕</button>
+                    ` : ''}
+                  </div>
+                  <button type="button" data-trip-roundtrip="${tr.id}" title="${isRoundTrip ? 'Туда и обратно' : 'В одну сторону'}"
+                    class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-xs font-bold cursor-pointer"
+                    style="background: ${isRoundTrip ? 'rgba(165,128,242,0.24)' : 'rgba(12,12,26,0.85)'}; border: 1px solid ${isRoundTrip ? 'rgba(173,140,247,0.55)' : 'rgba(168,148,236,0.24)'}; color: ${isRoundTrip ? '#cbb2ff' : '#9d97bd'};">
+                    ${isRoundTrip ? '⇄' : '→'}
+                  </button>
+                  <div class="relative flex-1 min-w-0">
+                    <input type="text" data-trip-field="destination" data-trip-id="${tr.id}" value="${esc(destVal)}" placeholder="Куда"
+                      class="inline-input font-heading w-full pl-2 pr-6 py-1.5 text-xs uppercase text-white" style="border-color: rgba(168,148,236,0.24);" />
+                    ${destVal ? `
+                      <button type="button" data-trip-clear-field="destination" data-trip-id="${tr.id}" aria-label="Стереть город назначения"
+                        class="absolute right-1 top-1/2 -translate-y-1/2 w-5 h-5 rounded-md flex items-center justify-center text-[11px] hover:bg-white/10 cursor-pointer" style="color:#9d97bd;">✕</button>
+                    ` : ''}
+                  </div>
                 </div>
-              ` : ''}
+                ${cityTarget && meta.titleHints.length ? `
+                  <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                    <span class="text-[11px] shrink-0" style="color:#9d97bd;">${cityTarget === 'origin' ? 'Откуда:' : 'Куда:'}</span>
+                    ${meta.titleHints.map(h => `
+                      <button type="button" data-trip-set-city="${tr.id}" data-target="${cityTarget}" data-val="${esc(h)}" class="chip-filter px-2 py-0.5 rounded-full text-[11px] whitespace-nowrap cursor-pointer hover:text-white">${h}</button>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              ` : `
+                ${!tr.title && meta.titleHints.length ? `
+                  <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                    ${meta.titleHints.map(h => `
+                      <button type="button" data-trip-set-title="${tr.id}" data-val="${esc(h)}" class="chip-filter px-2 py-0.5 rounded-full text-[11px] whitespace-nowrap cursor-pointer hover:text-white">${h}</button>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              `}
 
               <div class="space-y-2">
                 <div class="flex items-center gap-1.5 flex-wrap">
@@ -2218,6 +2271,9 @@
         const tr = state.trips.find(x => x.id === t.dataset.tripId);
         if (tr) {
           tr[t.dataset.tripField] = t.value;
+          if (t.dataset.tripField === 'origin' || t.dataset.tripField === 'destination') {
+            syncRouteTitle(tr);
+          }
           if (t.dataset.tripField === 'dateFrom' || t.dataset.tripField === 'dateTo') {
             const formatted = formatMissionDateRange(tr.dateFrom, tr.dateTo);
             if (formatted) {
@@ -2246,6 +2302,15 @@
     });
     document.getElementById('tripsContainer').addEventListener('change', (e) => {
       const t = e.target;
+      if ((t.dataset.tripField === 'origin' || t.dataset.tripField === 'destination' || t.dataset.tripField === 'title') && t.dataset.tripId) {
+        const tr = state.trips.find(x => x.id === t.dataset.tripId);
+        if (tr) {
+          tr[t.dataset.tripField] = t.value;
+          if (t.dataset.tripField === 'origin' || t.dataset.tripField === 'destination') syncRouteTitle(tr);
+          saveState(); renderTrips();
+        }
+        return;
+      }
       if ((t.dataset.tripField === 'dateFrom' || t.dataset.tripField === 'dateTo') && t.dataset.tripId) {
         const tr = state.trips.find(x => x.id === t.dataset.tripId);
         if (tr) {
@@ -2345,7 +2410,54 @@
       container.addEventListener('pointerup', endDrag);
       container.addEventListener('pointercancel', endDrag);
     })();
+    function syncRouteTitle(tr) {
+      if (!tr) return;
+      if (tr.missionType === 'travel' || tr.missionType === 'relocation') {
+        const o = (tr.origin || '').trim();
+        const d = (tr.destination || '').trim();
+        const arrow = (tr.roundTrip !== undefined ? tr.roundTrip : tr.missionType === 'travel') ? ' ⇄ ' : ' → ';
+        if (o && d) tr.title = o + arrow + d;
+        else tr.title = d || o || '';
+      }
+    }
+
     document.getElementById('tripsContainer').addEventListener('click', (e) => {
+      const clearBtn = e.target.closest('[data-trip-clear-field]');
+      if (clearBtn) {
+        const tr = state.trips.find(x => x.id === clearBtn.dataset.tripId);
+        const f = clearBtn.dataset.tripClearField;
+        if (tr && f) {
+          tr[f] = '';
+          if (f === 'origin' || f === 'destination') syncRouteTitle(tr);
+          playSfx('click'); haptic('light');
+          saveState(); renderTrips();
+        }
+        return;
+      }
+      const rtBtn = e.target.closest('[data-trip-roundtrip]');
+      if (rtBtn) {
+        const tr = state.trips.find(x => x.id === rtBtn.dataset.tripRoundtrip);
+        if (tr) {
+          const curRt = tr.roundTrip !== undefined ? !!tr.roundTrip : (tr.missionType === 'travel');
+          tr.roundTrip = !curRt;
+          syncRouteTitle(tr);
+          playSfx('click'); haptic('light');
+          saveState(); renderTrips();
+        }
+        return;
+      }
+      const setCity = e.target.closest('[data-trip-set-city]');
+      if (setCity) {
+        const tr = state.trips.find(x => x.id === setCity.dataset.tripSetCity);
+        const target = setCity.dataset.target;
+        if (tr && target) {
+          tr[target] = setCity.dataset.val;
+          syncRouteTitle(tr);
+          playSfx('click'); haptic('light');
+          saveState(); renderTrips();
+        }
+        return;
+      }
       const setTitle = e.target.closest('[data-trip-set-title]');
       if (setTitle) {
         const tr = state.trips.find(x => x.id === setTitle.dataset.tripSetTitle);
