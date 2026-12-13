@@ -534,13 +534,18 @@
       <!-- Rhythm Telemetry Bar -->
       <div class="cyber-panel rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs" style="--glow: rgba(230, 108, 159, 0.22); color: #b8b2d4;">
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <span>ДЕНЬ: <strong id="rh_tickerDay" style="color:#ffbe73;">20 ДЕК · 01/30</strong></span>
-          <span>ЦИКЛ: <strong id="rh_tickerCycle" style="color:#92b6ff;">ДЕНЬ 8 · РОСТ</strong></span>
+          <span>ДАТА: <strong id="rh_tickerDay" style="color:#ffbe73;">13 ДЕК · ПОДГОТОВКА</strong></span>
+          <span>ЦИКЛ: <strong id="rh_tickerCycle" style="color:#f792bd;">ДЕНЬ 1 · МЕСЯЧНЫЕ</strong></span>
           <span>ВОДА: <strong id="rh_tickerWater" style="color:#92b6ff;">0 / 2000 МЛ</strong></span>
-          <span>0 КОФЕ: <strong id="rh_tickerCleanDays" style="color:#f792bd;">0 / 30</strong></span>
-          <span>РИТМ: <strong id="rh_tickerMonthPct" style="color:#cbb2ff;">0%</strong></span>
+          <span id="rh_lockinStatsWrap" class="hidden inline-flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span>0 КОФЕ: <strong id="rh_tickerCleanDays" style="color:#f792bd;">0 / 30</strong></span>
+            <span>РИТМ: <strong id="rh_tickerMonthPct" style="color:#cbb2ff;">0%</strong></span>
+          </span>
         </div>
-        <button id="rh_copyBtn" type="button" class="cyber-btn px-2.5 py-1 rounded-xl text-[11px] font-bold cursor-pointer" style="color:#cbb2ff;">СВОДКА РИТМА</button>
+        <div class="flex items-center gap-1.5">
+          <button id="rh_todayBtn" type="button" class="cyber-btn px-2 py-1 rounded-xl text-[11px] font-bold cursor-pointer" style="color:#ffbe73;">СЕГОДНЯ</button>
+          <button id="rh_copyBtn" type="button" class="cyber-btn px-2.5 py-1 rounded-xl text-[11px] font-bold cursor-pointer" style="color:#cbb2ff;">СВОДКА</button>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
@@ -552,7 +557,7 @@
           <section class="cyber-panel hud-corners rounded-2xl p-4 space-y-3" style="--glow: rgba(110, 152, 247, 0.30); --accent-edge: #6e98f7;">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold tracking-widest uppercase" style="color: #92b6ff;">CORE // УЧЁТ ВОДЫ</span>
-              <span id="rh_waterDayTag" class="text-[11px] px-2 py-0.5 rounded-full" style="background: rgba(110,152,247,0.16); border: 1px solid rgba(110,152,247,0.4); color: #b7caf7;">20 ДЕК</span>
+              <span id="rh_waterDayTag" class="text-[11px] px-2 py-0.5 rounded-full" style="background: rgba(110,152,247,0.16); border: 1px solid rgba(110,152,247,0.4); color: #b7caf7;">13 ДЕК</span>
             </div>
 
             <div class="flex items-end justify-between gap-3">
@@ -3252,8 +3257,9 @@
     /* ========= RHYTHM // BODY OS MODULE ========= */
     (function initRhythmModule() {
       const APP_MODE_KEY = 'nomad_app_mode_v1';
-      const RH_STORAGE_KEY = 'nomad_rhythm_hud_v1';
-      const RH_START_ISO = '2026-12-20';
+      const RH_STORAGE_KEY = 'nomad_rhythm_hud_v2';
+      const LOCKIN_START_ISO = '2026-12-20';
+      const PREP_START_ISO = '2026-12-13';
       const RH_MONTHS = ['ЯНВ','ФЕВ','МАР','АПР','МАЙ','ИЮН','ИЮЛ','АВГ','СЕН','ОКТ','НОЯ','ДЕК'];
 
       function rhTap() {
@@ -3263,10 +3269,32 @@
       function rhToast(msg) {
         try { if (typeof showToast === 'function') showToast(msg); } catch {}
       }
-      function getCalDate(dayNum) {
-        const d = new Date(RH_START_ISO + 'T12:00:00Z');
-        d.setUTCDate(d.getUTCDate() + (dayNum - 1));
+      function getTodayIso() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+      function diffDaysIso(isoFrom, isoTo) {
+        const a = new Date(isoFrom + 'T12:00:00Z');
+        const b = new Date(isoTo + 'T12:00:00Z');
+        return Math.round((b - a) / 86400000);
+      }
+      function addDaysIso(iso, delta) {
+        const d = new Date(iso + 'T12:00:00Z');
+        d.setUTCDate(d.getUTCDate() + delta);
+        return d.toISOString().slice(0, 10);
+      }
+      function formatShortDate(iso) {
+        const d = new Date(iso + 'T12:00:00Z');
         return `${String(d.getUTCDate()).padStart(2, '0')} ${RH_MONTHS[d.getUTCMonth()]}`;
+      }
+      function getLockInDay(iso) {
+        const diff = diffDaysIso(LOCKIN_START_ISO, iso);
+        if (diff < 0) return { active: false, dayNum: null, daysUntil: Math.abs(diff) };
+        if (diff < 30) return { active: true, dayNum: diff + 1, daysUntil: 0 };
+        return { active: false, finished: true, dayNum: null, daysUntil: 0 };
       }
 
       /* --- TOP MODE SWITCHER (FINANCE vs RHYTHM) --- */
@@ -3480,14 +3508,17 @@
 
       /* --- STATE & COMPACT CLOUD SYNC --- */
       function defaultRhState() {
+        const today = getTodayIso();
+        const lockInfo = getLockInDay(today);
         return {
-          selectedDay: 1,
-          activeTab: 'prep',
+          activeTab: lockInfo.active ? 'month' : 'prep',
           waterGoal: 2000,
           foodFilter: 'ВСЕ',
           strengthMode: 'low',
-          cycle: { length: 25, startCycleDay: 8, manualPhase: null },
-          days: {},
+          cycle: { length: 25, anchorIso: '2026-12-13', manualPhase: null },
+          days: {
+            '2026-12-13': { waterMl: 0, pillars: {}, sleep: '23:30 - 8:00', energy: 5, note: '1-й день цикла' }
+          },
           prepDone: {},
           groceryChecked: {},
           customGroceries: [],
@@ -3499,11 +3530,12 @@
       function normalizeRhState(p) {
         const d = defaultRhState();
         if (!p || typeof p !== 'object') return d;
+        const mergedDays = { ...d.days, ...(p.days && typeof p.days === 'object' ? p.days : {}) };
         return {
           ...d,
           ...p,
           cycle: { ...d.cycle, ...(p.cycle || {}) },
-          days: p.days && typeof p.days === 'object' ? p.days : {},
+          days: mergedDays,
           prepDone: p.prepDone && typeof p.prepDone === 'object' ? p.prepDone : {},
           groceryChecked: p.groceryChecked && typeof p.groceryChecked === 'object' ? p.groceryChecked : {},
           customGroceries: Array.isArray(p.customGroceries) ? p.customGroceries : [],
@@ -3513,6 +3545,9 @@
       }
 
       let rh = defaultRhState();
+      let selectedIso = getTodayIso();
+      let lastAutoTodayIso = selectedIso;
+
       try {
         const raw = localStorage.getItem(RH_STORAGE_KEY);
         if (raw) rh = normalizeRhState(JSON.parse(raw));
@@ -3543,17 +3578,18 @@
         } catch {}
       }
 
-      function getDayObj(dayNum) {
-        if (!rh.days[dayNum]) {
-          rh.days[dayNum] = { waterMl: 0, pillars: {}, sleep: '', energy: 5, note: '' };
+      function getDayObj(iso) {
+        if (!rh.days[iso]) {
+          rh.days[iso] = { waterMl: 0, pillars: {}, sleep: '', energy: 5, note: '' };
         }
-        return rh.days[dayNum];
+        return rh.days[iso];
       }
 
-      function getRhCycleInfo(dayNum) {
+      function getRhCycleInfo(iso) {
         const len = Math.max(21, Math.min(42, Number(rh.cycle?.length) || 25));
-        const startCD = Math.max(1, Math.min(len, Number(rh.cycle?.startCycleDay) || 8));
-        const cycleDay = ((startCD - 1 + (dayNum - 1)) % len) + 1;
+        const anchor = rh.cycle?.anchorIso || '2026-12-13';
+        const diff = diffDaysIso(anchor, iso);
+        const cycleDay = (((diff % len) + len) % len) + 1;
         const ovStart = Math.max(10, len - 13);
         const ovEnd = Math.max(12, len - 10);
         let autoId = 'luteal';
@@ -3563,15 +3599,47 @@
         const activeId = rh.cycle?.manualPhase || autoId;
         return {
           cycleDay, length: len, autoPhaseId: autoId,
-          phase: RH_CYCLE_PHASES[activeId] || RH_CYCLE_PHASES.follicular,
-          autoPhase: RH_CYCLE_PHASES[autoId] || RH_CYCLE_PHASES.follicular,
+          phase: RH_CYCLE_PHASES[activeId] || RH_CYCLE_PHASES.menstrual,
+          autoPhase: RH_CYCLE_PHASES[autoId] || RH_CYCLE_PHASES.menstrual,
           isManual: !!rh.cycle?.manualPhase
         };
       }
 
-      function getRhDayPlan(dayNum) {
-        const w = RH_WEEKS.find(wk => wk.days.includes(dayNum));
-        const ci = getRhCycleInfo(dayNum);
+      function getRhDayPlan(iso) {
+        const lock = getLockInDay(iso);
+        const ci = getRhCycleInfo(iso);
+        const dateLabel = formatShortDate(iso);
+
+        if (!lock.active && !lock.finished) {
+          const prepNotes = {
+            '2026-12-13': { t: '1-Й ДЕНЬ ЦИКЛА: БЕРЕЖНЫЙ РЕЖИМ И ДНЕВНИК', m: 'тёплая вода по 150–200 мл, тепло на поясницу, без силовых и вима хофа.', mv: 'только спокойная ходьба 20 мин и отдых.', ev: 'начать дневник питания, ранний сон до 23:30.' },
+            '2026-12-14': { t: 'РЕВИЗИЯ КУХНИ И ОКНО ПРОЛАКТИНА', m: 'дробная тёплая вода, прогуживание 3 мин. при желании сдача пролактина (дни 2–5).', mv: 'силовые на паузе — мягкое вытяжение и спокойная прогулка.', ev: 'убрать с глаз сахар/мучное/привозные фрукты.' },
+            '2026-12-15': { t: 'ЗАКУПКА БАЗОВОЙ КОРЗИНЫ РФ', m: 'тёплая вода + простая тёплая еда, тепло на поясницу.', mv: 'спокойная ходьба 25–30 мин без надрыва.', ev: 'купить зелень, квашеную капусту, гречку, лён, шиповник, травы.' },
+            '2026-12-16': { t: 'ДНЕВНИК ПИТАНИЯ И ЖЕЛЕЗО + ШИПОВНИК', m: 'тёплый отвар шиповника, дробная вода, фиксируем триггеры стресс-еды.', mv: 'спокойная ходьба + прогуживание.', ev: 'тепло, тишина, отбой до 23:00.' },
+            '2026-12-17': { t: 'РЕПЕТИЦИЯ 2 ЯКОРЕЙ (ВОДА + КОФЕ НЕ НАТОЩАК)', m: 'тестируем утреннюю воду дробно и кофе строго после еды до 12:00.', mv: 'мягкая тряска 2 мин + ходьба 30 мин.', ev: 'подготовка к узи / анализам (без бани и тяжёлой еды).' },
+            '2026-12-18': { t: 'ВЫХОД ИЗ МЕСЯЧНЫХ (РОСТ) + ПОДГОТОВКА К АНАЛИЗАМ', m: 'голод к завтрашним анализам планируем на 8–12 ч (не более 14 ч).', mv: 'утренняя тряска + бодрая ходьба 35 мин.', ev: 'лёгкий ужин, без алкоголя/бани/бадов перед сдачей крови и оам.' },
+            '2026-12-19': { t: 'ОКНО АНАЛИЗОВ (19–22 ДЕК) И ТОЧКА СБОРКИ', m: 'утром сдача основного пакета крови + оам (вне месячных!) + 1–2 ст. воды до забора.', mv: 'спокойная ходьба, разгрузка головы от чужих чатов.', ev: 'замочить гречку/чечевицу и заварить шиповник на старт лок-ина 20 дек.' }
+          };
+          const pn = prepNotes[iso] || {
+            t: 'ПОДГОТОВКА К ЛОК-ИНУ',
+            m: 'тёплая вода дробно по 150–200 мл, якорный подъём, без спешки.',
+            mv: ci.phase.move,
+            ev: 'спокойный ужин за 3 ч до сна, длинный выдох и отбой до 23:00.'
+          };
+          return {
+            week: 0,
+            weekTitle: `ПОДГОТОВКА // ДО 30-ДНЕВНОГО ЛОК-ИНА: ${lock.daysUntil} ДН.`,
+            color: '#f792bd',
+            dateLabel,
+            title: `${dateLabel} · ПОДГОТОВКА — ${pn.t}`,
+            morning: pn.m,
+            move: pn.mv,
+            evening: pn.ev
+          };
+        }
+
+        const dayNum = lock.dayNum || 30;
+        const w = RH_WEEKS.find(wk => wk.days.includes(dayNum)) || RH_WEEKS[3];
         let move = '';
         if (ci.phase.id === 'menstrual') {
           move = 'силовые на паузе (дни 1–5 цикла): спокойная ходьба 20–30 мин, тепло на поясницу и мягкое вытяжение.';
@@ -3611,38 +3679,54 @@
         ];
         return {
           week: w.week, weekTitle: w.title, color: w.color,
-          dateLabel: getCalDate(dayNum),
-          title: `${getCalDate(dayNum)} · ДЕНЬ ${String(dayNum).padStart(2, '0')} — ${titles[dayNum - 1] || 'РИТМ'}`,
+          dateLabel,
+          title: `${dateLabel} · ДЕНЬ ${String(dayNum).padStart(2, '0')}/30 — ${titles[dayNum - 1] || 'РИТМ'}`,
           morning: w.morning, move, evening: w.evening
         };
       }
 
       /* --- RENDERERS --- */
       function renderRhTickers() {
-        const d = getDayObj(rh.selectedDay);
-        const ci = getRhCycleInfo(rh.selectedDay);
-        document.getElementById('rh_tickerDay').textContent = `${getCalDate(rh.selectedDay)} · ${String(rh.selectedDay).padStart(2, '0')}/30`;
+        const d = getDayObj(selectedIso);
+        const ci = getRhCycleInfo(selectedIso);
+        const lock = getLockInDay(selectedIso);
+        const dateStr = formatShortDate(selectedIso);
+
+        if (lock.active) {
+          document.getElementById('rh_tickerDay').textContent = `${dateStr} · ЛОК-ИН ${String(lock.dayNum).padStart(2, '0')}/30`;
+        } else if (!lock.finished) {
+          document.getElementById('rh_tickerDay').textContent = `${dateStr} · ПОДГОТОВКА (ДО СТАРТА ${lock.daysUntil} ДН.)`;
+        } else {
+          document.getElementById('rh_tickerDay').textContent = `${dateStr} · ПОСЛЕ ЛОК-ИНА`;
+        }
+
         const tc = document.getElementById('rh_tickerCycle');
         tc.textContent = `ДЕНЬ ${ci.cycleDay} · ${ci.phase.short}`;
         tc.style.color = ci.phase.color;
         document.getElementById('rh_tickerWater').textContent = `${d.waterMl} / ${rh.waterGoal} МЛ`;
 
-        let cleanDays = 0, totalChecks = 0;
-        for (let i = 1; i <= 30; i++) {
-          const obj = rh.days[i];
-          if (!obj) continue;
-          if (obj.pillars && obj.pillars.clean) cleanDays++;
-          if (obj.pillars) totalChecks += Object.values(obj.pillars).filter(Boolean).length;
+        const lockStatsWrap = document.getElementById('rh_lockinStatsWrap');
+        const showLockStats = getLockInDay(getTodayIso()).active || lock.active;
+        lockStatsWrap.classList.toggle('hidden', !showLockStats);
+
+        if (showLockStats) {
+          let cleanDays = 0, totalChecks = 0;
+          for (let i = 0; i < 30; i++) {
+            const obj = rh.days[addDaysIso(LOCKIN_START_ISO, i)];
+            if (!obj) continue;
+            if (obj.pillars && obj.pillars.clean) cleanDays++;
+            if (obj.pillars) totalChecks += Object.values(obj.pillars).filter(Boolean).length;
+          }
+          document.getElementById('rh_tickerCleanDays').textContent = `${cleanDays} / 30`;
+          document.getElementById('rh_tickerMonthPct').textContent = `${Math.round((totalChecks / 180) * 100)}%`;
         }
-        document.getElementById('rh_tickerCleanDays').textContent = `${cleanDays} / 30`;
-        document.getElementById('rh_tickerMonthPct').textContent = `${Math.round((totalChecks / 180) * 100)}%`;
       }
 
       function renderRhWater() {
-        const d = getDayObj(rh.selectedDay);
+        const d = getDayObj(selectedIso);
         const goal = Math.max(1000, Number(rh.waterGoal) || 2000);
         const pct = Math.min(100, Math.round((d.waterMl / goal) * 100));
-        document.getElementById('rh_waterDayTag').textContent = getCalDate(rh.selectedDay);
+        document.getElementById('rh_waterDayTag').textContent = formatShortDate(selectedIso);
         document.getElementById('rh_waterBig').textContent = `${d.waterMl} мл`;
         document.getElementById('rh_waterGoalInput').value = goal;
         document.getElementById('rh_waterPct').textContent = `${pct}%`;
@@ -3671,7 +3755,7 @@
       }
 
       function renderRhCycle() {
-        const ci = getRhCycleInfo(rh.selectedDay);
+        const ci = getRhCycleInfo(selectedIso);
         const ph = ci.phase;
         const panel = document.getElementById('rh_cycleHudPanel');
         panel.style.setProperty('--glow', ph.glow);
@@ -3697,7 +3781,7 @@
       }
 
       function renderRhPillars() {
-        const d = getDayObj(rh.selectedDay);
+        const d = getDayObj(selectedIso);
         if (!d.pillars) d.pillars = {};
         const doneCount = Object.values(d.pillars).filter(Boolean).length;
         document.getElementById('rh_dayScoreBadge').textContent = `${doneCount} / 6`;
@@ -3757,10 +3841,46 @@
         });
       }
 
+      function buildDayCell(iso, barColor, todayIso) {
+        const dObj = rh.days[iso] || { waterMl: 0, pillars: {} };
+        const dCycle = getRhCycleInfo(iso);
+        const done = dObj.pillars ? Object.values(dObj.pillars).filter(Boolean).length : 0;
+        const pct = Math.round((done / 6) * 100);
+        const waterOk = (dObj.waterMl || 0) >= rh.waterGoal;
+        const isToday = iso === todayIso;
+        const isSel = iso === selectedIso;
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'rh-day-cell rounded-xl p-1.5 text-left cursor-pointer space-y-1';
+        cell.dataset.selected = isSel ? 'true' : 'false';
+        if (isToday && !isSel) cell.style.borderColor = 'rgba(247, 146, 189, 0.72)';
+        cell.innerHTML = `
+          <div class="flex items-center justify-between gap-0.5">
+            <span class="text-[10px] font-bold tabular-nums whitespace-nowrap" style="color:${isSel ? '#ffbe73' : (isToday ? '#f792bd' : '#f7f6ff')};">${formatShortDate(iso)}</span>
+            <span class="text-[10px] tabular-nums" style="color:${waterOk ? '#92b6ff' : '#857fa3'};">${Math.round((dObj.waterMl || 0) / 250)}ст</span>
+          </div>
+          <div class="w-full h-1 rounded-full overflow-hidden" style="background: rgba(6,7,18,0.9);">
+            <div class="h-full rounded-full" style="width:${pct}%; background:${barColor};"></div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] tabular-nums">
+            <span style="color:#9d97bd;">${done}/6</span>
+            <span class="inline-flex items-center gap-0.5" style="color:${dCycle.autoPhase.color};">
+              <span class="w-1.5 h-1.5 rounded-full" style="background:${dCycle.autoPhase.color};"></span>ц${dCycle.cycleDay}
+            </span>
+          </div>
+        `;
+        cell.addEventListener('click', () => {
+          selectedIso = iso;
+          rhTap(); renderRhTickers(); renderRhWater(); renderRhCycle(); renderRhPillars(); renderRhMonth(); renderRhStrength();
+        });
+        return cell;
+      }
+
       function renderRhMonth() {
-        const plan = getRhDayPlan(rh.selectedDay);
-        const ci = getRhCycleInfo(rh.selectedDay);
+        const plan = getRhDayPlan(selectedIso);
+        const ci = getRhCycleInfo(selectedIso);
         const ph = ci.phase;
+        const todayIso = getTodayIso();
 
         document.getElementById('rh_selectedDayPhase').textContent = plan.weekTitle;
         document.getElementById('rh_selectedDayPhase').style.color = plan.color;
@@ -3778,43 +3898,28 @@
 
         const container = document.getElementById('rh_monthWeeksContainer');
         container.innerHTML = '';
+
+        /* Pre-Lock-In Week (13-19 Dec, no 30-day counter) */
+        const prepBlock = document.createElement('div');
+        prepBlock.className = 'space-y-1.5';
+        prepBlock.innerHTML = `<div class="text-[11px] font-bold uppercase tracking-wider" style="color:#f792bd;">ПОДГОТОВКА (13–19 ДЕК) // БЕЗ ОТСЧЁТА 30 ДНЕЙ</div>`;
+        const prepGrid = document.createElement('div');
+        prepGrid.className = 'grid grid-cols-4 sm:grid-cols-7 gap-1.5';
+        for (let i = 0; i < 7; i++) {
+          prepGrid.appendChild(buildDayCell(addDaysIso(PREP_START_ISO, i), '#f792bd', todayIso));
+        }
+        prepBlock.appendChild(prepGrid);
+        container.appendChild(prepBlock);
+
+        /* 30-Day Lock-In (20 Dec - 18 Jan) */
         RH_WEEKS.forEach(wk => {
           const block = document.createElement('div');
           block.className = 'space-y-1.5';
           block.innerHTML = `<div class="text-[11px] font-bold uppercase tracking-wider" style="color:${wk.color};">${wk.title}</div>`;
           const grid = document.createElement('div');
           grid.className = 'grid grid-cols-4 sm:grid-cols-7 gap-1.5';
-
           wk.days.forEach(dayNum => {
-            const dObj = rh.days[dayNum] || { waterMl: 0, pillars: {} };
-            const dCycle = getRhCycleInfo(dayNum);
-            const done = dObj.pillars ? Object.values(dObj.pillars).filter(Boolean).length : 0;
-            const pct = Math.round((done / 6) * 100);
-            const waterOk = (dObj.waterMl || 0) >= rh.waterGoal;
-            const cell = document.createElement('button');
-            cell.type = 'button';
-            cell.className = 'rh-day-cell rounded-xl p-1.5 text-left cursor-pointer space-y-1';
-            cell.dataset.selected = dayNum === rh.selectedDay ? 'true' : 'false';
-            cell.innerHTML = `
-              <div class="flex items-center justify-between gap-0.5">
-                <span class="text-[10px] font-bold tabular-nums whitespace-nowrap" style="color:${dayNum === rh.selectedDay ? '#ffbe73' : '#f7f6ff'};">${getCalDate(dayNum)}</span>
-                <span class="text-[10px] tabular-nums" style="color:${waterOk ? '#92b6ff' : '#857fa3'};">${Math.round((dObj.waterMl || 0) / 250)}ст</span>
-              </div>
-              <div class="w-full h-1 rounded-full overflow-hidden" style="background: rgba(6,7,18,0.9);">
-                <div class="h-full rounded-full" style="width:${pct}%; background:${wk.color};"></div>
-              </div>
-              <div class="flex items-center justify-between text-[10px] tabular-nums">
-                <span style="color:#9d97bd;">${done}/6</span>
-                <span class="inline-flex items-center gap-0.5" style="color:${dCycle.autoPhase.color};">
-                  <span class="w-1.5 h-1.5 rounded-full" style="background:${dCycle.autoPhase.color};"></span>ц${dCycle.cycleDay}
-                </span>
-              </div>
-            `;
-            cell.addEventListener('click', () => {
-              rh.selectedDay = dayNum;
-              rhTap(); saveRh(); renderRhTickers(); renderRhWater(); renderRhCycle(); renderRhPillars(); renderRhMonth(); renderRhStrength();
-            });
-            grid.appendChild(cell);
+            grid.appendChild(buildDayCell(addDaysIso(LOCKIN_START_ISO, dayNum - 1), wk.color, todayIso));
           });
           block.appendChild(grid);
           container.appendChild(block);
@@ -3866,7 +3971,7 @@
       }
 
       function renderRhStrength() {
-        const ci = getRhCycleInfo(rh.selectedDay);
+        const ci = getRhCycleInfo(selectedIso);
         const ph = ci.phase;
         const banner = document.getElementById('rh_strengthCycleBanner');
         banner.style.borderColor = ph.color;
@@ -3974,6 +4079,23 @@
         syncRhTabs();
       }
 
+      /* --- AUTO-ADVANCE DAY ON REOPEN / MIDNIGHT --- */
+      function checkAutoDateRollover() {
+        const nowIso = getTodayIso();
+        if (nowIso !== lastAutoTodayIso) {
+          lastAutoTodayIso = nowIso;
+          selectedIso = nowIso;
+          if (getLockInDay(nowIso).active && rh.activeTab === 'prep') {
+            rh.activeTab = 'month';
+          }
+          renderRhAll();
+        }
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) checkAutoDateRollover();
+      });
+      setInterval(checkAutoDateRollover, 60000);
+
       /* --- EVENTS --- */
       document.querySelectorAll('.rh-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -3992,7 +4114,7 @@
       document.querySelectorAll('.rh-cphase-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const chosen = btn.dataset.rhCphase;
-          const ci = getRhCycleInfo(rh.selectedDay);
+          const ci = getRhCycleInfo(selectedIso);
           rh.cycle.manualPhase = (chosen === ci.autoPhaseId) ? null : chosen;
           rhTap(); saveRh(); renderRhTickers(); renderRhCycle(); renderRhMonth(); renderRhStrength();
         });
@@ -4010,16 +4132,14 @@
       });
 
       document.getElementById('rh_setCycleDay1Btn').addEventListener('click', () => {
-        const len = rh.cycle.length || 25;
-        const offset = (rh.selectedDay - 1) % len;
-        rh.cycle.startCycleDay = ((len - offset) % len) + 1;
+        rh.cycle.anchorIso = selectedIso;
         rh.cycle.manualPhase = null;
         rhTap(); saveRh(); renderRhTickers(); renderRhCycle(); renderRhMonth(); renderRhStrength();
-        rhToast(`${getCalDate(rh.selectedDay)} = 1-Й ДЕНЬ ЦИКЛА`);
+        rhToast(`${formatShortDate(selectedIso)} = 1-Й ДЕНЬ ЦИКЛА`);
       });
 
       document.getElementById('rh_applyCycleStrengthBtn').addEventListener('click', () => {
-        const ci = getRhCycleInfo(rh.selectedDay);
+        const ci = getRhCycleInfo(selectedIso);
         rh.strengthMode = ci.phase.strengthRec;
         rhTap(); saveRh(); renderRhStrength();
         rhToast('РЕЖИМ ПОДСТРОЕН ПОД ФАЗУ');
@@ -4031,43 +4151,49 @@
       });
 
       document.getElementById('rh_waterAdd250').addEventListener('click', () => {
-        const d = getDayObj(rh.selectedDay);
+        const d = getDayObj(selectedIso);
         d.waterMl = Math.min(4500, (d.waterMl || 0) + 250);
         rhTap(); saveRh(); renderRhTickers(); renderRhWater(); renderRhMonth();
       });
       document.getElementById('rh_waterAdd500').addEventListener('click', () => {
-        const d = getDayObj(rh.selectedDay);
+        const d = getDayObj(selectedIso);
         d.waterMl = Math.min(4500, (d.waterMl || 0) + 500);
         rhTap(); saveRh(); renderRhTickers(); renderRhWater(); renderRhMonth();
       });
       document.getElementById('rh_waterSub250').addEventListener('click', () => {
-        const d = getDayObj(rh.selectedDay);
+        const d = getDayObj(selectedIso);
         d.waterMl = Math.max(0, (d.waterMl || 0) - 250);
         rhTap(); saveRh(); renderRhTickers(); renderRhWater(); renderRhMonth();
       });
 
       document.getElementById('rh_sleepInput').addEventListener('input', (e) => {
-        getDayObj(rh.selectedDay).sleep = e.target.value;
+        getDayObj(selectedIso).sleep = e.target.value;
         saveRh();
       });
       document.getElementById('rh_energySlider').addEventListener('input', (e) => {
         const v = Number(e.target.value);
-        getDayObj(rh.selectedDay).energy = v;
+        getDayObj(selectedIso).energy = v;
         document.getElementById('rh_energyVal').textContent = `${v} / 10`;
         saveRh();
       });
       document.getElementById('rh_dayNoteInput').addEventListener('input', (e) => {
-        getDayObj(rh.selectedDay).note = e.target.value;
+        getDayObj(selectedIso).note = e.target.value;
         saveRh();
       });
 
+      document.getElementById('rh_todayBtn').addEventListener('click', () => {
+        selectedIso = getTodayIso();
+        rhTap(); renderRhTickers(); renderRhWater(); renderRhCycle(); renderRhPillars(); renderRhMonth(); renderRhStrength();
+        rhToast(`СЕГОДНЯ: ${formatShortDate(selectedIso)}`);
+      });
+
       document.getElementById('rh_prevDayBtn').addEventListener('click', () => {
-        rh.selectedDay = rh.selectedDay > 1 ? rh.selectedDay - 1 : 30;
-        rhTap(); saveRh(); renderRhTickers(); renderRhWater(); renderRhCycle(); renderRhPillars(); renderRhMonth(); renderRhStrength();
+        selectedIso = addDaysIso(selectedIso, -1);
+        rhTap(); renderRhTickers(); renderRhWater(); renderRhCycle(); renderRhPillars(); renderRhMonth(); renderRhStrength();
       });
       document.getElementById('rh_nextDayBtn').addEventListener('click', () => {
-        rh.selectedDay = rh.selectedDay < 30 ? rh.selectedDay + 1 : 1;
-        rhTap(); saveRh(); renderRhTickers(); renderRhWater(); renderRhCycle(); renderRhPillars(); renderRhMonth(); renderRhStrength();
+        selectedIso = addDaysIso(selectedIso, 1);
+        rhTap(); renderRhTickers(); renderRhWater(); renderRhCycle(); renderRhPillars(); renderRhMonth(); renderRhStrength();
       });
 
       document.getElementById('rh_addFoodBtn').addEventListener('click', () => {
@@ -4082,10 +4208,12 @@
       });
 
       document.getElementById('rh_copyBtn').addEventListener('click', async () => {
-        const d = getDayObj(rh.selectedDay);
-        const ci = getRhCycleInfo(rh.selectedDay);
+        const d = getDayObj(selectedIso);
+        const ci = getRhCycleInfo(selectedIso);
+        const lock = getLockInDay(selectedIso);
+        const modeTag = lock.active ? `ЛОК-ИН ${lock.dayNum}/30` : 'ПОДГОТОВКА';
         const done = RH_PILLARS.filter(p => d.pillars && d.pillars[p.id]).map(p => p.label).join(', ') || 'пока нет';
-        const text = `N0MAD L3DG3R // РИТМ (${getCalDate(rh.selectedDay)})\nЦИКЛ: ДЕНЬ ${ci.cycleDay}/${ci.length} (${ci.phase.short}) | ВОДА: ${d.waterMl}/${rh.waterGoal} мл | СОН: ${d.sleep || '—'} | ЭНЕРГИЯ: ${d.energy || 5}/10\nОПОРЫ: ${done}${d.note ? '\nЗАМЕТКА: ' + d.note : ''}`;
+        const text = `N0MAD L3DG3R // РИТМ (${formatShortDate(selectedIso)} · ${modeTag})\nЦИКЛ: ДЕНЬ ${ci.cycleDay}/${ci.length} (${ci.phase.short}) | ВОДА: ${d.waterMl}/${rh.waterGoal} мл | СОН: ${d.sleep || '—'} | ЭНЕРГИЯ: ${d.energy || 5}/10\nОПОРЫ: ${done}${d.note ? '\nЗАМЕТКА: ' + d.note : ''}`;
         try {
           await navigator.clipboard.writeText(text);
           rhTap(); rhToast('СВОДКА РИТМА СКОПИРОВАНА');
