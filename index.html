@@ -4810,10 +4810,10 @@
 
       /* --- STATIC CATALOGS (NOT STORED IN CLOUDSTORAGE) --- */
       const GR_SALE_PRESETS = [
-        { pid: 'sp_cash', title: 'лендинг antigravity', amount: 25000, curr: 'RUB', horizon: 'short', vector: 'sites', source: 'tg_chats' },
-        { pid: 'sp_cash', title: 'пакет рилсов (5 шт)', amount: 15000, curr: 'RUB', horizon: 'short', vector: 'reels', source: 'threads' },
-        { pid: 'sp_vibe', title: 'мини-продукт / гайд', amount: 4900, curr: 'RUB', horizon: 'long', vector: 'product', source: 'tg_channel' },
-        { pid: 'sp_cinema', title: 'продакшн / скит', amount: 40000, curr: 'RUB', horizon: 'long', vector: 'cinema', source: 'reels_ig' }
+        { pid: 'sp_cash', title: 'флагманский сайт / арт-дирекшн', amount: 120000, curr: 'RUB', horizon: 'short', vector: 'sites', source: 'outreach' },
+        { pid: 'sp_cash', title: 'пакет reels премиум (10 шт)', amount: 80000, curr: 'RUB', horizon: 'short', vector: 'reels', source: 'tg_chats' },
+        { pid: 'sp_cash', title: 'запуск под ключ (сайт + reels)', amount: 180000, curr: 'RUB', horizon: 'short', vector: 'sites', source: 'outreach' },
+        { pid: 'sp_cinema', title: 'продакшн / бренд-скит', amount: 150000, curr: 'RUB', horizon: 'long', vector: 'cinema', source: 'reels_ig' }
       ];
 
       const GR_VECTOR_LABELS = {
@@ -4899,7 +4899,7 @@
             horizon: 'short',
             color: '#ffbe73',
             goalCurr: 'RUB',
-            monthGoal: 120000,
+            monthGoal: 500000,
             audience: [
               { id: 'c_tg', name: 'TELEGRAM', count: 0, delta: 0, goal: 500 },
               { id: 'c_th', name: 'THREADS', count: 0, delta: 0, goal: 1000 },
@@ -4981,13 +4981,15 @@
         spaces = spaces.map((sp, idx) => {
           const rawName = String(sp.name || `ПРОЕКТ ${idx + 1}`).trim();
           const mappedName = GR_LEGACY_SPACE_NAMES[rawName] || rawName;
+          let mGoal = Math.max(0, Number(sp.monthGoal) || 0);
+          if (sp.id === 'sp_cash' && mGoal === 120000) mGoal = 500000;
           return {
             id: sp.id || grUid(),
             name: mappedName,
             horizon: sp.horizon === 'short' ? 'short' : 'long',
             color: sp.color || GR_SPACE_COLORS[idx % GR_SPACE_COLORS.length],
             goalCurr: sp.goalCurr || 'RUB',
-            monthGoal: Math.max(0, Number(sp.monthGoal) || 0),
+            monthGoal: mGoal,
             audience: Array.isArray(sp.audience) ? sp.audience : [],
             funnel: { reach: 0, clicks: 0, leads: 0, sales: 0, ...(sp.funnel || {}) },
             channels: sp.channels && typeof sp.channels === 'object' ? sp.channels : {}
