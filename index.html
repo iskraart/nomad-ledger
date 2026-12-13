@@ -870,6 +870,34 @@
                 <li><strong style="color:#ffbe73;">5. ВОПРОС-ВОЗВРАТ:</strong> «что одно сейчас действительно моё, а что я могу закрыть прямо сейчас?»</li>
               </ol>
             </div>
+
+            <div class="cyber-panel hud-corners rounded-2xl p-4 space-y-3" style="--glow: rgba(242, 158, 76, 0.24); --accent-edge: #f29e4c;">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold tracking-widest uppercase" style="color:#ffbe73;">КОНЦЕНТРАЦИЯ БЕЗ КОФЕ И РИЛСОВ</span>
+                <span id="rh_focusTimerDisplay" class="font-display text-sm tabular-nums glow-amber">20:00</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-rh-fmin="15" class="rh-fmin-btn chip-filter px-2.5 py-1 rounded-xl text-[11px] font-bold cursor-pointer">15 МИН</button>
+                <button type="button" data-rh-fmin="20" data-active="true" class="rh-fmin-btn chip-filter px-2.5 py-1 rounded-xl text-[11px] font-bold cursor-pointer">20 МИН</button>
+                <button type="button" data-rh-fmin="25" class="rh-fmin-btn chip-filter px-2.5 py-1 rounded-xl text-[11px] font-bold cursor-pointer">25 МИН</button>
+                <button id="rh_focusStartBtn" type="button" class="cyber-btn px-3 py-1 rounded-xl text-[11px] font-bold cursor-pointer" style="color:#92b6ff;">СТАРТ ФОКУСА</button>
+                <button id="rh_focusResetBtn" type="button" class="cyber-btn px-2.5 py-1 rounded-xl text-[11px] cursor-pointer" style="color:#f792bd;">СБРОС</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                <div class="rounded-xl p-2.5" style="background: rgba(12,12,28,0.82); border: 1px solid rgba(110,152,247,0.28);">
+                  <div class="font-bold uppercase" style="color:#92b6ff;">ВМЕСТО ШОТА КОФЕ (5 МИН)</div>
+                  <p class="mt-1 leading-relaxed" style="color:#c9c3e2;">стакан тёплой воды -> 1 раунд вима хофа (чистый прилив ясности) -> 1 мин тряски -> прохладная вода на лицо.</p>
+                </div>
+                <div class="rounded-xl p-2.5" style="background: rgba(12,12,28,0.82); border: 1px solid rgba(230,108,159,0.28);">
+                  <div class="font-bold uppercase" style="color:#f792bd;">АНТИ-РИЛС ПРАВИЛО</div>
+                  <p class="mt-1 leading-relaxed" style="color:#c9c3e2;">0 коротких видео первые 60 мин утра и 0 рилсов в перерывах между задачами. перерыв = взгляд в окно, вода, ходьба.</p>
+                </div>
+                <div class="rounded-xl p-2.5" style="background: rgba(12,12,28,0.82); border: 1px solid rgba(173,140,247,0.28);">
+                  <div class="font-bold uppercase" style="color:#cbb2ff;">ДЛИННАЯ МЫШЦА (15 МИН)</div>
+                  <p class="mt-1 leading-relaxed" style="color:#c9c3e2;">каждый день 15–20 мин одного спокойного формата без переключений: книга, длинный текст, прогулка без наушников.</p>
+                </div>
+              </div>
+            </div>
           </section>
 
         </main>
@@ -4220,6 +4248,57 @@
         } catch { rhToast('ОШИБКА КОПИРОВАНИЯ'); }
       });
 
+      /* --- FOCUS TIMER (15 / 20 / 25 MIN) --- */
+      let focusMins = 20;
+      let focusLeftSec = 20 * 60;
+      let focusInt = null;
+
+      function renderFocusTimer() {
+        const m = String(Math.floor(focusLeftSec / 60)).padStart(2, '0');
+        const s = String(focusLeftSec % 60).padStart(2, '0');
+        document.getElementById('rh_focusTimerDisplay').textContent = `${m}:${s}`;
+        document.getElementById('rh_focusStartBtn').textContent = focusInt ? 'ПАУЗА' : 'СТАРТ ФОКУСА';
+      }
+
+      document.querySelectorAll('.rh-fmin-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (focusInt) { clearInterval(focusInt); focusInt = null; }
+          focusMins = Number(btn.dataset.rhFmin) || 20;
+          focusLeftSec = focusMins * 60;
+          document.querySelectorAll('.rh-fmin-btn').forEach(b => {
+            b.dataset.active = String(b === btn);
+          });
+          rhTap(); renderFocusTimer();
+        });
+      });
+
+      document.getElementById('rh_focusStartBtn').addEventListener('click', () => {
+        rhTap();
+        if (focusInt) {
+          clearInterval(focusInt); focusInt = null; renderFocusTimer(); return;
+        }
+        if (focusLeftSec <= 0) focusLeftSec = focusMins * 60;
+        focusInt = setInterval(() => {
+          focusLeftSec = Math.max(0, focusLeftSec - 1);
+          renderFocusTimer();
+          if (focusLeftSec === 0) {
+            clearInterval(focusInt); focusInt = null;
+            renderFocusTimer();
+            try { if (typeof playSfx === 'function') playSfx('powerup'); } catch {}
+            try { if (typeof haptic === 'function') haptic('success'); } catch {}
+            rhToast('БЛОК ФОКУСА ЗАВЕРШЁН · 5 МИН БЕЗ ЭКРАНА');
+          }
+        }, 1000);
+        renderFocusTimer();
+      });
+
+      document.getElementById('rh_focusResetBtn').addEventListener('click', () => {
+        if (focusInt) { clearInterval(focusInt); focusInt = null; }
+        focusLeftSec = focusMins * 60;
+        rhTap(); renderFocusTimer();
+      });
+
+      renderFocusTimer();
       renderRhAll();
       applyAppMode();
     })();
