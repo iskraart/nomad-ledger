@@ -226,6 +226,32 @@
       border-color: rgba(196, 174, 255, 0.62);
       background: linear-gradient(135deg, rgba(110, 152, 247, 0.14), rgba(165, 128, 242, 0.18));
     }
+    .gr-pulse-card {
+      background: linear-gradient(160deg, rgba(16, 15, 34, 0.92), rgba(9, 10, 22, 0.96));
+      border: 1px solid rgba(168, 148, 236, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .gr-pulse-card:hover {
+      border-color: rgba(196, 174, 255, 0.50);
+    }
+    .gr-dot-pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .gr-stage-pill {
+      border: 1px solid rgba(168, 148, 236, 0.28);
+      background: rgba(14, 13, 30, 0.78);
+      color: #c9c3e2;
+      transition: all 0.15s ease;
+    }
+    .gr-stage-pill:hover {
+      border-color: rgba(203, 178, 255, 0.65);
+      color: #ffffff;
+    }
   </style>
   <script>
     (function loadEmbeddedFonts() {
@@ -314,13 +340,16 @@
         </div>
       </div>
 
-      <!-- App Mode Switcher: Finance vs Rhythm -->
-      <div id="appModeBar" class="grid grid-cols-2 gap-1.5 pt-2 border-t border-white/10">
-        <button type="button" data-app-mode="finance" data-active="true" class="app-mode-btn py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-bold tracking-wider uppercase cursor-pointer text-center">
-          ФИНАНСЫ // LEDGER
+      <!-- App Mode Switcher: Finance vs Rhythm vs Growth -->
+      <div id="appModeBar" class="grid grid-cols-3 gap-1.5 pt-2 border-t border-white/10">
+        <button type="button" data-app-mode="finance" data-active="true" class="app-mode-btn py-1.5 px-1.5 sm:px-2 rounded-xl text-[10px] sm:text-xs font-bold tracking-wider uppercase cursor-pointer text-center truncate">
+          ФИНАНСЫ
         </button>
-        <button type="button" data-app-mode="rhythm" data-active="false" class="app-mode-btn py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-bold tracking-wider uppercase cursor-pointer text-center">
-          РИТМ // BODY OS
+        <button type="button" data-app-mode="rhythm" data-active="false" class="app-mode-btn py-1.5 px-1.5 sm:px-2 rounded-xl text-[10px] sm:text-xs font-bold tracking-wider uppercase cursor-pointer text-center truncate">
+          РИТМ // BODY
+        </button>
+        <button type="button" data-app-mode="growth" data-active="false" class="app-mode-btn py-1.5 px-1.5 sm:px-2 rounded-xl text-[10px] sm:text-xs font-bold tracking-wider uppercase cursor-pointer text-center truncate">
+          МЕДИА // РОСТ
         </button>
       </div>
 
@@ -895,6 +924,392 @@
                 <div class="rounded-xl p-2.5" style="background: rgba(12,12,28,0.82); border: 1px solid rgba(173,140,247,0.28);">
                   <div class="font-bold uppercase" style="color:#cbb2ff;">ДЛИННАЯ МЫШЦА (15 МИН)</div>
                   <p class="mt-1 leading-relaxed" style="color:#c9c3e2;">каждый день 15–20 мин одного спокойного формата без переключений: книга, длинный текст, прогулка без наушников.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </main>
+      </div>
+    </div>
+
+    <!-- MAIN WORKSPACE (GROWTH // ONLINE PROJECTS & MEDIA) -->
+    <div id="growthWorkspace" class="hidden space-y-4">
+
+      <!-- PULSE HERO PANEL (REFERENCE-STYLE LIVE NUMBERS) -->
+      <section class="cyber-panel hud-corners scan-grid rounded-2xl p-3.5 sm:p-4 space-y-3" style="--glow: rgba(165, 128, 242, 0.28); --accent-edge: #ad8cf7;">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-baseline gap-2.5 min-w-0">
+            <span class="font-heading text-xs sm:text-sm tracking-widest uppercase text-white">ПУЛЬС</span>
+            <span class="text-xs truncate" style="color:#aba5c9;">живые цифры · онлайн-проекты и медиа</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="gr_syncWalletBtn" type="button" class="cyber-btn px-2.5 py-1 rounded-xl text-[11px] font-bold uppercase tracking-wider cursor-pointer" style="color:#ffbe73;">КОШЕЛЁК</button>
+            <button id="gr_copyBtn" type="button" class="cyber-btn px-2.5 py-1 rounded-xl text-[11px] font-bold uppercase tracking-wider cursor-pointer" style="color:#cbb2ff;">СВОДКА</button>
+          </div>
+        </div>
+
+        <!-- 3 Reference KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <!-- Card 1: Audience / Socials -->
+          <div class="gr-pulse-card rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0" style="background: rgba(110,152,247,0.18); border: 1px solid rgba(110,152,247,0.45);">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#92b6ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                </span>
+                <span class="text-[11px] font-bold tracking-widest uppercase truncate" style="color:#c9c3e2;">АУДИТОРИЯ</span>
+              </div>
+              <span id="gr_pulseAudienceDelta" class="text-[11px] font-bold tabular-nums" style="color:#92b6ff;">+0 · 7 ДН</span>
+            </div>
+            <div>
+              <div id="gr_pulseAudienceBig" class="font-display text-3xl sm:text-4xl font-bold tabular-nums glow-blue leading-none">0</div>
+              <div class="text-xs mt-1.5" style="color:#aba5c9;">подписчиков по площадкам</div>
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px] pt-0.5" style="color:#9d97bd;">
+              <span class="gr-dot-pulse" style="background:#92b6ff; box-shadow: 0 0 8px #92b6ff;"></span>
+              <span id="gr_pulseAudienceStatus">обновлено сейчас</span>
+            </div>
+          </div>
+
+          <!-- Card 2: Leads / Funnel -->
+          <div class="gr-pulse-card rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0" style="background: rgba(230,108,159,0.18); border: 1px solid rgba(230,108,159,0.45);">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#f792bd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                </span>
+                <span class="text-[11px] font-bold tracking-widest uppercase truncate" style="color:#c9c3e2;">ЛИДЫ // ВОРОНКА</span>
+              </div>
+              <span class="text-[10px] font-bold tracking-wider uppercase" style="color:#aba5c9;">7 ДНЕЙ</span>
+            </div>
+            <div>
+              <div id="gr_pulseLeadsBig" class="font-display text-3xl sm:text-4xl font-bold tabular-nums glow-rose leading-none">+0</div>
+              <div class="text-xs mt-1.5" style="color:#aba5c9;">новых заявок · 7 дней</div>
+              <div id="gr_pulseActiveSub" class="text-[11px] font-bold mt-0.5 tabular-nums" style="color:#e6e1ff;">0 проектов в работе</div>
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px] pt-0.5" style="color:#9d97bd;">
+              <span class="gr-dot-pulse" style="background:#f792bd; box-shadow: 0 0 8px #f792bd;"></span>
+              <span id="gr_pulseLeadsStatus">конверсия воронки: 0%</span>
+            </div>
+          </div>
+
+          <!-- Card 3: Sales / Revenue -->
+          <div class="gr-pulse-card rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0" style="background: rgba(242,158,76,0.18); border: 1px solid rgba(242,158,76,0.52);">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ffbf75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </span>
+                <span class="text-[11px] font-bold tracking-widest uppercase truncate" style="color:#c9c3e2;">ПРОДАЖИ</span>
+              </div>
+              <span class="text-[10px] font-bold tracking-wider uppercase" style="color:#aba5c9;">СЕГОДНЯ</span>
+            </div>
+            <div>
+              <div id="gr_pulseSalesCount" class="font-display text-3xl sm:text-4xl font-bold tabular-nums text-white leading-none">0</div>
+              <div class="text-xs mt-1.5" style="color:#aba5c9;">продаж сегодня</div>
+              <div id="gr_pulseSalesAmount" class="font-display text-sm sm:text-base font-bold mt-0.5 tabular-nums glow-amber">0 ₽</div>
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px] pt-0.5" style="color:#9d97bd;">
+              <span class="gr-dot-pulse" style="background:#cbb2ff; box-shadow: 0 0 8px #cbb2ff;"></span>
+              <span id="gr_pulseSyncStatus">синхронизировано с кошельком</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Wallet Sync Telemetry Strip -->
+        <div class="rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs" style="background: rgba(8,9,22,0.82); border: 1px solid rgba(168,148,236,0.22);">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span style="color:#aba5c9;">В КОШЕЛЬКЕ (<span id="gr_walletCurrCode" class="font-bold text-white">RUB</span>): <strong id="gr_walletNetBig" class="tabular-nums" style="color:#92b6ff;">0 ₽</strong></span>
+            <span style="color:#aba5c9;">ПРИХОД ИЗ МЕДИА: <strong id="gr_syncedTotalBig" class="tabular-nums" style="color:#ffbe73;">0 ₽</strong></span>
+            <span style="color:#aba5c9;">В ПЛАНЕ / ПРЕДОПЛАТА: <strong id="gr_pendingTotalBig" class="tabular-nums" style="color:#cbb2ff;">0 ₽</strong></span>
+          </div>
+          <span id="gr_syncedCountTag" class="text-[11px] px-2 py-0.5 rounded-full tabular-nums" style="background: rgba(165,128,242,0.16); border: 1px solid rgba(165,128,242,0.42); color:#cbb2ff;">0 В ЖУРНАЛЕ</span>
+        </div>
+      </section>
+
+      <!-- MAIN 12-COL GRID -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+        <!-- LEFT RAIL (4 cols): MONTHLY GOAL + SHORT/LONG SPLIT + AUDIENCE CHANNELS -->
+        <aside class="lg:col-span-4 space-y-3 lg:sticky lg:top-5">
+
+          <!-- Monthly Revenue Goal & Horizon Split -->
+          <section class="cyber-panel hud-corners rounded-2xl p-4 space-y-3" style="--glow: rgba(242, 158, 76, 0.24); --accent-edge: #f29e4c;">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold tracking-widest uppercase" style="color:#ffbe73;">ПЛАН-ФАКТ // ПРИХОД</span>
+              <select id="gr_goalCurrSelect" aria-label="Валюта цели" class="inline-input text-[11px] font-bold px-2 py-0.5 uppercase cursor-pointer" style="color:#ffbe73;">
+                <option value="RUB">RUB ₽</option>
+                <option value="USD">USD $</option>
+                <option value="EUR">EUR €</option>
+                <option value="USDT">USDT</option>
+              </select>
+            </div>
+
+            <div class="flex items-end justify-between gap-2">
+              <div>
+                <div class="text-[11px]" style="color:#aba5c9;">факт за месяц</div>
+                <div id="gr_monthActualBig" class="font-display text-2xl tabular-nums glow-amber mt-0.5">0 ₽</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[11px]" style="color:#aba5c9;">цель месяца</div>
+                <input id="gr_monthGoalInput" type="number" min="0" step="5000" value="150000" class="inline-input text-xs font-bold text-right w-28 px-2 py-1 mt-0.5 tabular-nums" style="color:#cbb2ff;" />
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <span style="color:#aba5c9;">ВЫПОЛНЕНИЕ ЦЕЛИ</span>
+                <span id="gr_monthGoalPct" class="font-display text-xs tabular-nums" style="color:#ffbe73;">0%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full overflow-hidden p-0.5" style="background: rgba(6,7,18,0.95); border: 1px solid rgba(168,148,236,0.28);">
+                <div id="gr_monthGoalBar" class="reactor-bar h-full rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <!-- Short-term vs Long-term Split -->
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <div class="rounded-xl p-2.5 space-y-1" style="background: rgba(12,13,30,0.82); border: 1px solid rgba(110,152,247,0.32);">
+                <div class="text-[10px] font-bold tracking-wider uppercase" style="color:#92b6ff;">КРАТКОСРОК</div>
+                <div id="gr_shortSumBig" class="font-display text-sm tabular-nums text-white">0 ₽</div>
+                <div class="text-[10px] leading-snug" style="color:#9d97bd;">сайты, рилсы, быстрый кэш</div>
+              </div>
+              <div class="rounded-xl p-2.5 space-y-1" style="background: rgba(12,13,30,0.82); border: 1px solid rgba(173,140,247,0.32);">
+                <div class="text-[10px] font-bold tracking-wider uppercase" style="color:#cbb2ff;">ДОЛГОСРОК</div>
+                <div id="gr_longSumBig" class="font-display text-sm tabular-nums text-white">0 ₽</div>
+                <div class="text-[10px] leading-snug" style="color:#9d97bd;">продукты, медиа, кино</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Audience Tracker by Platform -->
+          <section class="cyber-panel hud-corners rounded-2xl p-4 space-y-3" style="--glow: rgba(110, 152, 247, 0.26); --accent-edge: #6e98f7;">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold tracking-widest uppercase" style="color:#92b6ff;">РОСТ АУДИТОРИИ</span>
+              <button id="gr_addChannelBtn" type="button" class="cyber-btn px-2 py-1 rounded-xl text-[10px] font-bold uppercase cursor-pointer" style="color:#92b6ff;">+ ПЛОЩАДКА</button>
+            </div>
+            <div id="gr_audienceList" class="space-y-2"></div>
+            <div id="gr_addChannelForm" class="hidden rounded-xl p-2.5 space-y-2" style="background: rgba(10,11,26,0.92); border: 1px solid rgba(110,152,247,0.42);">
+              <input id="gr_newChName" type="text" placeholder="название (например: tiktok)" class="inline-input w-full text-xs px-2 py-1.5" />
+              <div class="grid grid-cols-2 gap-1.5">
+                <input id="gr_newChCount" type="number" min="0" placeholder="сейчас" class="inline-input w-full text-xs px-2 py-1.5 tabular-nums" />
+                <input id="gr_newChGoal" type="number" min="0" placeholder="цель" class="inline-input w-full text-xs px-2 py-1.5 tabular-nums" />
+              </div>
+              <div class="flex items-center justify-end gap-1.5">
+                <button id="gr_cancelChBtn" type="button" class="cyber-btn px-2.5 py-1 rounded-xl text-[11px] cursor-pointer" style="color:#9d97bd;">отмена</button>
+                <button id="gr_saveChBtn" type="button" class="cyber-btn px-3 py-1 rounded-xl text-[11px] font-bold cursor-pointer" style="color:#92b6ff;">сохранить</button>
+              </div>
+            </div>
+          </section>
+
+        </aside>
+
+        <!-- RIGHT WORKSPACE (8 cols): SUB-TABS -->
+        <main class="lg:col-span-8 space-y-3 min-w-0">
+
+          <!-- Sub-Tabs Strip -->
+          <div class="cyber-panel rounded-2xl p-1.5 flex items-center gap-1.5 overflow-x-auto">
+            <button type="button" data-gr-tab="sales" data-active="true" class="gr-tab-btn tab-pill px-3 py-2 rounded-xl text-[11px] font-bold tracking-wider uppercase whitespace-nowrap cursor-pointer">
+              ПРОДАЖИ И ПРОДУКТЫ
+            </button>
+            <button type="button" data-gr-tab="traffic" data-active="false" class="gr-tab-btn tab-pill px-3 py-2 rounded-xl text-[11px] font-bold tracking-wider uppercase whitespace-nowrap cursor-pointer">
+              ВОРОНКА И КАНАЛЫ
+            </button>
+            <button type="button" data-gr-tab="roadmap" data-active="false" class="gr-tab-btn tab-pill px-3 py-2 rounded-xl text-[11px] font-bold tracking-wider uppercase whitespace-nowrap cursor-pointer">
+              ПУТЬ И 2 ВЕКТОРА
+            </button>
+          </div>
+
+          <!-- TAB 1: SALES & ONLINE PRODUCTS (SYNCED WITH WALLET) -->
+          <section id="gr_tab_sales" class="space-y-3">
+
+            <!-- Quick Presets + Add Sale Form -->
+            <div class="cyber-panel hud-corners rounded-2xl p-4 space-y-3" style="--glow: rgba(242, 158, 76, 0.24); --accent-edge: #f29e4c;">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold tracking-widest uppercase" style="color:#ffbe73;">ЗАФИКСИРОВАТЬ ПРОДАЖУ / ПРИХОД</span>
+                <span class="text-[11px]" style="color:#9d97bd;">автопередача во вкладку финансы</span>
+              </div>
+
+              <!-- 1-Tap Product / Service Presets -->
+              <div id="gr_salePresetsBar" class="flex flex-wrap gap-1.5"></div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input id="gr_saleTitle" type="text" placeholder="продукт или проект (напр. лендинг antigravity)" class="inline-input w-full text-xs px-2.5 py-2" />
+                <div class="grid grid-cols-3 gap-1.5">
+                  <input id="gr_saleAmount" type="number" min="0" step="100" placeholder="сумма" class="inline-input col-span-2 w-full text-xs px-2.5 py-2 font-bold tabular-nums" style="color:#ffbe73;" />
+                  <select id="gr_saleCurr" aria-label="Валюта продажи" class="inline-input w-full text-xs px-1.5 py-2 font-bold uppercase cursor-pointer">
+                    <option value="RUB">₽</option>
+                    <option value="USD">$</option>
+                    <option value="EUR">€</option>
+                    <option value="USDT">USDT</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <select id="gr_saleHorizon" aria-label="Горизонт" class="inline-input w-full text-xs px-2 py-2 cursor-pointer">
+                  <option value="short">краткосрок · быстрый кэш</option>
+                  <option value="long">долгосрок · продукт / медиа</option>
+                </select>
+                <select id="gr_saleVector" aria-label="Направление" class="inline-input w-full text-xs px-2 py-2 cursor-pointer">
+                  <option value="sites">сайты / antigravity</option>
+                  <option value="reels">рилсы / монтаж</option>
+                  <option value="vibecode">вайб-кодинг / ген-контент</option>
+                  <option value="cinema">путешествия / скит / кино</option>
+                  <option value="product">онлайн-продукт / гайд</option>
+                </select>
+                <select id="gr_saleSource" aria-label="Канал трафика" class="inline-input w-full text-xs px-2 py-2 cursor-pointer">
+                  <option value="tg_chats">telegram-чаты</option>
+                  <option value="threads">threads</option>
+                  <option value="avito">авито</option>
+                  <option value="tg_channel">telegram-канал</option>
+                  <option value="reels_ig">instagram / reels</option>
+                  <option value="youtube">youtube / shorts</option>
+                  <option value="kwork">kwork / биржи</option>
+                  <option value="outreach">прямой аутрич / dm</option>
+                  <option value="referral">сарафан / повторно</option>
+                </select>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div class="flex flex-wrap items-center gap-3 text-xs">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                    <input id="gr_salePaid" type="checkbox" checked class="accent-[#cbb2ff] cursor-pointer" />
+                    <span style="color:#e6e1ff;">оплачено (на счёте)</span>
+                  </label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                    <input id="gr_saleSyncWallet" type="checkbox" checked class="accent-[#ffbf75] cursor-pointer" />
+                    <span style="color:#ffbe73;">в кошелёк (финансы)</span>
+                  </label>
+                </div>
+                <button id="gr_addSaleBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer transition" style="background: linear-gradient(135deg, rgba(110,152,247,0.45), rgba(165,128,242,0.55), rgba(242,158,76,0.45)); border: 1px solid rgba(203,178,255,0.72); color:#ffffff;">
+                  + ДОБАВИТЬ ПРОДАЖУ
+                </button>
+              </div>
+            </div>
+
+            <!-- Sales Log & Filter -->
+            <div class="cyber-panel rounded-2xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold tracking-widest uppercase" style="color:#cbb2ff;">ЛЕНТА ПРОДАЖ И ПОСТУПЛЕНИЙ</span>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-gr-sfilter="all" data-active="true" class="gr-sfilter-btn chip-filter px-2.5 py-1 rounded-xl text-[10px] font-bold uppercase cursor-pointer">ВСЕ</button>
+                  <button type="button" data-gr-sfilter="short" data-active="false" class="gr-sfilter-btn chip-filter px-2.5 py-1 rounded-xl text-[10px] font-bold uppercase cursor-pointer">КРАТКОСРОК</button>
+                  <button type="button" data-gr-sfilter="long" data-active="false" class="gr-sfilter-btn chip-filter px-2.5 py-1 rounded-xl text-[10px] font-bold uppercase cursor-pointer">ДОЛГОСРОК</button>
+                </div>
+              </div>
+              <div id="gr_salesList" class="space-y-2"></div>
+            </div>
+          </section>
+
+          <!-- TAB 2: FUNNEL & TRAFFIC CHANNELS -->
+          <section id="gr_tab_traffic" class="hidden space-y-3">
+
+            <!-- Weekly Funnel Calculator -->
+            <div class="cyber-panel hud-corners rounded-2xl p-4 space-y-3" style="--glow: rgba(230, 108, 159, 0.24); --accent-edge: #e66c9f;">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold tracking-widest uppercase" style="color:#f792bd;">ВОРОНКА НЕДЕЛИ // ОХВАТЫ -> ПРОДАЖИ</span>
+                <button id="gr_resetFunnelBtn" type="button" class="cyber-btn px-2.5 py-1 rounded-xl text-[10px] font-bold uppercase cursor-pointer" style="color:#9d97bd;">СБРОС НЕДЕЛИ</button>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div class="rounded-xl p-2.5 space-y-1" style="background: rgba(12,13,30,0.82); border: 1px solid rgba(110,152,247,0.32);">
+                  <div class="text-[10px] font-bold uppercase" style="color:#92b6ff;">ОХВАТЫ</div>
+                  <input id="gr_fReach" type="number" min="0" step="100" class="inline-input w-full text-base font-display font-bold tabular-nums px-1.5 py-1" style="color:#ffffff;" />
+                  <div class="text-[10px]" style="color:#9d97bd;">просмотры за 7 дн</div>
+                </div>
+                <div class="rounded-xl p-2.5 space-y-1" style="background: rgba(12,13,30,0.82); border: 1px solid rgba(173,140,247,0.32);">
+                  <div class="text-[10px] font-bold uppercase" style="color:#cbb2ff;">КЛИКИ / ПЕРЕХОДЫ</div>
+                  <input id="gr_fClicks" type="number" min="0" step="10" class="inline-input w-full text-base font-display font-bold tabular-nums px-1.5 py-1" style="color:#ffffff;" />
+                  <div id="gr_fCtr" class="text-[10px] font-bold tabular-nums" style="color:#cbb2ff;">ctr: 0%</div>
+                </div>
+                <div class="rounded-xl p-2.5 space-y-1" style="background: rgba(12,13,30,0.82); border: 1px solid rgba(230,108,159,0.34);">
+                  <div class="text-[10px] font-bold uppercase" style="color:#f792bd;">ЛИДЫ / ЗАЯВКИ</div>
+                  <input id="gr_fLeads" type="number" min="0" step="1" class="inline-input w-full text-base font-display font-bold tabular-nums px-1.5 py-1" style="color:#ffffff;" />
+                  <div id="gr_fCrLead" class="text-[10px] font-bold tabular-nums" style="color:#f792bd;">cr клик->лид: 0%</div>
+                </div>
+                <div class="rounded-xl p-2.5 space-y-1" style="background: rgba(12,13,30,0.82); border: 1px solid rgba(242,158,76,0.36);">
+                  <div class="text-[10px] font-bold uppercase" style="color:#ffbe73;">ПРОДАЖИ</div>
+                  <input id="gr_fSales" type="number" min="0" step="1" class="inline-input w-full text-base font-display font-bold tabular-nums px-1.5 py-1" style="color:#ffbe73;" />
+                  <div id="gr_fCrSale" class="text-[10px] font-bold tabular-nums" style="color:#ffbe73;">cr лид->оплата: 0%</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Traffic Channels Matrix -->
+            <div class="cyber-panel rounded-2xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold tracking-widest uppercase" style="color:#92b6ff;">КАНАЛЫ ТРАФИКА // КРАТКОСРОК И ОРГАНИКА</div>
+                  <p class="text-xs mt-0.5" style="color:#aba5c9;">отмечай еженедельные касания и входящие лиды по каждому каналу.</p>
+                </div>
+              </div>
+              <div id="gr_trafficChannelsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+          </section>
+
+          <!-- TAB 3: ROADMAP & 2 LONG-TERM VECTORS -->
+          <section id="gr_tab_roadmap" class="hidden space-y-3">
+
+            <!-- 3-Phase Unified Path -->
+            <div class="cyber-panel hud-corners rounded-2xl p-4 space-y-3" style="--glow: rgba(165, 128, 242, 0.24); --accent-edge: #ad8cf7;">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold tracking-widest uppercase" style="color:#cbb2ff;">ЕДИНЫЙ ПУТЬ // ОТ БЫСТРОГО КЭША К МЕДИА</span>
+                <span id="gr_roadmapPct" class="text-xs font-display font-bold tabular-nums" style="color:#ffbe73;">0%</span>
+              </div>
+              <div class="w-full h-2 rounded-full overflow-hidden p-0.5" style="background: rgba(6,7,18,0.95); border: 1px solid rgba(168,148,236,0.28);">
+                <div id="gr_roadmapBar" class="reactor-bar h-full rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
+              <div id="gr_roadmapPhases" class="space-y-3"></div>
+            </div>
+
+            <!-- 2 Long-Term Vectors Pipeline -->
+            <div class="cyber-panel rounded-2xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold tracking-widest uppercase" style="color:#f792bd;">2 ДОЛГОСРОЧНЫХ ВЕКТОРА // ТРЕКЕР РЕЛИЗОВ</div>
+                  <p class="text-xs mt-0.5" style="color:#aba5c9;">нажимай на этап, чтобы двигать проект: идея -> продакшн -> релиз.</p>
+                </div>
+                <button id="gr_toggleProjectFormBtn" type="button" class="cyber-btn px-2.5 py-1 rounded-xl text-[10px] font-bold uppercase cursor-pointer" style="color:#cbb2ff;">+ ПРОЕКТ</button>
+              </div>
+
+              <!-- Add Project Form -->
+              <div id="gr_addProjectForm" class="hidden rounded-xl p-3 space-y-2" style="background: rgba(10,11,26,0.92); border: 1px solid rgba(173,140,247,0.45);">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input id="gr_projTitle" type="text" placeholder="название релиза / продукта / короткометражки" class="inline-input w-full text-xs px-2.5 py-1.5" />
+                  <select id="gr_projVector" aria-label="Вектор" class="inline-input w-full text-xs px-2 py-1.5 cursor-pointer">
+                    <option value="vibe">вектор 1 · вайб-кодинг и ген-контент</option>
+                    <option value="cinema">вектор 2 · путешествия, скит, кино</option>
+                  </select>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input id="gr_projGoal" type="text" placeholder="цель (напр. 10k охват / 30 000 ₽)" class="inline-input w-full text-xs px-2.5 py-1.5" />
+                  <div class="flex items-center justify-end gap-1.5">
+                    <button id="gr_cancelProjBtn" type="button" class="cyber-btn px-2.5 py-1 rounded-xl text-[11px] cursor-pointer" style="color:#9d97bd;">отмена</button>
+                    <button id="gr_saveProjBtn" type="button" class="cyber-btn px-3 py-1 rounded-xl text-[11px] font-bold cursor-pointer" style="color:#cbb2ff;">добавить</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <!-- Vector 1 -->
+                <div class="rounded-2xl p-3 space-y-2.5" style="background: rgba(12,13,30,0.80); border: 1px solid rgba(110,152,247,0.34);">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold tracking-wider uppercase" style="color:#92b6ff;">ВЕКТОР 1 // ВАЙБ-КОДИНГ И ВКУС</span>
+                    <span id="gr_v1Count" class="text-[10px] font-bold tabular-nums" style="color:#92b6ff;">0</span>
+                  </div>
+                  <p class="text-[11px] leading-relaxed" style="color:#aba5c9;">соцсети по вайб-кодингу и генеративному визуалу, продажа через хороший вкус, продукты и высокий чек.</p>
+                  <div id="gr_v1List" class="space-y-2"></div>
+                </div>
+
+                <!-- Vector 2 -->
+                <div class="rounded-2xl p-3 space-y-2.5" style="background: rgba(12,13,30,0.80); border: 1px solid rgba(230,108,159,0.34);">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold tracking-wider uppercase" style="color:#f792bd;">ВЕКТОР 2 // ПУТЕШЕСТВИЯ, СКИТ, КИНО</span>
+                    <span id="gr_v2Count" class="text-[10px] font-bold tabular-nums" style="color:#f792bd;">0</span>
+                  </div>
+                  <p class="text-[11px] leading-relaxed" style="color:#aba5c9;">творческие поездки, скиты, кинематографичный контент и короткометражные фильмы.</p>
+                  <div id="gr_v2List" class="space-y-2"></div>
                 </div>
               </div>
             </div>
@@ -3325,29 +3740,34 @@
         return { active: false, finished: true, dayNum: null, daysUntil: 0 };
       }
 
-      /* --- TOP MODE SWITCHER (FINANCE vs RHYTHM) --- */
+      /* --- TOP MODE SWITCHER (FINANCE vs RHYTHM vs GROWTH) --- */
       let appMode = 'finance';
       try {
         const savedMode = localStorage.getItem(APP_MODE_KEY);
-        if (savedMode === 'rhythm' || savedMode === 'finance') appMode = savedMode;
+        if (savedMode === 'rhythm' || savedMode === 'finance' || savedMode === 'growth') appMode = savedMode;
       } catch {}
 
       function applyAppMode() {
+        const isFinance = appMode === 'finance';
         const isRhythm = appMode === 'rhythm';
+        const isGrowth = appMode === 'growth';
         document.querySelectorAll('.app-mode-btn').forEach(b => {
           b.dataset.active = String(b.dataset.appMode === appMode);
         });
         const walletStrip = document.getElementById('walletStrip');
         const financeWs = document.getElementById('financeWorkspace');
         const rhythmWs = document.getElementById('rhythmWorkspace');
+        const growthWs = document.getElementById('growthWorkspace');
         const demoBanner = document.getElementById('demoBanner');
-        if (walletStrip) walletStrip.classList.toggle('hidden', isRhythm);
-        if (financeWs) financeWs.classList.toggle('hidden', isRhythm);
+        if (walletStrip) walletStrip.classList.toggle('hidden', !isFinance);
+        if (financeWs) financeWs.classList.toggle('hidden', !isFinance);
         if (rhythmWs) rhythmWs.classList.toggle('hidden', !isRhythm);
-        if (demoBanner && isRhythm) demoBanner.classList.add('hidden');
-        if (demoBanner && !isRhythm && typeof state !== 'undefined' && state.isDemo) {
+        if (growthWs) growthWs.classList.toggle('hidden', !isGrowth);
+        if (demoBanner && !isFinance) demoBanner.classList.add('hidden');
+        if (demoBanner && isFinance && typeof state !== 'undefined' && state.isDemo) {
           demoBanner.classList.remove('hidden');
         }
+        try { window.dispatchEvent(new CustomEvent('nomad:appmode', { detail: appMode })); } catch {}
       }
 
       document.querySelectorAll('.app-mode-btn').forEach(btn => {
@@ -4301,6 +4721,866 @@
       renderFocusTimer();
       renderRhAll();
       applyAppMode();
+    })();
+
+    /* ========= GROWTH // ONLINE PROJECTS & MEDIA MODULE ========= */
+    (function initGrowthModule() {
+      const GR_HUD_KEY = 'nomad_growth_hud_v1';
+      const GR_SALES_KEY = 'nomad_growth_sales_v1';
+
+      function grTap() {
+        try { if (typeof playSfx === 'function') playSfx('click'); } catch {}
+        try { if (typeof haptic === 'function') haptic('light'); } catch {}
+      }
+      function grSuccess() {
+        try { if (typeof playSfx === 'function') playSfx('powerup'); } catch {}
+        try { if (typeof haptic === 'function') haptic('success'); } catch {}
+      }
+      function grToast(msg) {
+        try { if (typeof showToast === 'function') showToast(msg); } catch {}
+      }
+      function grUid() {
+        return 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      }
+      function grTodayIso() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      }
+      function grFmtNum(n) {
+        return Math.round(Number(n) || 0).toLocaleString('ru-RU');
+      }
+      function grFmtMoney(n, currCode) {
+        try {
+          if (typeof fmtMoney === 'function') return fmtMoney(n, currCode || 'RUB');
+        } catch {}
+        const sym = { RUB: '₽', USD: '$', EUR: '€', USDT: 'USDT' }[currCode] || '₽';
+        return `${grFmtNum(n)} ${sym}`;
+      }
+      function grEsc(s) {
+        return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      /* --- STATIC CATALOGS (NOT STORED IN CLOUDSTORAGE) --- */
+      const GR_SALE_PRESETS = [
+        { title: 'лендинг antigravity', amount: 25000, curr: 'RUB', horizon: 'short', vector: 'sites', source: 'tg_chats' },
+        { title: 'пакет рилсов (5 шт)', amount: 15000, curr: 'RUB', horizon: 'short', vector: 'reels', source: 'threads' },
+        { title: 'мини-продукт / гайд', amount: 5910, curr: 'RUB', horizon: 'long', vector: 'product', source: 'tg_channel' },
+        { title: 'продакшн / скит', amount: 40000, curr: 'RUB', horizon: 'long', vector: 'cinema', source: 'reels_ig' }
+      ];
+
+      const GR_VECTOR_LABELS = {
+        sites: 'сайты / antigravity',
+        reels: 'рилсы / монтаж',
+        vibecode: 'вайб-кодинг / вкус',
+        cinema: 'путешествия / скит / кино',
+        product: 'онлайн-продукт'
+      };
+
+      const GR_SOURCE_LABELS = {
+        tg_chats: 'telegram-чаты',
+        threads: 'threads',
+        avito: 'авито',
+        tg_channel: 'telegram-канал',
+        reels_ig: 'instagram / reels',
+        youtube: 'youtube / shorts',
+        kwork: 'kwork / биржи',
+        outreach: 'прямой аутрич',
+        referral: 'сарафан'
+      };
+
+      const GR_TRAFFIC_CATALOG = [
+        { id: 'tg_chats', name: 'TELEGRAM-ЧАТЫ', role: 'БЫСТРЫЙ КЭШ', color: '#ffbe73', note: 'чаты предпринимателей, инфобиза, маркетинга и дизайн-биржи. быстрые заявки на сайты и рилсы за 1–3 дня.' },
+        { id: 'threads', name: 'THREADS', role: 'ГИБРИД', color: '#cbb2ff', note: 'короткие кейсы «до/после», разборы сайтов и рилсов, продажа через вкус. бесплатный органический охват.' },
+        { id: 'avito', name: 'АВИТО', role: 'БЫСТРЫЙ КЭШ', color: '#ffbe73', note: 'объявления «сайт за 48ч на antigravity» и «монтаж reels под ключ». горячий входящий спрос.' },
+        { id: 'kwork', name: 'KWORK / FL / ПРОФИ', role: 'БЫСТРЫЙ КЭШ', color: '#ffbe73', note: 'пакетные кворки с фиксированным чеком и сроком — предсказуемый поток заказов без долгого прогрева.' },
+        { id: 'outreach', name: 'ПРЯМОЙ АУТРИЧ (DM)', role: 'БЫСТРЫЙ КЭШ', color: '#f792bd', note: '5 точечных разборов в день экспертам и брендам с мини-прототипом сайта или хука. чек выше рынка.' },
+        { id: 'reels_ig', name: 'INSTAGRAM REELS / TIKTOK', role: 'МЕДИА-РОСТ', color: '#92b6ff', note: 'бэкстейдж вайб-кодинга, генеративный визуал и короткие скиты. главный двигатель набора аудитории.' },
+        { id: 'youtube', name: 'YOUTUBE / SHORTS', role: 'МЕДИА-РОСТ', color: '#f792bd', note: 'длинные разборы вайб-кодинга, творческие путешествия и короткометражные фильмы. максимальное доверие.' },
+        { id: 'portfolio', name: 'BEHANCE / DPROFILE / VC', role: 'ГИБРИД', color: '#92b6ff', note: 'витрина вкуса и статьи-кейсы: приводит клиентов на дизайн, сайты и продакшн с высоким чеком.' }
+      ];
+
+      const GR_ROADMAP_CATALOG = [
+        {
+          id: 'ph1',
+          title: 'ФАЗА 1 // БЫСТРЫЙ КЭШ (0–30 ДНЕЙ)',
+          color: '#ffbe73',
+          desc: 'закрыть базу жизни и собрать 5–10 сильных визуальных кейсов на сайтах и рилсах.',
+          steps: [
+            { id: 'r1', text: 'упаковать 2 оффера (сайт за 48ч через antigravity + пакет рилсов) и разместить на авито и kwork' },
+            { id: 'r2', text: 'держать ритм: 1 пост в threads + 5 откликов в telegram-чатах + 3 точечных dm-разбора в день' },
+            { id: 'r3', text: 'закрыть 3–5 быстрых заказов, синхронизировать оплаты с кошельком и оформить кейсы «до/после»' }
+          ]
+        },
+        {
+          id: 'ph2',
+          title: 'ФАЗА 2 // ПРОДУКТ И ВКУС (30–90 ДНЕЙ)',
+          color: '#92b6ff',
+          desc: 'перевести кейсы в медиа по вайб-кодингу и ген-контенту + запустить первый онлайн-продукт.',
+          steps: [
+            { id: 'r4', text: 'выстроить контент-ритм по вайб-кодингу и генеративному визуалу (telegram + threads + reels)' },
+            { id: 'r5', text: 'выпустить первый онлайн-продукт (шаблоны / мини-курс / гайд через хороший вкус)' },
+            { id: 'r6', text: 'снять и смонтировать первый творческий скит из поездки как пилот кино-направления' }
+          ]
+        },
+        {
+          id: 'ph3',
+          title: 'ФАЗА 3 // МЕДИА-КАПИТАЛ (90+ ДНЕЙ)',
+          color: '#f792bd',
+          desc: 'два сильных авторских направления: высокий чек + автопродажи продуктов и короткометражное кино.',
+          steps: [
+            { id: 'r7', text: 'настроить регулярную воронку продаж онлайн-продукта (охват -> канал/бот -> оплата)' },
+            { id: 'r8', text: 'выпустить серию короткометражных фильмов и творческих путешествий (youtube + reels + бренд-коллабы)' }
+          ]
+        }
+      ];
+
+      const GR_STAGES = [
+        { id: 'idea', label: 'ИДЕЯ', color: '#9d97bd' },
+        { id: 'script', label: 'СЦЕНАРИЙ', color: '#92b6ff' },
+        { id: 'prod', label: 'ПРОДАКШН', color: '#cbb2ff' },
+        { id: 'release', label: 'РЕЛИЗ', color: '#ffbe73' }
+      ];
+
+      /* --- STATE --- */
+      function getDefaultHud() {
+        return {
+          tab: 'sales',
+          saleFilter: 'all',
+          goalCurr: 'RUB',
+          monthGoal: 150000,
+          updatedAt: '',
+          audience: [
+            { id: 'tg', name: 'TELEGRAM', count: 0, delta: 0, goal: 1000 },
+            { id: 'th', name: 'THREADS', count: 0, delta: 0, goal: 1000 },
+            { id: 'ig', name: 'INSTAGRAM', count: 0, delta: 0, goal: 2000 },
+            { id: 'yt', name: 'YOUTUBE', count: 0, delta: 0, goal: 1000 }
+          ],
+          funnel: { reach: 0, clicks: 0, leads: 0, sales: 0 },
+          channels: {},
+          roadmap: {},
+          projects: [
+            { id: 'p_v1', vector: 'vibe', title: 'витрина кейсов antigravity + гайд по вкусу', goal: 'первый онлайн-продукт', stage: 'idea' },
+            { id: 'p_v2', vector: 'vibe', title: 'серия постов: вайб-кодинг и ген-визуал', goal: '3 поста / нед', stage: 'prod' },
+            { id: 'p_c1', vector: 'cinema', title: 'пилотный скит: творческое путешествие', goal: 'короткометражка 2–3 мин', stage: 'idea' }
+          ]
+        };
+      }
+
+      function normalizeHud(raw) {
+        const def = getDefaultHud();
+        if (!raw || typeof raw !== 'object') return def;
+        return {
+          ...def,
+          ...raw,
+          audience: Array.isArray(raw.audience) && raw.audience.length ? raw.audience : def.audience,
+          funnel: { ...def.funnel, ...(raw.funnel || {}) },
+          channels: raw.channels && typeof raw.channels === 'object' ? raw.channels : {},
+          roadmap: raw.roadmap && typeof raw.roadmap === 'object' ? raw.roadmap : {},
+          projects: Array.isArray(raw.projects) ? raw.projects : def.projects
+        };
+      }
+
+      function loadHud() {
+        try {
+          const s = localStorage.getItem(GR_HUD_KEY);
+          return s ? normalizeHud(JSON.parse(s)) : getDefaultHud();
+        } catch { return getDefaultHud(); }
+      }
+
+      function loadSales() {
+        try {
+          const s = localStorage.getItem(GR_SALES_KEY);
+          const arr = s ? JSON.parse(s) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch { return []; }
+      }
+
+      let grHud = loadHud();
+      let grSales = loadSales();
+
+      function touchUpdated() {
+        grHud.updatedAt = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function saveHud() {
+        touchUpdated();
+        const json = JSON.stringify(grHud);
+        try { localStorage.setItem(GR_HUD_KEY, json); } catch {}
+        if (tg && tg.CloudStorage && json.length < 3950) {
+          try { tg.CloudStorage.setItem(GR_HUD_KEY, json); } catch {}
+        }
+      }
+
+      function saveSales() {
+        touchUpdated();
+        const json = JSON.stringify(grSales);
+        try { localStorage.setItem(GR_SALES_KEY, json); } catch {}
+        if (tg && tg.CloudStorage && json.length < 3950) {
+          try { tg.CloudStorage.setItem(GR_SALES_KEY, json); } catch {}
+        }
+      }
+
+      if (tg && tg.CloudStorage) {
+        try {
+          tg.CloudStorage.getItem(GR_HUD_KEY, (err, val) => {
+            if (!err && val) {
+              try { grHud = normalizeHud(JSON.parse(val)); renderGrAll(); } catch {}
+            }
+          });
+          tg.CloudStorage.getItem(GR_SALES_KEY, (err, val) => {
+            if (!err && val) {
+              try {
+                const arr = JSON.parse(val);
+                if (Array.isArray(arr)) { grSales = arr; renderGrAll(); }
+              } catch {}
+            }
+          });
+        } catch {}
+      }
+
+      /* --- WALLET / LEDGER SYNCHRONIZATION --- */
+      function syncSaleToLedger(sale) {
+        if (typeof state === 'undefined' || !state.ledgers) return false;
+        const currCode = state.ledgers[sale.curr] ? sale.curr : 'RUB';
+        const ledger = state.ledgers[currCode];
+        if (!Array.isArray(ledger.incomes)) ledger.incomes = [];
+        const existing = ledger.incomes.find(i => i.growthSaleId === sale.id);
+        const noteText = `${GR_SOURCE_LABELS[sale.source] || sale.source} · ${GR_VECTOR_LABELS[sale.vector] || sale.vector}`;
+        const incName = `[МЕДИА] ${sale.title}`;
+        const incType = sale.horizon === 'short' ? 'Переменный' : 'Регулярный';
+        if (existing) {
+          existing.name = incName;
+          existing.type = incType;
+          existing.amount = Number(sale.amount) || 0;
+          existing.received = !!sale.paid;
+          existing.note = noteText;
+        } else {
+          ledger.incomes.unshift({
+            id: typeof uid === 'function' ? uid() : grUid(),
+            growthSaleId: sale.id,
+            name: incName,
+            type: incType,
+            amount: Number(sale.amount) || 0,
+            coin: 'USDT',
+            rate: 1,
+            customCoin: '',
+            received: !!sale.paid,
+            note: noteText
+          });
+        }
+        sale.synced = true;
+        if (typeof saveState === 'function') saveState();
+        if (typeof renderAll === 'function') renderAll();
+        return true;
+      }
+
+      function removeSaleFromLedger(sale) {
+        if (typeof state === 'undefined' || !state.ledgers) return;
+        const currCode = state.ledgers[sale.curr] ? sale.curr : 'RUB';
+        const ledger = state.ledgers[currCode];
+        if (!ledger || !Array.isArray(ledger.incomes)) return;
+        const before = ledger.incomes.length;
+        ledger.incomes = ledger.incomes.filter(i => i.growthSaleId !== sale.id);
+        if (ledger.incomes.length !== before) {
+          if (typeof saveState === 'function') saveState();
+          if (typeof renderAll === 'function') renderAll();
+        }
+      }
+
+      /* --- RENDER: PULSE & WALLET SYNC BAR --- */
+      function renderPulse() {
+        const totalSubs = grHud.audience.reduce((a, c) => a + (Number(c.count) || 0), 0);
+        const totalDelta = grHud.audience.reduce((a, c) => a + (Number(c.delta) || 0), 0);
+        document.getElementById('gr_pulseAudienceBig').textContent = grFmtNum(totalSubs);
+        document.getElementById('gr_pulseAudienceDelta').textContent = `${totalDelta >= 0 ? '+' : ''}${grFmtNum(totalDelta)} · 7 ДН`;
+        document.getElementById('gr_pulseAudienceStatus').textContent = grHud.updatedAt ? `обновлено в ${grHud.updatedAt}` : 'обновлено сейчас';
+
+        const chLeads = Object.values(grHud.channels).reduce((a, v) => a + (Number(v.leads) || 0), 0);
+        const leadsVal = Math.max(Number(grHud.funnel.leads) || 0, chLeads);
+        const activeProj = grHud.projects.filter(p => p.stage !== 'release').length;
+        const reach = Number(grHud.funnel.reach) || 0;
+        const cr = leadsVal > 0 && (Number(grHud.funnel.sales) || 0) > 0
+          ? Math.round(((Number(grHud.funnel.sales) || 0) / leadsVal) * 100)
+          : (reach > 0 && leadsVal > 0 ? Math.round((leadsVal / reach) * 100) : 0);
+
+        document.getElementById('gr_pulseLeadsBig').textContent = `+${grFmtNum(leadsVal)}`;
+        document.getElementById('gr_pulseActiveSub').textContent = `${activeProj} проектов в работе`;
+        document.getElementById('gr_pulseLeadsStatus').textContent = `конверсия воронки: ${cr}%`;
+
+        const today = grTodayIso();
+        const curr = grHud.goalCurr || 'RUB';
+        const todaySales = grSales.filter(s => s.date === today);
+        const todaySumCurr = todaySales.filter(s => s.curr === curr).reduce((a, s) => a + (Number(s.amount) || 0), 0);
+        const todaySumAny = todaySales.reduce((a, s) => a + (Number(s.amount) || 0), 0);
+
+        document.getElementById('gr_pulseSalesCount').textContent = String(todaySales.length);
+        document.getElementById('gr_pulseSalesAmount').textContent = todaySumCurr > 0
+          ? grFmtMoney(todaySumCurr, curr)
+          : (todaySumAny > 0 ? grFmtMoney(todaySumAny, todaySales[0].curr) : grFmtMoney(0, curr));
+
+        const syncedSales = grSales.filter(s => s.synced);
+        document.getElementById('gr_pulseSyncStatus').textContent = syncedSales.length > 0
+          ? `синхронизировано: ${syncedSales.length} записей`
+          : 'синхронизировано с кошельком';
+
+        // Wallet telemetry strip
+        document.getElementById('gr_walletCurrCode').textContent = curr;
+        let walletNet = 0;
+        let ledgerSyncedCount = 0;
+        if (typeof computeLedgerStats === 'function') {
+          const st = computeLedgerStats(curr);
+          walletNet = st.net || 0;
+        }
+        if (typeof state !== 'undefined' && state.ledgers && state.ledgers[curr]) {
+          ledgerSyncedCount = (state.ledgers[curr].incomes || []).filter(i => i.growthSaleId).length;
+        }
+        const paidInCurr = grSales.filter(s => s.curr === curr && s.paid).reduce((a, s) => a + (Number(s.amount) || 0), 0);
+        const pendingInCurr = grSales.filter(s => s.curr === curr && !s.paid).reduce((a, s) => a + (Number(s.amount) || 0), 0);
+
+        document.getElementById('gr_walletNetBig').textContent = grFmtMoney(walletNet, curr);
+        document.getElementById('gr_syncedTotalBig').textContent = grFmtMoney(paidInCurr, curr);
+        document.getElementById('gr_pendingTotalBig').textContent = grFmtMoney(pendingInCurr, curr);
+        document.getElementById('gr_syncedCountTag').textContent = `${ledgerSyncedCount} В ЖУРНАЛЕ`;
+
+        // Left rail monthly plan-fact
+        const goalSelect = document.getElementById('gr_goalCurrSelect');
+        if (goalSelect.value !== curr) goalSelect.value = curr;
+        const goalInput = document.getElementById('gr_monthGoalInput');
+        if (document.activeElement !== goalInput) goalInput.value = grHud.monthGoal;
+
+        const shortSum = grSales.filter(s => s.curr === curr && s.horizon === 'short' && s.paid).reduce((a, s) => a + (Number(s.amount) || 0), 0);
+        const longSum = grSales.filter(s => s.curr === curr && s.horizon === 'long' && s.paid).reduce((a, s) => a + (Number(s.amount) || 0), 0);
+        const actual = shortSum + longSum;
+        const goal = Math.max(0, Number(grHud.monthGoal) || 0);
+        const pct = goal > 0 ? Math.min(100, Math.round((actual / goal) * 100)) : 0;
+
+        document.getElementById('gr_monthActualBig').textContent = grFmtMoney(actual, curr);
+        document.getElementById('gr_monthGoalPct').textContent = `${pct}%`;
+        document.getElementById('gr_monthGoalBar').style.width = `${pct}%`;
+        document.getElementById('gr_shortSumBig').textContent = grFmtMoney(shortSum, curr);
+        document.getElementById('gr_longSumBig').textContent = grFmtMoney(longSum, curr);
+      }
+
+      /* --- RENDER: AUDIENCE TRACKER --- */
+      function renderAudience() {
+        const list = document.getElementById('gr_audienceList');
+        list.innerHTML = grHud.audience.map(ch => {
+          const pct = ch.goal > 0 ? Math.min(100, Math.round(((Number(ch.count) || 0) / ch.goal) * 100)) : 0;
+          return `
+            <div class="rounded-xl p-2.5 space-y-2" style="background: rgba(12,13,30,0.82); border: 1px solid rgba(110,152,247,0.26);">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold tracking-wider uppercase truncate" style="color:#e6e1ff;">${grEsc(ch.name)}</span>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-gr-ch-bump="${ch.id}" data-bump="10" class="cyber-btn px-1.5 py-0.5 rounded-lg text-[10px] font-bold cursor-pointer" style="color:#92b6ff;">+10</button>
+                  <button type="button" data-gr-ch-bump="${ch.id}" data-bump="50" class="cyber-btn px-1.5 py-0.5 rounded-lg text-[10px] font-bold cursor-pointer" style="color:#cbb2ff;">+50</button>
+                  <button type="button" data-gr-ch-del="${ch.id}" title="Удалить" class="px-1 text-[11px] cursor-pointer hover:text-white" style="color:#787299;">×</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 text-[10px]">
+                <div>
+                  <span style="color:#9d97bd;">сейчас</span>
+                  <input type="number" min="0" data-gr-ch-id="${ch.id}" data-gr-ch-field="count" value="${Number(ch.count) || 0}" class="inline-input w-full text-xs font-bold tabular-nums px-1.5 py-0.5 mt-0.5 text-white" />
+                </div>
+                <div>
+                  <span style="color:#9d97bd;">+7 дн</span>
+                  <input type="number" data-gr-ch-id="${ch.id}" data-gr-ch-field="delta" value="${Number(ch.delta) || 0}" class="inline-input w-full text-xs font-bold tabular-nums px-1.5 py-0.5 mt-0.5" style="color:#92b6ff;" />
+                </div>
+                <div>
+                  <span style="color:#9d97bd;">цель</span>
+                  <input type="number" min="0" data-gr-ch-id="${ch.id}" data-gr-ch-field="goal" value="${Number(ch.goal) || 0}" class="inline-input w-full text-xs font-bold tabular-nums px-1.5 py-0.5 mt-0.5" style="color:#cbb2ff;" />
+                </div>
+              </div>
+              <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: rgba(6,7,18,0.9);">
+                <div class="reactor-bar h-full rounded-full" style="width:${pct}%;"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      /* --- RENDER: SALES & PRESETS --- */
+      function renderSalePresets() {
+        const bar = document.getElementById('gr_salePresetsBar');
+        bar.innerHTML = GR_SALE_PRESETS.map((p, idx) => `
+          <button type="button" data-gr-preset="${idx}" class="chip-filter px-2.5 py-1 rounded-xl text-[10px] font-bold uppercase cursor-pointer">
+            + ${grEsc(p.title)} · ${grFmtMoney(p.amount, p.curr)}
+          </button>
+        `).join('');
+      }
+
+      function renderSalesList() {
+        const filter = grHud.saleFilter || 'all';
+        document.querySelectorAll('.gr-sfilter-btn').forEach(b => {
+          b.dataset.active = String(b.dataset.grSfilter === filter);
+        });
+        const items = filter === 'all' ? grSales : grSales.filter(s => s.horizon === filter);
+        const list = document.getElementById('gr_salesList');
+        if (!items.length) {
+          list.innerHTML = `
+            <div class="rounded-xl p-4 text-center text-xs" style="background: rgba(12,13,30,0.65); border: 1px dashed rgba(168,148,236,0.28); color:#9d97bd;">
+              пока нет записей. добавь первую продажу выше или нажми быстрый пресет — сумма сразу попадёт в кошелёк.
+            </div>
+          `;
+          return;
+        }
+        list.innerHTML = items.map(s => {
+          const isShort = s.horizon === 'short';
+          const hColor = isShort ? '#92b6ff' : '#cbb2ff';
+          const hLabel = isShort ? 'КРАТКОСРОК' : 'ДОЛГОСРОК';
+          const paidStyle = s.paid
+            ? 'background: rgba(242,158,76,0.18); border: 1px solid rgba(242,158,76,0.52); color:#ffdfb8;'
+            : 'background: rgba(14,13,30,0.85); border: 1px solid rgba(168,148,236,0.3); color:#9d97bd;';
+          return `
+            <div class="rounded-xl p-3 flex flex-wrap items-center justify-between gap-2" style="background: rgba(12,13,30,0.82); border: 1px solid rgba(168,148,236,0.24);">
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md uppercase" style="background: rgba(110,152,247,0.14); color:${hColor};">${hLabel}</span>
+                  <span class="text-xs font-bold text-white truncate">${grEsc(s.title)}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]" style="color:#9d97bd;">
+                  <span>${grEsc(GR_VECTOR_LABELS[s.vector] || s.vector)}</span>
+                  <span>·</span>
+                  <span>${grEsc(GR_SOURCE_LABELS[s.source] || s.source)}</span>
+                  <span>·</span>
+                  <span class="tabular-nums">${grEsc(s.date)}</span>
+                  ${s.synced ? '<span style="color:#cbb2ff;">· в кошельке</span>' : ''}
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="font-display text-sm font-bold tabular-nums glow-amber mr-1">${grFmtMoney(s.amount, s.curr)}</span>
+                <button type="button" data-gr-sale-paid="${s.id}" class="px-2 py-1 rounded-lg text-[10px] font-bold uppercase cursor-pointer" style="${paidStyle}">
+                  ${s.paid ? 'ОПЛАЧЕНО' : 'В ПЛАНЕ'}
+                </button>
+                ${!s.synced ? `<button type="button" data-gr-sale-sync="${s.id}" class="cyber-btn px-2 py-1 rounded-lg text-[10px] font-bold uppercase cursor-pointer" style="color:#cbb2ff;">В КОШЕЛЁК</button>` : ''}
+                <button type="button" data-gr-sale-del="${s.id}" title="Удалить" class="px-1.5 py-1 text-xs cursor-pointer hover:text-white" style="color:#787299;">×</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      /* --- RENDER: FUNNEL & TRAFFIC CHANNELS --- */
+      function renderFunnel() {
+        const f = grHud.funnel;
+        const reachEl = document.getElementById('gr_fReach');
+        const clicksEl = document.getElementById('gr_fClicks');
+        const leadsEl = document.getElementById('gr_fLeads');
+        const salesEl = document.getElementById('gr_fSales');
+        if (document.activeElement !== reachEl) reachEl.value = f.reach || 0;
+        if (document.activeElement !== clicksEl) clicksEl.value = f.clicks || 0;
+        if (document.activeElement !== leadsEl) leadsEl.value = f.leads || 0;
+        if (document.activeElement !== salesEl) salesEl.value = f.sales || 0;
+
+        const ctr = f.reach > 0 ? ((f.clicks / f.reach) * 100).toFixed(1) : '0';
+        const crLead = f.clicks > 0 ? ((f.leads / f.clicks) * 100).toFixed(1) : '0';
+        const crSale = f.leads > 0 ? ((f.sales / f.leads) * 100).toFixed(1) : '0';
+        document.getElementById('gr_fCtr').textContent = `ctr: ${ctr}%`;
+        document.getElementById('gr_fCrLead').textContent = `cr клик->лид: ${crLead}%`;
+        document.getElementById('gr_fCrSale').textContent = `cr лид->оплата: ${crSale}%`;
+      }
+
+      function renderTrafficChannels() {
+        const grid = document.getElementById('gr_trafficChannelsGrid');
+        grid.innerHTML = GR_TRAFFIC_CATALOG.map(ch => {
+          const st = grHud.channels[ch.id] || { actions: 0, leads: 0 };
+          return `
+            <div class="rounded-xl p-3 space-y-2" style="background: rgba(12,13,30,0.82); border: 1px solid rgba(168,148,236,0.24);">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold tracking-wider uppercase text-white">${ch.name}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase" style="background: rgba(165,128,242,0.14); color:${ch.color};">${ch.role}</span>
+              </div>
+              <p class="text-[11px] leading-relaxed" style="color:#aba5c9;">${ch.note}</p>
+              <div class="flex items-center justify-between gap-2 pt-1 text-[11px]">
+                <div class="flex items-center gap-2 tabular-nums">
+                  <span style="color:#9d97bd;">касаний: <strong class="text-white">${st.actions || 0}</strong></span>
+                  <span style="color:#9d97bd;">лидов: <strong style="color:#f792bd;">${st.leads || 0}</strong></span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-gr-ch-act="${ch.id}" class="cyber-btn px-2 py-0.5 rounded-lg text-[10px] font-bold cursor-pointer" style="color:#92b6ff;">+1 КАСАНИЕ</button>
+                  <button type="button" data-gr-ch-lead="${ch.id}" class="cyber-btn px-2 py-0.5 rounded-lg text-[10px] font-bold cursor-pointer" style="color:#f792bd;">+1 ЛИД</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      /* --- RENDER: ROADMAP & 2 VECTORS --- */
+      function renderRoadmap() {
+        let total = 0, done = 0;
+        GR_ROADMAP_CATALOG.forEach(ph => ph.steps.forEach(st => {
+          total += 1;
+          if (grHud.roadmap[st.id]) done += 1;
+        }));
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        document.getElementById('gr_roadmapPct').textContent = `${pct}% (${done}/${total})`;
+        document.getElementById('gr_roadmapBar').style.width = `${pct}%`;
+
+        const wrap = document.getElementById('gr_roadmapPhases');
+        wrap.innerHTML = GR_ROADMAP_CATALOG.map(ph => `
+          <div class="rounded-xl p-3 space-y-2" style="background: rgba(12,13,30,0.78); border: 1px solid rgba(168,148,236,0.22);">
+            <div>
+              <div class="text-[11px] font-bold tracking-wider uppercase" style="color:${ph.color};">${ph.title}</div>
+              <p class="text-[11px] mt-0.5" style="color:#aba5c9;">${ph.desc}</p>
+            </div>
+            <div class="space-y-1.5">
+              ${ph.steps.map(st => {
+                const isDone = !!grHud.roadmap[st.id];
+                return `
+                  <button type="button" data-gr-rm="${st.id}" data-done="${isDone}" class="rh-check-row w-full text-left px-2.5 py-2 rounded-xl flex items-start gap-2 cursor-pointer text-xs">
+                    <span class="w-4 h-4 rounded-md flex items-center justify-center shrink-0 mt-0.5 text-[10px] font-bold" style="border: 1px solid ${isDone ? '#cbb2ff' : 'rgba(168,148,236,0.4)'}; background: ${isDone ? 'rgba(165,128,242,0.3)' : 'transparent'}; color:#fff;">${isDone ? '✓' : ''}</span>
+                    <span class="${isDone ? 'line-through opacity-70' : ''}" style="color:#e6e1ff;">${st.text}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderProjects() {
+        const v1 = grHud.projects.filter(p => p.vector === 'vibe');
+        const v2 = grHud.projects.filter(p => p.vector === 'cinema');
+        document.getElementById('gr_v1Count').textContent = String(v1.length);
+        document.getElementById('gr_v2Count').textContent = String(v2.length);
+
+        function cardHtml(p) {
+          const stObj = GR_STAGES.find(x => x.id === p.stage) || GR_STAGES[0];
+          return `
+            <div class="rounded-xl p-2.5 space-y-1.5" style="background: rgba(8,9,22,0.86); border: 1px solid rgba(168,148,236,0.22);">
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-xs font-bold text-white leading-snug">${grEsc(p.title)}</span>
+                <button type="button" data-gr-proj-del="${p.id}" title="Удалить" class="text-xs cursor-pointer hover:text-white shrink-0" style="color:#787299;">×</button>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] truncate" style="color:#9d97bd;">${grEsc(p.goal || 'без метрики')}</span>
+                <button type="button" data-gr-proj-stage="${p.id}" class="gr-stage-pill px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase cursor-pointer shrink-0" style="color:${stObj.color};">
+                  ${stObj.label} ->
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        document.getElementById('gr_v1List').innerHTML = v1.length
+          ? v1.map(cardHtml).join('')
+          : '<div class="text-[11px]" style="color:#787299;">добавь первый релиз по вайб-кодингу</div>';
+        document.getElementById('gr_v2List').innerHTML = v2.length
+          ? v2.map(cardHtml).join('')
+          : '<div class="text-[11px]" style="color:#787299;">добавь идею скита или короткометражки</div>';
+      }
+
+      function applySubTab() {
+        const t = grHud.tab || 'sales';
+        document.querySelectorAll('.gr-tab-btn').forEach(b => {
+          b.dataset.active = String(b.dataset.grTab === t);
+        });
+        ['sales', 'traffic', 'roadmap'].forEach(name => {
+          const sec = document.getElementById(`gr_tab_${name}`);
+          if (sec) sec.classList.toggle('hidden', name !== t);
+        });
+      }
+
+      function renderGrAll() {
+        applySubTab();
+        renderPulse();
+        renderAudience();
+        renderSalePresets();
+        renderSalesList();
+        renderFunnel();
+        renderTrafficChannels();
+        renderRoadmap();
+        renderProjects();
+      }
+
+      /* --- EVENTS --- */
+      document.querySelectorAll('.gr-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          grHud.tab = btn.dataset.grTab;
+          grTap();
+          saveHud();
+          applySubTab();
+        });
+      });
+
+      document.getElementById('gr_syncWalletBtn').addEventListener('click', () => {
+        grTap();
+        const curr = grHud.goalCurr || 'RUB';
+        if (typeof switchCurrency === 'function' && typeof state !== 'undefined' && state.activeCurr !== curr) {
+          switchCurrency(curr);
+        }
+        const finBtn = document.querySelector('.app-mode-btn[data-app-mode="finance"]');
+        if (finBtn) finBtn.click();
+      });
+
+      document.getElementById('gr_copyBtn').addEventListener('click', () => {
+        grTap();
+        const curr = grHud.goalCurr || 'RUB';
+        const totalSubs = grHud.audience.reduce((a, c) => a + (Number(c.count) || 0), 0);
+        const totalDelta = grHud.audience.reduce((a, c) => a + (Number(c.delta) || 0), 0);
+        const paidSum = grSales.filter(s => s.curr === curr && s.paid).reduce((a, s) => a + (Number(s.amount) || 0), 0);
+        const lines = [
+          'N0MAD L3DG3R // ПУЛЬС МЕДИА И ПРОЕКТОВ',
+          `АУДИТОРИЯ: ${grFmtNum(totalSubs)} (${totalDelta >= 0 ? '+' : ''}${grFmtNum(totalDelta)} за 7 дн)`,
+          `ВОРОНКА 7 ДН: охваты ${grFmtNum(grHud.funnel.reach)} -> клики ${grFmtNum(grHud.funnel.clicks)} -> лиды ${grFmtNum(grHud.funnel.leads)} -> продажи ${grFmtNum(grHud.funnel.sales)}`,
+          `ПРИХОД (${curr}): ${grFmtMoney(paidSum, curr)} / цель ${grFmtMoney(grHud.monthGoal, curr)}`
+        ];
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lines.join('\n')).then(() => grToast('СВОДКА СКОПИРОВАНА')).catch(() => grToast('НЕ УДАЛОСЬ СКОПИРОВАТЬ'));
+        } else {
+          grToast('СВОДКА ГОТОВА');
+        }
+      });
+
+      // Goal currency & target
+      document.getElementById('gr_goalCurrSelect').addEventListener('change', (e) => {
+        grHud.goalCurr = e.target.value;
+        document.getElementById('gr_saleCurr').value = grHud.goalCurr;
+        grTap(); saveHud(); renderPulse();
+      });
+      document.getElementById('gr_monthGoalInput').addEventListener('input', (e) => {
+        grHud.monthGoal = Math.max(0, Number(e.target.value) || 0);
+        saveHud(); renderPulse();
+      });
+
+      // Audience events
+      document.getElementById('gr_addChannelBtn').addEventListener('click', () => {
+        grTap();
+        document.getElementById('gr_addChannelForm').classList.toggle('hidden');
+      });
+      document.getElementById('gr_cancelChBtn').addEventListener('click', () => {
+        grTap();
+        document.getElementById('gr_addChannelForm').classList.add('hidden');
+      });
+      document.getElementById('gr_saveChBtn').addEventListener('click', () => {
+        const name = (document.getElementById('gr_newChName').value || '').trim().toUpperCase();
+        if (!name) return grToast('ВВЕДИ НАЗВАНИЕ ПЛОЩАДКИ');
+        const count = Math.max(0, Number(document.getElementById('gr_newChCount').value) || 0);
+        const goal = Math.max(0, Number(document.getElementById('gr_newChGoal').value) || 1000);
+        grHud.audience.push({ id: grUid(), name, count, delta: 0, goal });
+        document.getElementById('gr_newChName').value = '';
+        document.getElementById('gr_newChCount').value = '';
+        document.getElementById('gr_newChGoal').value = '';
+        document.getElementById('gr_addChannelForm').classList.add('hidden');
+        grSuccess(); saveHud(); renderAudience(); renderPulse();
+        grToast(`ПЛОЩАДКА: ${name}`);
+      });
+
+      document.getElementById('gr_audienceList').addEventListener('input', (e) => {
+        const id = e.target.dataset.grChId;
+        const field = e.target.dataset.grChField;
+        if (!id || !field) return;
+        const ch = grHud.audience.find(x => x.id === id);
+        if (!ch) return;
+        ch[field] = Number(e.target.value) || 0;
+        saveHud(); renderPulse();
+      });
+
+      document.getElementById('gr_audienceList').addEventListener('click', (e) => {
+        const bumpBtn = e.target.closest('[data-gr-ch-bump]');
+        if (bumpBtn) {
+          const ch = grHud.audience.find(x => x.id === bumpBtn.dataset.grChBump);
+          const delta = Number(bumpBtn.dataset.bump) || 0;
+          if (ch) {
+            ch.count = (Number(ch.count) || 0) + delta;
+            ch.delta = (Number(ch.delta) || 0) + delta;
+            grTap(); saveHud(); renderAudience(); renderPulse();
+          }
+          return;
+        }
+        const delBtn = e.target.closest('[data-gr-ch-del]');
+        if (delBtn) {
+          grHud.audience = grHud.audience.filter(x => x.id !== delBtn.dataset.grChDel);
+          grTap(); saveHud(); renderAudience(); renderPulse();
+        }
+      });
+
+      // Sales presets & creation
+      document.getElementById('gr_salePresetsBar').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-gr-preset]');
+        if (!btn) return;
+        const p = GR_SALE_PRESETS[Number(btn.dataset.grPreset)];
+        if (!p) return;
+        grTap();
+        document.getElementById('gr_saleTitle').value = p.title;
+        document.getElementById('gr_saleAmount').value = p.amount;
+        document.getElementById('gr_saleCurr').value = p.curr;
+        document.getElementById('gr_saleHorizon').value = p.horizon;
+        document.getElementById('gr_saleVector').value = p.vector;
+        document.getElementById('gr_saleSource').value = p.source;
+        document.getElementById('gr_saleTitle').focus();
+      });
+
+      document.getElementById('gr_addSaleBtn').addEventListener('click', (e) => {
+        const title = (document.getElementById('gr_saleTitle').value || '').trim();
+        const amount = Math.max(0, Number(document.getElementById('gr_saleAmount').value) || 0);
+        if (!title || amount <= 0) {
+          grToast('УКАЖИ НАЗВАНИЕ И СУММУ');
+          return;
+        }
+        const sale = {
+          id: grUid(),
+          date: grTodayIso(),
+          title,
+          amount,
+          curr: document.getElementById('gr_saleCurr').value || 'RUB',
+          horizon: document.getElementById('gr_saleHorizon').value || 'short',
+          vector: document.getElementById('gr_saleVector').value || 'sites',
+          source: document.getElementById('gr_saleSource').value || 'tg_chats',
+          paid: document.getElementById('gr_salePaid').checked,
+          synced: false
+        };
+        const wantSync = document.getElementById('gr_saleSyncWallet').checked;
+        if (wantSync) syncSaleToLedger(sale);
+        grSales.unshift(sale);
+        grHud.funnel.sales = (Number(grHud.funnel.sales) || 0) + 1;
+        saveSales();
+        saveHud();
+        document.getElementById('gr_saleTitle').value = '';
+        document.getElementById('gr_saleAmount').value = '';
+        grSuccess();
+        try { if (typeof spawnBurst === 'function') spawnBurst(e.clientX, e.clientY, '#ffbf75'); } catch {}
+        renderPulse();
+        renderSalesList();
+        renderFunnel();
+        grToast(wantSync ? 'ПРОДАЖА ДОБАВЛЕНА И В КОШЕЛЬКЕ' : 'ПРОДАЖА ДОБАВЛЕНА');
+      });
+
+      document.querySelectorAll('.gr-sfilter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          grHud.saleFilter = btn.dataset.grSfilter;
+          grTap(); saveHud(); renderSalesList();
+        });
+      });
+
+      document.getElementById('gr_salesList').addEventListener('click', (e) => {
+        const paidBtn = e.target.closest('[data-gr-sale-paid]');
+        if (paidBtn) {
+          const s = grSales.find(x => x.id === paidBtn.dataset.grSalePaid);
+          if (s) {
+            s.paid = !s.paid;
+            if (s.synced) syncSaleToLedger(s);
+            grTap(); saveSales(); renderSalesList(); renderPulse();
+          }
+          return;
+        }
+        const syncBtn = e.target.closest('[data-gr-sale-sync]');
+        if (syncBtn) {
+          const s = grSales.find(x => x.id === syncBtn.dataset.grSaleSync);
+          if (s) {
+            syncSaleToLedger(s);
+            grSuccess(); saveSales(); renderSalesList(); renderPulse();
+            grToast('ПЕРЕДАНО В КОШЕЛЁК');
+          }
+          return;
+        }
+        const delBtn = e.target.closest('[data-gr-sale-del]');
+        if (delBtn) {
+          const s = grSales.find(x => x.id === delBtn.dataset.grSaleDel);
+          if (s && s.synced) removeSaleFromLedger(s);
+          grSales = grSales.filter(x => x.id !== delBtn.dataset.grSaleDel);
+          grTap(); saveSales(); renderSalesList(); renderPulse();
+        }
+      });
+
+      // Funnel inputs
+      [
+        ['gr_fReach', 'reach'],
+        ['gr_fClicks', 'clicks'],
+        ['gr_fLeads', 'leads'],
+        ['gr_fSales', 'sales']
+      ].forEach(([elId, key]) => {
+        document.getElementById(elId).addEventListener('input', (e) => {
+          grHud.funnel[key] = Math.max(0, Number(e.target.value) || 0);
+          saveHud(); renderFunnel(); renderPulse();
+        });
+      });
+
+      document.getElementById('gr_resetFunnelBtn').addEventListener('click', () => {
+        grHud.funnel = { reach: 0, clicks: 0, leads: 0, sales: 0 };
+        Object.keys(grHud.channels).forEach(k => { grHud.channels[k] = { actions: 0, leads: 0 }; });
+        grTap(); saveHud(); renderFunnel(); renderTrafficChannels(); renderPulse();
+        grToast('ВОРОНКА НЕДЕЛИ ОБНУЛЕНА');
+      });
+
+      // Traffic channels clicks
+      document.getElementById('gr_trafficChannelsGrid').addEventListener('click', (e) => {
+        const actBtn = e.target.closest('[data-gr-ch-act]');
+        if (actBtn) {
+          const id = actBtn.dataset.grChAct;
+          if (!grHud.channels[id]) grHud.channels[id] = { actions: 0, leads: 0 };
+          grHud.channels[id].actions += 1;
+          grTap(); saveHud(); renderTrafficChannels();
+          return;
+        }
+        const leadBtn = e.target.closest('[data-gr-ch-lead]');
+        if (leadBtn) {
+          const id = leadBtn.dataset.grChLead;
+          if (!grHud.channels[id]) grHud.channels[id] = { actions: 0, leads: 0 };
+          grHud.channels[id].leads += 1;
+          grHud.funnel.leads = (Number(grHud.funnel.leads) || 0) + 1;
+          grSuccess(); saveHud(); renderTrafficChannels(); renderFunnel(); renderPulse();
+        }
+      });
+
+      // Roadmap checkboxes
+      document.getElementById('gr_roadmapPhases').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-gr-rm]');
+        if (!btn) return;
+        const id = btn.dataset.grRm;
+        grHud.roadmap[id] = !grHud.roadmap[id];
+        if (grHud.roadmap[id]) grSuccess(); else grTap();
+        saveHud(); renderRoadmap();
+      });
+
+      // Long-term projects
+      document.getElementById('gr_toggleProjectFormBtn').addEventListener('click', () => {
+        grTap();
+        document.getElementById('gr_addProjectForm').classList.toggle('hidden');
+      });
+      document.getElementById('gr_cancelProjBtn').addEventListener('click', () => {
+        grTap();
+        document.getElementById('gr_addProjectForm').classList.add('hidden');
+      });
+      document.getElementById('gr_saveProjBtn').addEventListener('click', () => {
+        const title = (document.getElementById('gr_projTitle').value || '').trim();
+        if (!title) return grToast('ВВЕДИ НАЗВАНИЕ ПРОЕКТА');
+        const vector = document.getElementById('gr_projVector').value || 'vibe';
+        const goal = (document.getElementById('gr_projGoal').value || '').trim();
+        grHud.projects.unshift({ id: grUid(), vector, title, goal, stage: 'idea' });
+        document.getElementById('gr_projTitle').value = '';
+        document.getElementById('gr_projGoal').value = '';
+        document.getElementById('gr_addProjectForm').classList.add('hidden');
+        grSuccess(); saveHud(); renderProjects(); renderPulse();
+        grToast('ПРОЕКТ ДОБАВЛЕН');
+      });
+
+      ['gr_v1List', 'gr_v2List'].forEach(listId => {
+        document.getElementById(listId).addEventListener('click', (e) => {
+          const stageBtn = e.target.closest('[data-gr-proj-stage]');
+          if (stageBtn) {
+            const p = grHud.projects.find(x => x.id === stageBtn.dataset.grProjStage);
+            if (p) {
+              const idx = GR_STAGES.findIndex(s => s.id === p.stage);
+              p.stage = GR_STAGES[(idx + 1) % GR_STAGES.length].id;
+              grTap(); saveHud(); renderProjects(); renderPulse();
+            }
+            return;
+          }
+          const delBtn = e.target.closest('[data-gr-proj-del]');
+          if (delBtn) {
+            grHud.projects = grHud.projects.filter(x => x.id !== delBtn.dataset.grProjDel);
+            grTap(); saveHud(); renderProjects(); renderPulse();
+          }
+        });
+      });
+
+      // Refresh live wallet metrics whenever user switches to Growth tab
+      window.addEventListener('nomad:appmode', (e) => {
+        if (e.detail === 'growth') renderPulse();
+      });
+
+      renderGrAll();
     })();
   </script>
 </body>
