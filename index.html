@@ -183,6 +183,49 @@
       border: 1px solid rgba(186, 166, 250, 0.48);
       box-shadow: 0 24px 64px rgba(2, 3, 12, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.10);
     }
+
+    .app-mode-btn {
+      color: #b8b2d4;
+      border: 1px solid rgba(168, 148, 236, 0.24);
+      background: rgba(14, 13, 30, 0.78);
+      transition: all 0.18s ease;
+    }
+    .app-mode-btn[data-active="true"] {
+      background: linear-gradient(135deg, rgba(110, 152, 247, 0.28), rgba(165, 128, 242, 0.34), rgba(230, 108, 159, 0.26));
+      border-color: rgba(196, 174, 255, 0.88);
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(165, 128, 242, 0.26);
+    }
+    .rh-day-cell {
+      border: 1px solid rgba(168, 148, 236, 0.22);
+      background: rgba(14, 13, 30, 0.72);
+      transition: all 0.15s ease;
+    }
+    .rh-day-cell:hover { border-color: rgba(196, 174, 255, 0.65); }
+    .rh-day-cell[data-selected="true"] {
+      border-color: #ffbf75;
+      background: linear-gradient(155deg, rgba(242, 158, 76, 0.20), rgba(165, 128, 242, 0.22));
+      box-shadow: 0 0 16px rgba(242, 158, 76, 0.22);
+    }
+    .rh-water-slot {
+      border: 1px solid rgba(110, 152, 247, 0.30);
+      background: rgba(12, 14, 32, 0.80);
+      transition: all 0.16s ease;
+    }
+    .rh-water-slot[data-filled="true"] {
+      border-color: rgba(146, 182, 255, 0.90);
+      background: linear-gradient(180deg, rgba(110, 152, 247, 0.38), rgba(165, 128, 242, 0.30));
+      box-shadow: 0 0 12px rgba(110, 152, 247, 0.28);
+    }
+    .rh-check-row {
+      border: 1px solid rgba(168, 148, 236, 0.20);
+      background: rgba(14, 13, 30, 0.70);
+      transition: all 0.15s ease;
+    }
+    .rh-check-row[data-done="true"] {
+      border-color: rgba(196, 174, 255, 0.62);
+      background: linear-gradient(135deg, rgba(110, 152, 247, 0.14), rgba(165, 128, 242, 0.18));
+    }
   </style>
   <script>
     (function loadEmbeddedFonts() {
@@ -271,6 +314,16 @@
         </div>
       </div>
 
+      <!-- App Mode Switcher: Finance vs Rhythm -->
+      <div id="appModeBar" class="grid grid-cols-2 gap-1.5 pt-2 border-t border-white/10">
+        <button type="button" data-app-mode="finance" data-active="true" class="app-mode-btn py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-bold tracking-wider uppercase cursor-pointer text-center">
+          ФИНАНСЫ // LEDGER
+        </button>
+        <button type="button" data-app-mode="rhythm" data-active="false" class="app-mode-btn py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-bold tracking-wider uppercase cursor-pointer text-center">
+          РИТМ // BODY OS
+        </button>
+      </div>
+
       <!-- Single 4-Currency Switcher Strip -->
       <div id="walletStrip" class="grid grid-cols-4 gap-1.5 sm:gap-2 pt-2 border-t border-white/10"></div>
     </header>
@@ -281,8 +334,8 @@
       <button id="demoExitBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer shrink-0" style="background: rgba(230,108,159,0.22); border: 1px solid rgba(230,108,159,0.55); color:#ffd4e6;">Начать с нуля</button>
     </div>
 
-    <!-- MAIN GRID -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    <!-- MAIN GRID (FINANCE) -->
+    <div id="financeWorkspace" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
       <!-- LEFT RAIL (4 cols): BALANCE & CAPITAL -->
       <aside class="lg:col-span-4 space-y-3 lg:sticky lg:top-5">
@@ -474,6 +527,350 @@
 
       </main>
     </div>
+
+    <!-- MAIN WORKSPACE (RHYTHM // BODY OS) -->
+    <div id="rhythmWorkspace" class="hidden space-y-4">
+
+      <!-- Rhythm Telemetry Bar -->
+      <div class="cyber-panel rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs" style="--glow: rgba(230, 108, 159, 0.22); color: #b8b2d4;">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span>ДЕНЬ: <strong id="rh_tickerDay" style="color:#ffbe73;">20 ДЕК · 01/30</strong></span>
+          <span>ЦИКЛ: <strong id="rh_tickerCycle" style="color:#92b6ff;">ДЕНЬ 8 · РОСТ</strong></span>
+          <span>ВОДА: <strong id="rh_tickerWater" style="color:#92b6ff;">0 / 2000 МЛ</strong></span>
+          <span>0 КОФЕ: <strong id="rh_tickerCleanDays" style="color:#f792bd;">0 / 30</strong></span>
+          <span>РИТМ: <strong id="rh_tickerMonthPct" style="color:#cbb2ff;">0%</strong></span>
+        </div>
+        <button id="rh_copyBtn" type="button" class="cyber-btn px-2.5 py-1 rounded-xl text-[11px] font-bold cursor-pointer" style="color:#cbb2ff;">СВОДКА РИТМА</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+        <!-- RHYTHM LEFT RAIL (4 cols): WATER + CYCLE + 6 PILLARS & SLEEP -->
+        <aside class="lg:col-span-4 space-y-3 lg:sticky lg:top-5">
+
+          <!-- Water Reactor -->
+          <section class="cyber-panel hud-corners rounded-2xl p-4 space-y-3" style="--glow: rgba(110, 152, 247, 0.30); --accent-edge: #6e98f7;">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold tracking-widest uppercase" style="color: #92b6ff;">CORE // УЧЁТ ВОДЫ</span>
+              <span id="rh_waterDayTag" class="text-[11px] px-2 py-0.5 rounded-full" style="background: rgba(110,152,247,0.16); border: 1px solid rgba(110,152,247,0.4); color: #b7caf7;">20 ДЕК</span>
+            </div>
+
+            <div class="flex items-end justify-between gap-3">
+              <div>
+                <div class="text-[11px] uppercase" style="color: #aba5c9;">выпито тёплой воды</div>
+                <div id="rh_waterBig" class="font-display text-2xl tabular-nums glow-blue mt-0.5">0 мл</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[11px]" style="color: #aba5c9;">норма (мл)</div>
+                <input id="rh_waterGoalInput" type="number" min="1000" max="4000" step="100" value="2000" class="inline-input text-xs font-bold text-right w-20 px-2 py-1 mt-0.5 tabular-nums" style="color:#ffbe73;" />
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <span style="color: #aba5c9;">НАПОЛНЕНИЕ ДНЯ</span>
+                <span id="rh_waterPct" class="font-display text-xs" style="color: #ffbe73;">0%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full overflow-hidden p-0.5" style="background: rgba(6,7,18,0.95); border: 1px solid rgba(168,148,236,0.28);">
+                <div id="rh_waterReactorFill" class="reactor-bar h-full rounded-full transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div id="rh_waterSlotsGrid" class="grid grid-cols-4 gap-1.5"></div>
+
+            <div class="flex items-center justify-between gap-1.5">
+              <button id="rh_waterAdd250" type="button" class="cyber-btn flex-1 py-1.5 rounded-xl text-xs font-bold cursor-pointer" style="color:#92b6ff;">+250 МЛ</button>
+              <button id="rh_waterAdd500" type="button" class="cyber-btn flex-1 py-1.5 rounded-xl text-xs font-bold cursor-pointer" style="color:#cbb2ff;">+500 МЛ</button>
+              <button id="rh_waterSub250" type="button" class="cyber-btn px-3 py-1.5 rounded-xl text-xs cursor-pointer" style="color:#f792bd;">-250</button>
+            </div>
+
+            <p class="text-[11px] leading-relaxed pt-2 border-t border-white/10" style="color: #9d97bd;">
+              тёплая вода (40–45°) дробно по 150–200 мл, не залпом (бережно для почек). основной объём до 19:00 против отёков.
+            </p>
+          </section>
+
+          <!-- Cycle Phase HUD -->
+          <section id="rh_cycleHudPanel" class="cyber-panel hud-corners rounded-2xl p-4 space-y-2.5" style="--glow: rgba(110, 152, 247, 0.26); --accent-edge: #92b6ff;">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold tracking-widest uppercase" style="color: #f792bd;">CORE // ФАЗА ЦИКЛА</span>
+              <span id="rh_cycleDayBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums" style="background: rgba(110,152,247,0.16); border: 1px solid rgba(110,152,247,0.45); color: #92b6ff;">ДЕНЬ 8 / 25</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-rh-cphase="menstrual" class="rh-cphase-btn chip-filter px-2 py-1.5 rounded-xl text-[11px] font-bold uppercase cursor-pointer">1. МЕСЯЧНЫЕ</button>
+              <button type="button" data-rh-cphase="follicular" class="rh-cphase-btn chip-filter px-2 py-1.5 rounded-xl text-[11px] font-bold uppercase cursor-pointer">2. РОСТ</button>
+              <button type="button" data-rh-cphase="ovulation" class="rh-cphase-btn chip-filter px-2 py-1.5 rounded-xl text-[11px] font-bold uppercase cursor-pointer">3. ПИК</button>
+              <button type="button" data-rh-cphase="luteal" class="rh-cphase-btn chip-filter px-2 py-1.5 rounded-xl text-[11px] font-bold uppercase cursor-pointer">4. СПАД / ПМС</button>
+            </div>
+
+            <div id="rh_cyclePhaseSummary" class="rounded-xl p-2.5 text-xs leading-relaxed space-y-1" style="background: rgba(12,12,28,0.82); border: 1px solid rgba(168,148,236,0.24); color:#d7d2ee;"></div>
+
+            <div class="flex items-center justify-between gap-2 pt-1 text-xs">
+              <div class="flex items-center gap-1">
+                <span style="color:#9d97bd;">ЦИКЛ:</span>
+                <input id="rh_cycleLengthInput" type="number" min="21" max="42" value="25" class="inline-input text-xs font-bold text-center w-11 px-1 py-0.5 tabular-nums" style="color:#ffbe73;" />
+                <span style="color:#9d97bd;">ДН.</span>
+              </div>
+              <button id="rh_setCycleDay1Btn" type="button" class="cyber-btn px-2 py-1 rounded-xl text-[11px] font-bold cursor-pointer" style="color:#f792bd;">ЭТОТ ДЕНЬ = 1-Й</button>
+            </div>
+            <div id="rh_cycleOverrideNotice" class="hidden flex items-center justify-between text-[11px] pt-1 border-t border-white/10" style="color:#ffbe73;">
+              <span>ручной предпросмотр фазы</span>
+              <button id="rh_clearCycleOverrideBtn" type="button" class="underline cursor-pointer" style="color:#92b6ff;">ВЕРНУТЬ АВТО</button>
+            </div>
+          </section>
+
+          <!-- Daily 6 Pillars + Sleep + Energy -->
+          <section class="cyber-panel hud-corners rounded-2xl p-4 space-y-3" style="--glow: rgba(242, 158, 76, 0.24); --accent-edge: #f29e4c;">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold tracking-widest uppercase" style="color: #ffbe73;">ОПОРЫ ДНЯ</span>
+              <span id="rh_dayScoreBadge" class="font-display text-xs px-2 py-0.5 rounded-md" style="background: rgba(242,158,76,0.16); border: 1px solid rgba(242,158,76,0.42); color: #ffbe73;">0 / 6</span>
+            </div>
+
+            <div id="rh_pillarsChecklist" class="space-y-1.5"></div>
+
+            <div class="pt-2.5 border-t border-white/10 space-y-2">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span style="color:#b8b2d4;">СОН ДНЯ</span>
+                <input id="rh_sleepInput" type="text" placeholder="23:30 - 8:00" class="inline-input text-xs text-right w-32 px-2 py-1" style="color:#cbb2ff;" />
+              </div>
+              <div class="flex items-center justify-between text-xs">
+                <span style="color:#b8b2d4;">ЖИВАЯ ЭНЕРГИЯ</span>
+                <strong id="rh_energyVal" class="glow-rose tabular-nums">5 / 10</strong>
+              </div>
+              <input id="rh_energySlider" type="range" min="1" max="10" value="5" class="w-full accent-[#ad8cf7] cursor-pointer" />
+              <input id="rh_dayNoteInput" type="text" placeholder="заметка дня (отёк, еда, состояние)..." class="inline-input w-full px-2.5 py-1.5 text-xs" />
+            </div>
+          </section>
+        </aside>
+
+        <!-- RHYTHM RIGHT WORKSPACE (8 cols): 5 SUB-TABS -->
+        <main class="lg:col-span-8 space-y-3">
+
+          <nav id="rh_tabsNav" class="flex items-center gap-1.5 overflow-x-auto pb-1">
+            <button type="button" data-rh-tab="prep" data-active="true" class="rh-tab-btn tab-pill px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap cursor-pointer">
+              01 // ДО 20 ДЕК
+            </button>
+            <button type="button" data-rh-tab="month" data-active="false" class="rh-tab-btn tab-pill px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap cursor-pointer">
+              02 // МЕСЯЦ (20 ДЕК)
+            </button>
+            <button type="button" data-rh-tab="food" data-active="false" class="rh-tab-btn tab-pill px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap cursor-pointer">
+              03 // ПРОДУКТЫ РФ
+            </button>
+            <button type="button" data-rh-tab="strength" data-active="false" class="rh-tab-btn tab-pill px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap cursor-pointer">
+              04 // СИЛОВЫЕ
+            </button>
+            <button type="button" data-rh-tab="labs" data-active="false" class="rh-tab-btn tab-pill px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold whitespace-nowrap cursor-pointer">
+              05 // АНАЛИЗЫ И СТОП
+            </button>
+          </nav>
+
+          <!-- RH TAB 1: PRE-LAUNCH WEEK (13-19 DEC) -->
+          <section id="rh_panel_prep" class="space-y-3">
+            <div class="cyber-panel hud-corners rounded-2xl p-4 space-y-3" style="--glow: rgba(230, 108, 159, 0.25); --accent-edge: #e66c9f;">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-[11px] tracking-widest uppercase" style="color:#f792bd;">ПОДГОТОВКА // 13–19 ДЕКАБРЯ</div>
+                  <h2 class="font-display text-base uppercase text-white mt-0.5">НЕДЕЛЯ ДО СТАРТА (13 ДЕК = 1-Й ДЕНЬ ЦИКЛА)</h2>
+                </div>
+                <span id="rh_prepCount" class="text-xs font-bold px-2 py-0.5 rounded-md" style="background: rgba(242,158,76,0.16); color:#ffbe73;">0 / 7</span>
+              </div>
+              <p class="text-xs leading-relaxed" style="color:#d7d2ee;">
+                цикл начался <strong>13 декабря</strong> (предыдущий 24 дн., сон 23:30–8:00). дни 13–17 дек — бережный режим без силовых. <strong>20 декабря</strong> попадает на <strong>8-й день цикла</strong> — идеальное окно роста для старта 30-дневного ритма.
+              </p>
+              <div id="rh_prepChecklist" class="space-y-2"></div>
+            </div>
+
+            <div class="cyber-panel rounded-2xl p-4 space-y-2.5 text-xs" style="--glow: rgba(110, 152, 247, 0.22);">
+              <div class="font-bold tracking-widest uppercase" style="color:#92b6ff;">ТОЧНЫЕ ОКНА АНАЛИЗОВ И ПОДГОТОВКА</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div class="rounded-xl p-2.5" style="background: rgba(12,12,28,0.82); border: 1px solid rgba(230,108,159,0.32);">
+                  <div class="font-bold uppercase" style="color:#f792bd;">14–17 ДЕК (ДНИ 2–5)</div>
+                  <div class="mt-1" style="color:#c9c3e2;">пролактин (по желанию в этом цикле; утром, посидеть 15 мин).</div>
+                </div>
+                <div class="rounded-xl p-2.5" style="background: rgba(12,12,28,0.82); border: 1px solid rgba(110,152,247,0.38);">
+                  <div class="font-bold uppercase" style="color:#92b6ff;">19–22 ДЕК (ОСНОВНОЙ)</div>
+                  <div class="mt-1" style="color:#c9c3e2;">весь пакет крови + оам (вне месячных!) + узи почек и желчного.</div>
+                </div>
+                <div class="rounded-xl p-2.5" style="background: rgba(12,12,28,0.82); border: 1px solid rgba(173,140,247,0.35);">
+                  <div class="font-bold uppercase" style="color:#cbb2ff;">29–30 ДЕК (ДНИ 17–18)</div>
+                  <div class="mt-1" style="color:#c9c3e2;">прогестерон (~за 7 дней до следующих месячных ~6–7 янв).</div>
+                </div>
+              </div>
+              <div class="rounded-xl p-2.5 leading-relaxed" style="background: rgba(12,12,28,0.75); border: 1px solid rgba(168,148,236,0.22); color:#b8b2d4;">
+                <strong style="color:#ffbe73;">ПОДГОТОВКА:</strong> голод 8–12 ч (не более 14 ч из-за желчного), утром 1–2 стакана тёплой воды дробно, 0 кофе, за 24–48 ч без бани/алкоголя/тяжёлого спорта, посидеть спокойно 15 мин до забора. для оам — строго вне месячных, средняя утренняя порция.
+              </div>
+            </div>
+          </section>
+
+          <!-- RH TAB 2: 30-DAY SCHEDULE (20 DEC - 18 JAN) -->
+          <section id="rh_panel_month" class="hidden space-y-3">
+            <div class="cyber-panel hud-corners rounded-2xl p-4 space-y-3" style="--glow: rgba(230, 108, 159, 0.24); --accent-edge: #e66c9f;">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div id="rh_selectedDayPhase" class="text-[11px] tracking-widest uppercase" style="color: #92b6ff;">НЕДЕЛЯ 1</div>
+                  <h2 id="rh_selectedDayTitle" class="font-display text-sm sm:text-base uppercase mt-0.5 text-white">20 ДЕК · ДЕНЬ 01</h2>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button id="rh_prevDayBtn" type="button" class="cyber-btn px-2.5 py-1 rounded-lg text-xs cursor-pointer">←</button>
+                  <button id="rh_nextDayBtn" type="button" class="cyber-btn px-2.5 py-1 rounded-lg text-xs cursor-pointer">→</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <div class="rounded-xl p-2.5 space-y-1" style="background: rgba(12,12,28,0.82); border: 1px solid rgba(110,152,247,0.28);">
+                  <div class="font-bold uppercase" style="color:#92b6ff;">УТРО (СВОЙ КОНТУР)</div>
+                  <div id="rh_dayMorningText" style="color:#d7d2ee; line-height:1.45;"></div>
+                </div>
+                <div class="rounded-xl p-2.5 space-y-1" style="background: rgba(12,12,28,0.82); border: 1px solid rgba(242,158,76,0.28);">
+                  <div class="font-bold uppercase" style="color:#ffbe73;">ДВИЖЕНИЕ ДНЯ</div>
+                  <div id="rh_dayMoveText" style="color:#d7d2ee; line-height:1.45;"></div>
+                </div>
+                <div class="rounded-xl p-2.5 space-y-1" style="background: rgba(12,12,28,0.82); border: 1px solid rgba(173,140,247,0.28);">
+                  <div class="font-bold uppercase" style="color:#cbb2ff;">ВЕЧЕР И ФОКУС</div>
+                  <div id="rh_dayEveningText" style="color:#d7d2ee; line-height:1.45;"></div>
+                </div>
+              </div>
+
+              <div id="rh_dayCycleAdaptBox" class="rounded-xl p-2.5 text-xs leading-relaxed" style="background: rgba(110,152,247,0.11); border: 1px solid rgba(110,152,247,0.38);">
+                <div id="rh_dayCycleAdaptTitle" class="font-bold uppercase" style="color:#92b6ff;">ПОДСТРОЙКА ПОД ФАЗУ ЦИКЛА</div>
+                <div id="rh_dayCycleAdaptText" class="mt-0.5" style="color:#e5d8e8;"></div>
+              </div>
+            </div>
+
+            <div class="cyber-panel rounded-2xl p-4 space-y-3" style="--glow: rgba(165, 128, 242, 0.20);">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold tracking-widest uppercase" style="color:#cbb2ff;">КАЛЕНДАРЬ РИТМА // 20 ДЕК — 18 ЯНВ</span>
+                <span class="text-[11px]" style="color:#9d97bd;">нажми на день для учёта воды и опор</span>
+              </div>
+              <div id="rh_monthWeeksContainer" class="space-y-3.5"></div>
+            </div>
+          </section>
+
+          <!-- RH TAB 3: LOCAL RF GROCERIES, 0 CAFFEINE & LOW-VOLUME -->
+          <section id="rh_panel_food" class="hidden space-y-3">
+            <div class="cyber-panel hud-corners rounded-2xl p-4 space-y-2.5 text-xs" style="--glow: rgba(242, 158, 76, 0.24); --accent-edge: #f29e4c;">
+              <div class="font-bold tracking-widest uppercase" style="color:#ffbe73;">0 КОФЕИНА (БЕЗ ЦИКОРИЯ И ЗАМЕНИТЕЛЕЙ)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div class="rounded-xl p-2.5" style="background: rgba(12,12,28,0.82); border: 1px solid rgba(168,148,236,0.22);">
+                  <div class="font-bold uppercase" style="color:#92b6ff;">ДНИ 1–4 // СПУСК</div>
+                  <p class="mt-1" style="color:#b8b2d4;">не пьём кофе натощак. максимум 1 маленькая после еды до 12:00. утром: вода + вим хоф + тряска.</p>
+                </div>
+                <div class="rounded-xl p-2.5" style="background: rgba(12,12,28,0.82); border: 1px solid rgba(168,148,236,0.22);">
+                  <div class="font-bold uppercase" style="color:#cbb2ff;">ДНИ 5–7 // ПОЛОВИНА</div>
+                  <p class="mt-1" style="color:#b8b2d4;">уменьшаем вдвое. при головной боли от отмены: тёплая вода + щепотка соли + прогулка 20 мин.</p>
+                </div>
+                <div class="rounded-xl p-2.5" style="background: rgba(12,12,28,0.82); border: 1px solid rgba(168,148,236,0.22);">
+                  <div class="font-bold uppercase" style="color:#ffbe73;">С 8 ДНЯ // 0 КОФЕ</div>
+                  <p class="mt-1" style="color:#b8b2d4;">чистая вода, шиповник в термосе, иван-чай, лист смородины, мята, чабрец, вода с облепихой/брусникой.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="cyber-panel hud-corners rounded-2xl p-4 space-y-2.5 text-xs" style="--glow: rgba(165, 128, 242, 0.24); --accent-edge: #ad8cf7;">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="font-bold tracking-widest uppercase" style="color:#cbb2ff;">МАЛОЕДЕНИЕ (ПОРЦИЯ 250–350 Г)</span>
+                <span class="text-[11px] px-2 py-0.5 rounded-full" style="background: rgba(110,152,247,0.18); color:#92b6ff;">3 ПРИЁМА ЧЕРЕЗ 4–4,5 Ч</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div class="rounded-xl p-2.5" style="background: rgba(12,12,28,0.82); border: 1px solid rgba(168,148,236,0.22);">
+                  <div class="font-bold uppercase" style="color:#92b6ff;">1 ТАРЕЛКА (2 ЛАДОНИ)</div>
+                  <p class="mt-1" style="color:#b8b2d4;">1/3 белок (чечевица/гречка + 2 ст.л. конопляных/тыквенных семян) + 1/3 зелень/квашеная капуста + 1/3 тёплые овощи + 1 ст.л. сыродавленного масла.</p>
+                </div>
+                <div class="rounded-xl p-2.5" style="background: rgba(12,12,28,0.82); border: 1px solid rgba(168,148,236,0.22);">
+                  <div class="font-bold uppercase" style="color:#ffbe73;">КОНЦЕНТРАТЫ (1–2 Ч.Л.)</div>
+                  <p class="mt-1" style="color:#b8b2d4;">крапива (железо), ламинария рф (йод), шрот расторопши (печень/желчь), проростки гречки/подсолнечника, шиповник (витамин c).</p>
+                </div>
+                <div class="rounded-xl p-2.5" style="background: rgba(12,12,28,0.82); border: 1px solid rgba(168,148,236,0.22);">
+                  <div class="font-bold uppercase" style="color:#f792bd;">СТОП-ТЕСТ ПРОТИВ ЗАЕДАНИЯ</div>
+                  <p class="mt-1" style="color:#b8b2d4;">«готова сейчас съесть простую гречку с укропом?» если нет — это стресс. вода + 10 длинных выдохов + 2 мин прогуживания.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="cyber-panel rounded-2xl p-4 space-y-3" style="--glow: rgba(110, 152, 247, 0.22);">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold tracking-widest uppercase" style="color:#92b6ff;">КОРЗИНА РФ // ЩЕЛОЧНАЯ БАЗА</span>
+                <span id="rh_groceryCount" class="text-xs" style="color:#ffbe73;">0 / 0</span>
+              </div>
+              <div id="rh_foodFilterChips" class="flex flex-wrap gap-1.5"></div>
+              <div class="flex gap-2">
+                <input id="rh_newFoodInput" type="text" placeholder="добавить свой местный продукт..." class="inline-input flex-1 px-3 py-1.5 text-xs" />
+                <button id="rh_addFoodBtn" type="button" class="cyber-btn px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer" style="color:#cbb2ff;">+ ДОБАВИТЬ</button>
+              </div>
+              <div id="rh_groceryListGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+              <div class="rounded-xl p-3 text-xs leading-relaxed" style="background: rgba(230,108,159,0.10); border: 1px solid rgba(230,108,159,0.36); color:#e5d8e8;">
+                <strong style="color:#f792bd;">СТОП-ЛИСТ:</strong> кофе, цикорий и любые заменители · сахар и сладости · белая мука, дрожжевой хлеб · привозные плоды (авокадо, бананы, манго, киви) · щавель и сырой шпинат (оксалаты для почек) · жёсткие желчегонные (полынь/пижма) и голод &gt; 14–16 ч.
+              </div>
+            </div>
+          </section>
+
+          <!-- RH TAB 4: STRENGTH FROM EXHAUSTION -->
+          <section id="rh_panel_strength" class="hidden space-y-3">
+            <div class="cyber-panel hud-corners rounded-2xl p-4 space-y-3" style="--glow: rgba(165, 128, 242, 0.26); --accent-edge: #ad8cf7;">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[11px] tracking-widest uppercase" style="color:#cbb2ff;">ТОНУС БЕЗ ДОБИВАНИЯ</span>
+                  <h2 class="font-display text-sm sm:text-base uppercase text-white mt-0.5">СИЛОВЫЕ ИЗ ИСТОЩЕНИЯ</h2>
+                </div>
+                <span class="text-[11px] px-2 py-0.5 rounded-lg" style="background: rgba(242,158,76,0.16); color:#ffbe73;">ОСТАВЛЯЙ 30% В БАКЕ</span>
+              </div>
+
+              <div id="rh_strengthCycleBanner" class="rounded-xl p-3 text-xs flex flex-wrap items-center justify-between gap-2" style="background: rgba(110,152,247,0.12); border: 1px solid rgba(110,152,247,0.40);">
+                <div class="space-y-0.5 min-w-0 flex-1">
+                  <div id="rh_strengthCycleTitle" class="font-bold uppercase" style="color:#92b6ff;">ПОДСТРОЙКА ПО ФАЗЕ ЦИКЛА</div>
+                  <div id="rh_strengthCycleText" style="color:#e5d8e8; line-height:1.45;"></div>
+                </div>
+                <button id="rh_applyCycleStrengthBtn" type="button" class="cyber-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap cursor-pointer" style="color:#ffbe73;">ПРИМЕНИТЬ РЕЖИМ</button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button type="button" data-rh-smode="low" class="rh-smode-btn tab-pill px-3 py-2 rounded-xl text-left text-xs cursor-pointer" data-active="true">
+                  <div class="font-bold uppercase" style="color:#92b6ff;">РЕЖИМ 1 // ЕЛЕ ЖИВАЯ</div>
+                  <div class="mt-0.5 text-[11px]" style="color:#b8b2d4;">7–10 мин · лёжа и у стены</div>
+                </button>
+                <button type="button" data-rh-smode="mid" class="rh-smode-btn tab-pill px-3 py-2 rounded-xl text-left text-xs cursor-pointer" data-active="false">
+                  <div class="font-bold uppercase" style="color:#cbb2ff;">РЕЖИМ 2 // ЕСТЬ БАЗА</div>
+                  <div class="mt-0.5 text-[11px]" style="color:#b8b2d4;">15 мин · изометрия + кор</div>
+                </button>
+                <button type="button" data-rh-smode="high" class="rh-smode-btn tab-pill px-3 py-2 rounded-xl text-left text-xs cursor-pointer" data-active="false">
+                  <div class="font-bold uppercase" style="color:#ffbe73;">РЕЖИМ 3 // В РЕСУРСЕ</div>
+                  <div class="mt-0.5 text-[11px]" style="color:#b8b2d4;">22–25 мин · живой тонус</div>
+                </button>
+              </div>
+
+              <div id="rh_workoutExercisesList" class="space-y-2"></div>
+            </div>
+          </section>
+
+          <!-- RH TAB 5: LABS & STOP PROTOCOL -->
+          <section id="rh_panel_labs" class="hidden space-y-3">
+            <div class="cyber-panel hud-corners rounded-2xl p-4 space-y-3" style="--glow: rgba(230, 108, 159, 0.25); --accent-edge: #e66c9f;">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold tracking-widest uppercase" style="color:#f792bd;">ЧЕКАП // 10 ПОЗИЦИЙ С ДАТАМИ</span>
+                <span id="rh_labsCount" class="text-xs" style="color:#ffbe73;">сдано: 0 / 10</span>
+              </div>
+              <p class="text-xs leading-relaxed" style="color:#b8b2d4;">
+                отмечай сданные анализы и вписывай цифры — потом сверим динамику с 2023 годом и обсудим с врачом.
+              </p>
+              <div id="rh_labsList" class="space-y-2"></div>
+            </div>
+
+            <div class="cyber-panel rounded-2xl p-4 space-y-2.5" style="--glow: rgba(110, 152, 247, 0.22);">
+              <span class="text-xs font-bold tracking-widest uppercase" style="color:#92b6ff;">СТОП-ПРОТОКОЛ (5 МИН, ЕСЛИ УНЕСЛО В ЧУЖУЮ ОПЕРАЦИОНКУ)</span>
+              <ol class="space-y-1.5 text-xs leading-relaxed" style="color:#d7d2ee;">
+                <li><strong style="color:#ffbe73;">1. СТОП (10 СЕК):</strong> убрать руки от телефона и клавиатуры, закрыть глаза.</li>
+                <li><strong style="color:#92b6ff;">2. ДЛИННЫЙ ВЫДОХ (2 МИН):</strong> вдох на 4 счёта — мягкий выдох на 6–8 счётов (8–10 циклов).</li>
+                <li><strong style="color:#cbb2ff;">3. ПРОГУЖИВАНИЕ (1 МИН):</strong> 4–5 выдохов с мягким низким гудением в грудь и живот.</li>
+                <li><strong style="color:#f792bd;">4. ВОДА И ТРЯСКА (2 МИН):</strong> тёплая вода дробно, встать, встряхнуть кисти и плечи.</li>
+                <li><strong style="color:#ffbe73;">5. ВОПРОС-ВОЗВРАТ:</strong> «что одно сейчас действительно моё, а что я могу закрыть прямо сейчас?»</li>
+              </ol>
+            </div>
+          </section>
+
+        </main>
+      </div>
+    </div>
+
     <div class="h-28 sm:h-16" aria-hidden="true"></div>
   </div>
 
@@ -2851,6 +3248,853 @@
 
     renderAll();
     if (!state.onboarded) openOnboarding();
+
+    /* ========= RHYTHM // BODY OS MODULE ========= */
+    (function initRhythmModule() {
+      const APP_MODE_KEY = 'nomad_app_mode_v1';
+      const RH_STORAGE_KEY = 'nomad_rhythm_hud_v1';
+      const RH_START_ISO = '2026-12-20';
+      const RH_MONTHS = ['ЯНВ','ФЕВ','МАР','АПР','МАЙ','ИЮН','ИЮЛ','АВГ','СЕН','ОКТ','НОЯ','ДЕК'];
+
+      function rhTap() {
+        try { if (typeof playSfx === 'function') playSfx('click'); } catch {}
+        try { if (typeof haptic === 'function') haptic('light'); } catch {}
+      }
+      function rhToast(msg) {
+        try { if (typeof showToast === 'function') showToast(msg); } catch {}
+      }
+      function getCalDate(dayNum) {
+        const d = new Date(RH_START_ISO + 'T12:00:00Z');
+        d.setUTCDate(d.getUTCDate() + (dayNum - 1));
+        return `${String(d.getUTCDate()).padStart(2, '0')} ${RH_MONTHS[d.getUTCMonth()]}`;
+      }
+
+      /* --- TOP MODE SWITCHER (FINANCE vs RHYTHM) --- */
+      let appMode = 'finance';
+      try {
+        const savedMode = localStorage.getItem(APP_MODE_KEY);
+        if (savedMode === 'rhythm' || savedMode === 'finance') appMode = savedMode;
+      } catch {}
+
+      function applyAppMode() {
+        const isRhythm = appMode === 'rhythm';
+        document.querySelectorAll('.app-mode-btn').forEach(b => {
+          b.dataset.active = String(b.dataset.appMode === appMode);
+        });
+        const walletStrip = document.getElementById('walletStrip');
+        const financeWs = document.getElementById('financeWorkspace');
+        const rhythmWs = document.getElementById('rhythmWorkspace');
+        const demoBanner = document.getElementById('demoBanner');
+        if (walletStrip) walletStrip.classList.toggle('hidden', isRhythm);
+        if (financeWs) financeWs.classList.toggle('hidden', isRhythm);
+        if (rhythmWs) rhythmWs.classList.toggle('hidden', !isRhythm);
+        if (demoBanner && isRhythm) demoBanner.classList.add('hidden');
+        if (demoBanner && !isRhythm && typeof state !== 'undefined' && state.isDemo) {
+          demoBanner.classList.remove('hidden');
+        }
+      }
+
+      document.querySelectorAll('.app-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appMode = btn.dataset.appMode;
+          try { localStorage.setItem(APP_MODE_KEY, appMode); } catch {}
+          rhTap();
+          applyAppMode();
+        });
+      });
+
+      /* --- DATA --- */
+      const RH_PREP_ITEMS = [
+        { id: 'p1', date: '13 ДЕК', title: '1-Й ДЕНЬ ЦИКЛА: БЕРЕЖНЫЙ РЕЖИМ', note: 'тепло на поясницу, тёплая вода по 150–200 мл, без силовых и вима хофа. сон 23:30–8:00 уже отличный якорь.' },
+        { id: 'p2', date: '13–14 ДЕК', title: 'РЕВИЗИЯ КУХНИ', note: 'убрать с видных мест сахар, печенье, белую муку, привозные фрукты и лишний кофе.' },
+        { id: 'p3', date: '13–17 ДЕК', title: 'ДНЕВНИК ПИТАНИЯ (3–5 ДНЕЙ)', note: 'записывать, что/когда ешь и в какой момент тянет заесть стресс — база для следующей калибровки.' },
+        { id: 'p4', date: '14–16 ДЕК', title: 'ЗАКУПКА КОРЗИНЫ РФ', note: 'термос под шиповник, зелень (без щавеля/шпината), квашеная капуста без сахара, гречка, чечевица, лён, семечки, расторопша, ламинария рф, сыродавленное масло, травы.' },
+        { id: 'p5', date: '14–17 ДЕК', title: 'ОКНО ПРОЛАКТИНА (ПО ЖЕЛАНИЮ)', note: 'дни 2–5 цикла, утром через 2–3 ч после пробуждения, без кофе/стресса, посидеть в клинике 15–20 мин.' },
+        { id: 'p6', date: '17–18 ДЕК', title: 'РЕПЕТИЦИЯ 2 ЯКОРЕЙ + УЗИ', note: 'тестируем утреннюю тёплую воду дробно и кофе строго не натощак. при желании — узи почек и желчного натощак.' },
+        { id: 'p7', date: '19 ДЕК', title: 'ТОЧКА СБОРКИ И ОКНО АНАЛИЗОВ (19–22 ДЕК)', note: 'сдать основной пакет крови + оам (вне месячных!). вечером замочить гречку/чечевицу и заварить шиповник на старт 20 дек.' }
+      ];
+
+      const RH_PILLARS = [
+        { id: 'breath', label: 'ДЫХАНИЕ', sub: 'вим хоф утром / длинный выдох вечером', color: '#92b6ff' },
+        { id: 'clean', label: 'БЕЗ КОФЕИНА И САХАРА', sub: 'чистая вода, травы, без заменителей', color: '#ffbe73' },
+        { id: 'alkaline', label: 'МАЛОЕДЕНИЕ И ТАРЕЛКА РФ', sub: 'порция 250–350 г, нутриенты, без заедания', color: '#cbb2ff' },
+        { id: 'sound', label: 'ЗВУЧАНИЕ', sub: 'прогуживание 3–5 мин, живой голос', color: '#f792bd' },
+        { id: 'move', label: 'ДВИЖЕНИЕ', sub: 'тряска + ходьба / мягкая силовая', color: '#92b6ff' },
+        { id: 'sleep', label: 'СОН ДО 23:00–23:30', sub: 'якорный подъём, без экранов за час', color: '#cbb2ff' }
+      ];
+
+      const RH_WATER_SLOTS = [
+        { label: 'УТРО 1', ml: 250 }, { label: 'УТРО 2', ml: 250 },
+        { label: '11:00', ml: 250 },  { label: '13:00', ml: 250 },
+        { label: '15:00', ml: 250 },  { label: '16:30', ml: 250 },
+        { label: '18:00', ml: 250 },  { label: '19:00', ml: 250 }
+      ];
+
+      const RH_CYCLE_PHASES = {
+        menstrual: {
+          id: 'menstrual', short: 'МЕСЯЧНЫЕ', label: 'ФАЗА 1 // МЕСЯЧНЫЕ (ДНИ 1–5)',
+          color: '#f792bd', glow: 'rgba(230, 108, 159, 0.28)',
+          breath: 'без жёсткого вима хофа и задержек; тёплая вода по 150–200 мл, прогуживание, тепло на поясницу.',
+          move: 'силовые на паузе. только спокойная ходьба 20–30 мин, мягкое вытяжение и сон.',
+          food: 'тёплая еда, железо + витамин c (гречка, крапива, шиповник), 0 кофеина.',
+          adapt: 'мягкий вход: силовые не форсируем, бережём почки и поясницу от холода, упор на тёплую воду, сон и прогуживание.',
+          strengthRec: 'low',
+          strengthNote: 'сейчас дни 1–5 (месячные): силовые на паузе — только ходьба, тепло и отдых.'
+        },
+        follicular: {
+          id: 'follicular', short: 'РОСТ', label: 'ФАЗА 2 // РОСТ ЭНЕРГИИ',
+          color: '#92b6ff', glow: 'rgba(110, 152, 247, 0.28)',
+          breath: 'лучшее окно для запуска вима хофа (2–3 раунда утром), тряски и выхода на 0 кофеина.',
+          move: 'лучшее окно для старта силовых (режим 1 -> режим 2): тело легче откликается на тонус.',
+          food: 'максимум свежей зелени рф, горечей, проростков и растительного белка для ферритина.',
+          adapt: 'окно старта: энергия растёт — подключаем утренний вим хоф, 0 кофеина и мягкую изометрию (режим 1–2).',
+          strengthRec: 'mid',
+          strengthNote: 'сейчас фаза роста: лучшее окно для режима 1–2 (изометрия и базовый тонус) без скачка кортизола.'
+        },
+        ovulation: {
+          id: 'ovulation', short: 'ПИК', label: 'ФАЗА 3 // ПИК И ПРОЯВЛЕНИЕ',
+          color: '#ffbe73', glow: 'rgba(242, 158, 76, 0.28)',
+          breath: 'полный утренний контур + 45 мин на своё проявление, живой голос и главные задачи.',
+          move: 'пик выносливости: можно идти в режим 2–3 (оставляя 30% в баке) и длинную бодрую ходьбу.',
+          food: 'поддержка печени и вывода эстрогенов: квашеная капуста, брокколи, расторопша, дробная вода.',
+          adapt: 'пик ресурса: время смелых шагов, живого голоса и уверенного тонуса (режим 2–3 без перегруза).',
+          strengthRec: 'high',
+          strengthNote: 'сейчас пик цикла: максимальный природный ресурс — можно пробовать режим 2 или 3, оставляя 30% в запасе.'
+        },
+        luteal: {
+          id: 'luteal', short: 'СПАД / ПМС', label: 'ФАЗА 4 // СПАД И ЗАЩИТА ОТ ПМС',
+          color: '#cbb2ff', glow: 'rgba(165, 128, 242, 0.28)',
+          breath: 'акцент на длинный выдох и прогуживание; не добивать надпочечники, держать якорный сон.',
+          move: 'снижаем интенсивность до режима 1 или спокойной ходьбы — без скачков кортизола и отёков.',
+          food: 'защита от заедания стресса (стоп-тест перед едой), магний (тыквенные семечки, гречка), тёплые овощи.',
+          adapt: 'бережный контур (пмс): снижаем нагрузку до режима 1/ходьбы, добавляем магний и стоп-тест против заедания.',
+          strengthRec: 'low',
+          strengthNote: 'сейчас вторая фаза (спад / пмс): снижаем нагрузку до режима 1 или ходьбы, чтобы не растить кортизол и отёки.'
+        }
+      };
+
+      const RH_WEEKS = [
+        {
+          week: 1, days: [1,2,3,4,5,6,7], color: '#92b6ff',
+          title: 'НЕДЕЛЯ 1 (20–26 ДЕК) // РОСТ -> ПИК: СТАРТ, ВОДА И СПУСК С КОФЕ',
+          morning: 'тёплая вода дробно -> вим хоф (2 раунда) -> тряска + прогуживание. спуск с кофеина в окно роста энергии.',
+          evening: 'ужин 250–300 г за 3 ч до сна -> длинный выдох 5 мин -> якорный сон до 23:00.'
+        },
+        {
+          week: 2, days: [8,9,10,11,12,13,14], color: '#ffbe73',
+          title: 'НЕДЕЛЯ 2 (27 ДЕК – 2 ЯНВ) // ПИК -> СПАД: 0 КОФЕИНА И ПРАЗДНИКИ',
+          morning: 'полный утренний контур + 0 кофеина (травы и шиповник). в праздники держим утренний якорь и воду.',
+          evening: 'поддержка печени (горечи, квашеная капуста, расторопша), стоп-тест против переедания.'
+        },
+        {
+          week: 3, days: [15,16,17,18,19,20,21], color: '#f792bd',
+          title: 'НЕДЕЛЯ 3 (3–9 ЯНВ) // ПМС -> МЕСЯЧНЫЕ (~7 ЯНВ): БЕРЕЖНЫЙ КОНТУР',
+          morning: 'до 6 янв мягкий темп + магний. с ~7 янв (дни 1–5 цикла) вим хоф и силовые на паузе, только тепло и прогуживание.',
+          evening: 'тепло на поясницу, длинный выдох, ранний сон, защита от отёков и заедания стресса.'
+        },
+        {
+          week: 4, days: [22,23,24,25,26,27,28,29,30], color: '#cbb2ff',
+          title: 'НЕДЕЛЯ 4 (10–18 ЯНВ) // ВЫХОД ИЗ МЕСЯЧНЫХ -> ВТОРАЯ ВОЛНА РОСТА',
+          morning: '10–11 янв завершение цикла (железо + шиповник). с 12 янв (рост) — возврат вима хофа, тонуса и 45 мин на своё проявление.',
+          evening: 'контейнер операционки закрыт -> баня/сухой массаж, коррекция дефицитов по анализам, новая ось.'
+        }
+      ];
+
+      const RH_GROCERIES = [
+        { id: 'g1', cat: 'ЗЕЛЕНЬ', name: 'укроп и петрушка (большой пучок)', note: 'щелочная база в каждый приём' },
+        { id: 'g2', cat: 'ЗЕЛЕНЬ', name: 'кинза и зелёный лук', note: 'детокс и вкус без соусов' },
+        { id: 'g3', cat: 'ЗЕЛЕНЬ', name: 'листовой салат / руккола (без щавеля и сырого шпината)', note: 'хлорофилл без оксалатов для почек' },
+        { id: 'g4', cat: 'ЗЕЛЕНЬ', name: 'крапива сушёная или свежая', note: 'поддержка крови и ферритина' },
+        { id: 'g25', cat: 'ЗЕЛЕНЬ', name: 'ламинария рф (морская капуста)', note: 'природный йод для щитовидки (0,5–1 ч.л.)' },
+        { id: 'g5', cat: 'ГОРЕЧИ', name: 'корень одуванчика (мягкий настой)', note: 'бережный желчеотток при перегибе шейки' },
+        { id: 'g6', cat: 'ГОРЕЧИ', name: 'шрот расторопши', note: '1 ч.л. для печени и мягкой желчи' },
+        { id: 'g7', cat: 'ГОРЕЧИ', name: 'редис / зелёная редька (малыми порциями)', note: 'природная горечь без спазма' },
+        { id: 'g8', cat: 'ГОРЕЧИ', name: 'укроп, фенхель, мята, ромашка', note: 'снимают спазм шейки желчного перед едой' },
+        { id: 'g10', cat: 'ОВОЩИ', name: 'квашеная капуста (без сахара и уксуса)', note: 'живые бактерии для кишечника' },
+        { id: 'g11', cat: 'ОВОЩИ', name: 'топинамбур', note: 'инулин — выравнивает инсулин' },
+        { id: 'g12', cat: 'ОВОЩИ', name: 'капуста (белокочанная, цветная, брокколи рф)', note: 'детокс печени и вывод эстрогенов' },
+        { id: 'g13', cat: 'ОВОЩИ', name: 'кабачок, тыква, репа, сельдерей, пастернак', note: 'лёгкий тёплый ужин без тяжести' },
+        { id: 'g14', cat: 'ОВОЩИ', name: 'свёкла, огурец, сырая морковь', note: 'щёлочь и клетчатка' },
+        { id: 'g15', cat: 'ЯГОДЫ И ТРАВЫ', name: 'шиповник (заваривать в термосе)', note: 'витамин c для усвоения железа' },
+        { id: 'g16', cat: 'ЯГОДЫ И ТРАВЫ', name: 'клюква, брусника, облепиха, чёрная смородина', note: 'ягоды без скачка сахара' },
+        { id: 'g17', cat: 'ЯГОДЫ И ТРАВЫ', name: 'иван-чай, мята, чабрец, лист смородины', note: 'чистые напитки без кофеина' },
+        { id: 'g18', cat: 'БЕЛОК И СЕМЕНА', name: 'семя льна (тёплый кисель/отвар)', note: 'заживляет воспаление кишечника' },
+        { id: 'g19', cat: 'БЕЛОК И СЕМЕНА', name: 'зелёная гречка (варить и проращивать)', note: 'чистый белок и рутин' },
+        { id: 'g20', cat: 'БЕЛОК И СЕМЕНА', name: 'чечевица, горох, фасоль (вымачивать)', note: 'белок для возврата тонуса мышц' },
+        { id: 'g21', cat: 'БЕЛОК И СЕМЕНА', name: 'конопляное и тыквенное семя', note: 'белок + цинк + магний' },
+        { id: 'g26', cat: 'БЕЛОК И СЕМЕНА', name: 'проростки подсолнечника и гречки', note: 'концентрат ферментов в малом объёме' },
+        { id: 'g23', cat: 'МАСЛА', name: 'сыродавленное льняное / рыжиковое масло', note: 'омега-3 против воспаления (не греть)' },
+        { id: 'g24', cat: 'МАСЛА', name: 'сыродавленное конопляное / тыквенное масло', note: 'жиры для кожи, локтей и гормонов' }
+      ];
+
+      const RH_WORKOUTS = {
+        low: {
+          title: 'РЕЖИМ 1 // ЕЛЕ ЖИВАЯ (7–10 МИН, ЛЁЖА И У СТЕНЫ)',
+          hint: 'пульс спокойный, без одышки. мягко будим глубокие мышцы и лимфу.',
+          items: [
+            { id: 'w_l1', name: 'тряска всем телом + мягкое простукивание ладонями', dose: '2–3 мин', note: 'снимает отёчность и застой' },
+            { id: 'w_l2', name: 'ягодичный мостик лёжа (медленно)', dose: '2 × 10', note: 'пауза наверху 2 сек, выдох на подъёме' },
+            { id: 'w_l3', name: 'отжимания от стены', dose: '2 × 8–10', note: 'руки, грудь и кор без перегруза' },
+            { id: 'w_l4', name: 'сведение лопаток стоя', dose: '2 × 12', note: 'раскрывает грудную клетку и осанку' },
+            { id: 'w_l5', name: 'лёжа: поочерёдное опускание согнутых ног', dose: '2 × 8', note: 'поясница прижата — мягкий кор' }
+          ]
+        },
+        mid: {
+          title: 'РЕЖИМ 2 // ЕСТЬ БАЗА (15 МИН, ИЗОМЕТРИЯ + КОР)',
+          hint: 'медленный темп (3 сек вниз, 2 сек вверх). отдых 45–60 сек.',
+          items: [
+            { id: 'w_m1', name: 'разминка: суставная волна + 1 мин тряски', dose: '3 мин', note: 'подготовка суставов и дыхания' },
+            { id: 'w_m2', name: 'медленные приседания до стула', dose: '3 × 10', note: 'крупные мышцы и снижение инсулина' },
+            { id: 'w_m3', name: '«стульчик» спиной у стены (изометрия)', dose: '2 × 30 сек', note: 'тонус бёдер без ударной нагрузки' },
+            { id: 'w_m4', name: 'отжимания от стола или с колен', dose: '3 × 8', note: 'спина прямая, без провала в пояснице' },
+            { id: 'w_m5', name: '«лодочка» лёжа на животе', dose: '3 × 10', note: 'задняя линия спины' },
+            { id: 'w_m6', name: 'планка с колен на предплечьях', dose: '2 × 25–30 сек', note: 'ровное дыхание, живот подтянут' }
+          ]
+        },
+        high: {
+          title: 'РЕЖИМ 3 // В РЕСУРСЕ (22–25 МИН, ЖИВОЙ ТОНУС)',
+          hint: '3 спокойных круга. оставляй 30% в баке. после — вода и белок.',
+          items: [
+            { id: 'w_h1', name: 'глубокие медленные приседания', dose: '3 × 12', note: 'контроль на каждом сантиметре' },
+            { id: 'w_h2', name: 'выпады назад с опорой или без', dose: '3 × 8–10', note: 'ноги и ягодицы' },
+            { id: 'w_h3', name: 'отжимания с колен или классические', dose: '3 × 8–10', note: 'руки и плечевой пояс' },
+            { id: 'w_h4', name: 'тяга резинки/полотенца к поясу в наклоне', dose: '3 × 12', note: 'сильная спина и шея' },
+            { id: 'w_h5', name: 'ягодичный мостик на одной ноге / с паузой 3 сек', dose: '3 × 10', note: 'глубокое включение без нагрузки на поясницу' },
+            { id: 'w_h6', name: 'планка + «мёртвый жук» на кор', dose: '3 × 30 сек', note: 'плотный живой центр' }
+          ]
+        }
+      };
+
+      const RH_LABS = [
+        { id: 'l1', date: '19–22 ДЕК', name: 'ОАК (общий анализ крови + СОЭ)', target: 'гемоглобин (в 2023 был 12.5), эритроциты, MCV' },
+        { id: 'l2', date: '19–22 ДЕК', name: 'ФЕРРИТИН + ЖЕЛЕЗО + ТРАНСФЕРРИН + МЕДЬ', target: 'в 2023 ферритин 13, медь 0.876 (нужна для железа)' },
+        { id: 'l3', date: '19–22 ДЕК', name: 'АКТИВНЫЙ B12 + ГОМОЦИСТЕИН', target: 'контроль после 8 лет веганства' },
+        { id: 'l4', date: '19–22 ДЕК', name: 'ВИТАМИН D (25-OH)', target: 'в 2023 был 12.2 нг/мл (жёсткий дефицит)' },
+        { id: 'l5', date: '19–22 ДЕК', name: 'ОБЩИЙ БЕЛОК + ЦИНК', target: 'в 2023 белок 67 г/л (нижняя граница)' },
+        { id: 'l6', date: '19–22 ДЕК', name: 'ЩИТОВИДКА: ТТГ, Т4 св., Т3 св.', target: 'в 2023 Т4 св. 11.11 (близко к нижней границе)' },
+        { id: 'l7', date: '19–22 ДЕК', name: 'ИНСУЛИН + ГЛЮКОЗА (HOMA-IR) + HbA1c', target: 'семейная история диабета 2 типа + набор +11 кг' },
+        { id: 'l8', date: '19–22 ДЕК', name: 'ПЕЧЕНЬ И ЖЕЛЧЬ: АЛТ, АСТ, БИЛИРУБИН, ГГТ, ЩФ + УЗИ ОБП', target: 'перегиб шейки желчного + пожелтение кожи' },
+        { id: 'l9', date: '19–22 ДЕК', name: 'ПОЧКИ И МОЧА: ОАМ + КРЕАТИНИН + МОЧЕВИНА + УЗИ ПОЧЕК', target: 'уретероцеле; ОАМ строго вне месячных!' },
+        { id: 'l10', date: '14–17 / 29–30 ДЕК', name: 'ПРОЛАКТИН (14–17 ДЕК) + ПРОГЕСТЕРОН (29–30 ДЕК)', target: 'цикл 24–25 дн.; обсудить с гинекологом-эндокринологом' }
+      ];
+
+      /* --- STATE & COMPACT CLOUD SYNC --- */
+      function defaultRhState() {
+        return {
+          selectedDay: 1,
+          activeTab: 'prep',
+          waterGoal: 2000,
+          foodFilter: 'ВСЕ',
+          strengthMode: 'low',
+          cycle: { length: 25, startCycleDay: 8, manualPhase: null },
+          days: {},
+          prepDone: {},
+          groceryChecked: {},
+          customGroceries: [],
+          workoutDone: {},
+          labsState: {}
+        };
+      }
+
+      function normalizeRhState(p) {
+        const d = defaultRhState();
+        if (!p || typeof p !== 'object') return d;
+        return {
+          ...d,
+          ...p,
+          cycle: { ...d.cycle, ...(p.cycle || {}) },
+          days: p.days && typeof p.days === 'object' ? p.days : {},
+          prepDone: p.prepDone && typeof p.prepDone === 'object' ? p.prepDone : {},
+          groceryChecked: p.groceryChecked && typeof p.groceryChecked === 'object' ? p.groceryChecked : {},
+          customGroceries: Array.isArray(p.customGroceries) ? p.customGroceries : [],
+          workoutDone: p.workoutDone && typeof p.workoutDone === 'object' ? p.workoutDone : {},
+          labsState: p.labsState && typeof p.labsState === 'object' ? p.labsState : {}
+        };
+      }
+
+      let rh = defaultRhState();
+      try {
+        const raw = localStorage.getItem(RH_STORAGE_KEY);
+        if (raw) rh = normalizeRhState(JSON.parse(raw));
+      } catch {}
+
+      function saveRh() {
+        const json = JSON.stringify(rh);
+        try { localStorage.setItem(RH_STORAGE_KEY, json); } catch {}
+        if (typeof tg !== 'undefined' && tg && tg.CloudStorage && json.length < 3950) {
+          try { tg.CloudStorage.setItem(RH_STORAGE_KEY, json); } catch {}
+        }
+      }
+
+      if (typeof tg !== 'undefined' && tg && tg.CloudStorage) {
+        try {
+          tg.CloudStorage.getItem(RH_STORAGE_KEY, (err, val) => {
+            if (!err && val) {
+              try {
+                const cloudParsed = normalizeRhState(JSON.parse(val));
+                const localRaw = localStorage.getItem(RH_STORAGE_KEY);
+                if (!localRaw) {
+                  rh = cloudParsed;
+                  renderRhAll();
+                }
+              } catch {}
+            }
+          });
+        } catch {}
+      }
+
+      function getDayObj(dayNum) {
+        if (!rh.days[dayNum]) {
+          rh.days[dayNum] = { waterMl: 0, pillars: {}, sleep: '', energy: 5, note: '' };
+        }
+        return rh.days[dayNum];
+      }
+
+      function getRhCycleInfo(dayNum) {
+        const len = Math.max(21, Math.min(42, Number(rh.cycle?.length) || 25));
+        const startCD = Math.max(1, Math.min(len, Number(rh.cycle?.startCycleDay) || 8));
+        const cycleDay = ((startCD - 1 + (dayNum - 1)) % len) + 1;
+        const ovStart = Math.max(10, len - 13);
+        const ovEnd = Math.max(12, len - 10);
+        let autoId = 'luteal';
+        if (cycleDay <= 5) autoId = 'menstrual';
+        else if (cycleDay < ovStart) autoId = 'follicular';
+        else if (cycleDay <= ovEnd) autoId = 'ovulation';
+        const activeId = rh.cycle?.manualPhase || autoId;
+        return {
+          cycleDay, length: len, autoPhaseId: autoId,
+          phase: RH_CYCLE_PHASES[activeId] || RH_CYCLE_PHASES.follicular,
+          autoPhase: RH_CYCLE_PHASES[autoId] || RH_CYCLE_PHASES.follicular,
+          isManual: !!rh.cycle?.manualPhase
+        };
+      }
+
+      function getRhDayPlan(dayNum) {
+        const w = RH_WEEKS.find(wk => wk.days.includes(dayNum));
+        const ci = getRhCycleInfo(dayNum);
+        let move = '';
+        if (ci.phase.id === 'menstrual') {
+          move = 'силовые на паузе (дни 1–5 цикла): спокойная ходьба 20–30 мин, тепло на поясницу и мягкое вытяжение.';
+        } else if (w.week === 1) {
+          move = [1, 3, 6].includes(dayNum)
+            ? 'режим 1–2 (мягкая изометрия 10–15 мин) + ходьба 30 мин.'
+            : dayNum === 5
+              ? 'день рождения (24 дек): лёгкая прогулка, живое тело, радость без жёстких рамок.'
+              : 'утренняя тряска + простукивание 5 мин + бодрая ходьба 35–45 мин.';
+        } else if (w.week === 2) {
+          move = [8, 10].includes(dayNum)
+            ? 'пик цикла: режим 2 (15–18 мин) — оставляем 30% в баке.'
+            : [12, 13].includes(dayNum)
+              ? 'праздники (31 дек – 1 янв): прогулка 40 мин + утренняя тряска против отёка.'
+              : 'режим 1 (10 мин) или бодрая ходьба 40 мин + прогуживание.';
+        } else if (w.week === 3) {
+          move = ci.phase.id === 'luteal'
+            ? 'фаза пмс: без надрыва! режим 1 (7–10 мин) или спокойная ходьба 35 мин.'
+            : 'дни 1–2 цикла: силовые на паузе, только тёплая вода, ходьба 20 мин и отдых.';
+        } else {
+          move = [25, 27, 29].includes(dayNum)
+            ? 'вторая волна роста: режим 2–3 (18–25 мин, 3 спокойных круга) + белок в приём пищи.'
+            : dayNum === 30
+              ? 'день тишины и преображения: баня, уход за телом, итог месяца.'
+              : 'утренняя лимфа + бодрая ходьба 45–55 мин.';
+        }
+        const titles = [
+          'СТАРТ НА РОСТЕ: ВОДА И СОН', 'СПУСК С КОФЕ + ИЗОМЕТРИЯ', 'СДАЧА БАЗОВЫХ АНАЛИЗОВ', 'ЧИСТЫЙ ВЕЧЕР БЕЗ ЭКРАНОВ',
+          'ДЕНЬ РОЖДЕНИЯ (27 ЛЕТ) — СИЯНИЕ', 'ПИК ЦИКЛА: РЕЖИМ 2 + ХОДЬБА', 'ПОЛОВИНА КОФЕ И ПЕРВЫЙ ИТОГ',
+          'ПЕРВЫЙ ДЕНЬ 0 КОФЕИНА (ПИК)', 'ГОРЕЧИ, РАСТОРОПША И КИСЕЛЬ', '29 ДЕК: ПРОГЕСТЕРОН (~ЗА 7 ДН.)', 'ТОНУС НА ПЕРЕХОДЕ ФАЗ',
+          '31 ДЕК: ЯКОРЬ ВОДЫ И СТОП-ТЕСТ', '01 ЯНВ: ЛЁГКОЕ УТРО И ПРОГУЛКА', 'ВОЗВРАТ В СВОЙ КОНТУР',
+          'ПМС: МАГНИЙ И МЯГКИЙ РЕЖИМ 1', 'УТРО БЕЗ ЧУЖИХ ЧАТОВ', 'КВАШЕНАЯ КАПУСТА + АНТИОТЁК', 'ТИШИНА ПЕРЕД НАЧАЛОМ ЦИКЛА',
+          'МЕСЯЧНЫЕ (~ДЕНЬ 1): ПАУЗА СИЛОВЫХ', 'МЕСЯЧНЫЕ (ДЕНЬ 2): ТЕПЛО И СОН', 'МЕСЯЧНЫЕ (ДЕНЬ 3): ЖЕЛЕЗО + ШИПОВНИК',
+          'МЕСЯЧНЫЕ (ДЕНЬ 4): СПОКОЙНАЯ ХОДЬБА', 'МЕСЯЧНЫЕ (ДЕНЬ 5): ВЫХОД ИЗ ПАУЗЫ', 'ВТОРАЯ ВОЛНА РОСТА: ВИМ ХОФ',
+          'ЖИВАЯ СИЛА (РЕЖИМ 2–3)', 'ДЕНЬ СВОЕГО ПРОЯВЛЕНИЯ', 'ЖИВАЯ СИЛА (РЕЖИМ 2–3)', 'ЗАКРЫТИЕ 1 КОНФЛИКТА',
+          'ЖИВАЯ СИЛА (РЕЖИМ 2–3)', 'ФИНАЛ МЕСЯЦА: НОВАЯ БАЗА'
+        ];
+        return {
+          week: w.week, weekTitle: w.title, color: w.color,
+          dateLabel: getCalDate(dayNum),
+          title: `${getCalDate(dayNum)} · ДЕНЬ ${String(dayNum).padStart(2, '0')} — ${titles[dayNum - 1] || 'РИТМ'}`,
+          morning: w.morning, move, evening: w.evening
+        };
+      }
+
+      /* --- RENDERERS --- */
+      function renderRhTickers() {
+        const d = getDayObj(rh.selectedDay);
+        const ci = getRhCycleInfo(rh.selectedDay);
+        document.getElementById('rh_tickerDay').textContent = `${getCalDate(rh.selectedDay)} · ${String(rh.selectedDay).padStart(2, '0')}/30`;
+        const tc = document.getElementById('rh_tickerCycle');
+        tc.textContent = `ДЕНЬ ${ci.cycleDay} · ${ci.phase.short}`;
+        tc.style.color = ci.phase.color;
+        document.getElementById('rh_tickerWater').textContent = `${d.waterMl} / ${rh.waterGoal} МЛ`;
+
+        let cleanDays = 0, totalChecks = 0;
+        for (let i = 1; i <= 30; i++) {
+          const obj = rh.days[i];
+          if (!obj) continue;
+          if (obj.pillars && obj.pillars.clean) cleanDays++;
+          if (obj.pillars) totalChecks += Object.values(obj.pillars).filter(Boolean).length;
+        }
+        document.getElementById('rh_tickerCleanDays').textContent = `${cleanDays} / 30`;
+        document.getElementById('rh_tickerMonthPct').textContent = `${Math.round((totalChecks / 180) * 100)}%`;
+      }
+
+      function renderRhWater() {
+        const d = getDayObj(rh.selectedDay);
+        const goal = Math.max(1000, Number(rh.waterGoal) || 2000);
+        const pct = Math.min(100, Math.round((d.waterMl / goal) * 100));
+        document.getElementById('rh_waterDayTag').textContent = getCalDate(rh.selectedDay);
+        document.getElementById('rh_waterBig').textContent = `${d.waterMl} мл`;
+        document.getElementById('rh_waterGoalInput').value = goal;
+        document.getElementById('rh_waterPct').textContent = `${pct}%`;
+        document.getElementById('rh_waterReactorFill').style.width = `${pct}%`;
+
+        const filledCount = Math.floor(d.waterMl / 250);
+        const grid = document.getElementById('rh_waterSlotsGrid');
+        grid.innerHTML = '';
+        RH_WATER_SLOTS.forEach((slot, idx) => {
+          const filled = idx < filledCount;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'rh-water-slot rounded-xl py-1.5 px-1 text-center cursor-pointer';
+          btn.dataset.filled = filled ? 'true' : 'false';
+          btn.innerHTML = `
+            <div class="text-[11px] font-bold" style="color:${filled ? '#ffffff' : '#92b6ff'};">${slot.label}</div>
+            <div class="text-[10px] tabular-nums" style="color:${filled ? '#dbe7ff' : '#807a9e'};">250</div>
+          `;
+          btn.addEventListener('click', () => {
+            const targetMl = (idx + 1) * 250;
+            d.waterMl = (d.waterMl >= targetMl && idx + 1 === filledCount) ? idx * 250 : targetMl;
+            rhTap(); saveRh(); renderRhTickers(); renderRhWater(); renderRhMonth();
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderRhCycle() {
+        const ci = getRhCycleInfo(rh.selectedDay);
+        const ph = ci.phase;
+        const panel = document.getElementById('rh_cycleHudPanel');
+        panel.style.setProperty('--glow', ph.glow);
+        panel.style.setProperty('--accent-edge', ph.color);
+
+        const badge = document.getElementById('rh_cycleDayBadge');
+        badge.textContent = `ДЕНЬ ${ci.cycleDay} / ${ci.length}`;
+        badge.style.color = ph.color;
+        badge.style.borderColor = ph.color;
+
+        document.getElementById('rh_cycleLengthInput').value = ci.length;
+        document.getElementById('rh_cycleOverrideNotice').classList.toggle('hidden', !ci.isManual);
+        document.querySelectorAll('.rh-cphase-btn').forEach(btn => {
+          btn.dataset.active = String(btn.dataset.rhCphase === ph.id);
+        });
+
+        document.getElementById('rh_cyclePhaseSummary').innerHTML = `
+          <div class="font-bold uppercase" style="color:${ph.color};">${ph.label}</div>
+          <div><strong style="color:#92b6ff;">дыхание:</strong> ${ph.breath}</div>
+          <div><strong style="color:#ffbe73;">движение:</strong> ${ph.move}</div>
+          <div><strong style="color:#cbb2ff;">питание:</strong> ${ph.food}</div>
+        `;
+      }
+
+      function renderRhPillars() {
+        const d = getDayObj(rh.selectedDay);
+        if (!d.pillars) d.pillars = {};
+        const doneCount = Object.values(d.pillars).filter(Boolean).length;
+        document.getElementById('rh_dayScoreBadge').textContent = `${doneCount} / 6`;
+        document.getElementById('rh_sleepInput').value = d.sleep || '';
+        document.getElementById('rh_energySlider').value = d.energy || 5;
+        document.getElementById('rh_energyVal').textContent = `${d.energy || 5} / 10`;
+        document.getElementById('rh_dayNoteInput').value = d.note || '';
+
+        const wrap = document.getElementById('rh_pillarsChecklist');
+        wrap.innerHTML = '';
+        RH_PILLARS.forEach(p => {
+          const done = !!d.pillars[p.id];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'rh-check-row w-full rounded-xl p-2 flex items-start gap-2 text-left cursor-pointer';
+          btn.dataset.done = done ? 'true' : 'false';
+          btn.innerHTML = `
+            <span class="mt-0.5 w-4 h-4 rounded-md shrink-0 flex items-center justify-center text-[11px] font-bold" style="border: 1px solid ${done ? p.color : 'rgba(168,148,236,0.4)'}; background: ${done ? p.color : 'transparent'}; color: #04050c;">${done ? '✓' : ''}</span>
+            <span class="min-w-0">
+              <span class="block text-xs font-bold uppercase" style="color:${done ? '#ffffff' : p.color};">${p.label}</span>
+              <span class="block text-[11px]" style="color:#9d97bd;">${p.sub}</span>
+            </span>
+          `;
+          btn.addEventListener('click', () => {
+            d.pillars[p.id] = !d.pillars[p.id];
+            rhTap(); saveRh(); renderRhTickers(); renderRhPillars(); renderRhMonth();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function renderRhPrep() {
+        const doneCount = RH_PREP_ITEMS.filter(i => rh.prepDone[i.id]).length;
+        document.getElementById('rh_prepCount').textContent = `${doneCount} / ${RH_PREP_ITEMS.length}`;
+        const wrap = document.getElementById('rh_prepChecklist');
+        wrap.innerHTML = '';
+        RH_PREP_ITEMS.forEach(item => {
+          const done = !!rh.prepDone[item.id];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'rh-check-row w-full rounded-xl p-2.5 flex items-start gap-2.5 text-left cursor-pointer';
+          btn.dataset.done = done ? 'true' : 'false';
+          btn.innerHTML = `
+            <span class="mt-0.5 w-4 h-4 rounded-md shrink-0 flex items-center justify-center text-[11px] font-bold" style="border: 1px solid ${done ? '#f792bd' : 'rgba(168,148,236,0.4)'}; background: ${done ? '#f792bd' : 'transparent'}; color: #04050c;">${done ? '✓' : ''}</span>
+            <span class="min-w-0">
+              <span class="block text-xs font-bold uppercase" style="color:${done ? '#9d97bd' : '#f7f6ff'}; text-decoration:${done ? 'line-through' : 'none'};">
+                <span style="color:#ffbe73;">${item.date}</span> · ${item.title}
+              </span>
+              <span class="block text-xs mt-0.5" style="color:#b8b2d4;">${item.note}</span>
+            </span>
+          `;
+          btn.addEventListener('click', () => {
+            rh.prepDone[item.id] = !rh.prepDone[item.id];
+            rhTap(); saveRh(); renderRhPrep();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function renderRhMonth() {
+        const plan = getRhDayPlan(rh.selectedDay);
+        const ci = getRhCycleInfo(rh.selectedDay);
+        const ph = ci.phase;
+
+        document.getElementById('rh_selectedDayPhase').textContent = plan.weekTitle;
+        document.getElementById('rh_selectedDayPhase').style.color = plan.color;
+        document.getElementById('rh_selectedDayTitle').textContent = plan.title;
+        document.getElementById('rh_dayMorningText').textContent = plan.morning;
+        document.getElementById('rh_dayMoveText').textContent = plan.move;
+        document.getElementById('rh_dayEveningText').textContent = plan.evening;
+
+        const adaptBox = document.getElementById('rh_dayCycleAdaptBox');
+        adaptBox.style.borderColor = ph.color;
+        adaptBox.style.background = ph.glow.replace('0.28', '0.11');
+        document.getElementById('rh_dayCycleAdaptTitle').style.color = ph.color;
+        document.getElementById('rh_dayCycleAdaptTitle').textContent = `${ph.label} · ДЕНЬ ЦИКЛА ${ci.cycleDay}/${ci.length}`;
+        document.getElementById('rh_dayCycleAdaptText').textContent = ph.adapt;
+
+        const container = document.getElementById('rh_monthWeeksContainer');
+        container.innerHTML = '';
+        RH_WEEKS.forEach(wk => {
+          const block = document.createElement('div');
+          block.className = 'space-y-1.5';
+          block.innerHTML = `<div class="text-[11px] font-bold uppercase tracking-wider" style="color:${wk.color};">${wk.title}</div>`;
+          const grid = document.createElement('div');
+          grid.className = 'grid grid-cols-4 sm:grid-cols-7 gap-1.5';
+
+          wk.days.forEach(dayNum => {
+            const dObj = rh.days[dayNum] || { waterMl: 0, pillars: {} };
+            const dCycle = getRhCycleInfo(dayNum);
+            const done = dObj.pillars ? Object.values(dObj.pillars).filter(Boolean).length : 0;
+            const pct = Math.round((done / 6) * 100);
+            const waterOk = (dObj.waterMl || 0) >= rh.waterGoal;
+            const cell = document.createElement('button');
+            cell.type = 'button';
+            cell.className = 'rh-day-cell rounded-xl p-1.5 text-left cursor-pointer space-y-1';
+            cell.dataset.selected = dayNum === rh.selectedDay ? 'true' : 'false';
+            cell.innerHTML = `
+              <div class="flex items-center justify-between gap-0.5">
+                <span class="text-[10px] font-bold tabular-nums whitespace-nowrap" style="color:${dayNum === rh.selectedDay ? '#ffbe73' : '#f7f6ff'};">${getCalDate(dayNum)}</span>
+                <span class="text-[10px] tabular-nums" style="color:${waterOk ? '#92b6ff' : '#857fa3'};">${Math.round((dObj.waterMl || 0) / 250)}ст</span>
+              </div>
+              <div class="w-full h-1 rounded-full overflow-hidden" style="background: rgba(6,7,18,0.9);">
+                <div class="h-full rounded-full" style="width:${pct}%; background:${wk.color};"></div>
+              </div>
+              <div class="flex items-center justify-between text-[10px] tabular-nums">
+                <span style="color:#9d97bd;">${done}/6</span>
+                <span class="inline-flex items-center gap-0.5" style="color:${dCycle.autoPhase.color};">
+                  <span class="w-1.5 h-1.5 rounded-full" style="background:${dCycle.autoPhase.color};"></span>ц${dCycle.cycleDay}
+                </span>
+              </div>
+            `;
+            cell.addEventListener('click', () => {
+              rh.selectedDay = dayNum;
+              rhTap(); saveRh(); renderRhTickers(); renderRhWater(); renderRhCycle(); renderRhPillars(); renderRhMonth(); renderRhStrength();
+            });
+            grid.appendChild(cell);
+          });
+          block.appendChild(grid);
+          container.appendChild(block);
+        });
+      }
+
+      function renderRhFood() {
+        const allItems = [...rh.customGroceries, ...RH_GROCERIES];
+        const cats = ['ВСЕ', 'ЗЕЛЕНЬ', 'ГОРЕЧИ', 'ОВОЩИ', 'ЯГОДЫ И ТРАВЫ', 'БЕЛОК И СЕМЕНА', 'МАСЛА'];
+        const chipsWrap = document.getElementById('rh_foodFilterChips');
+        chipsWrap.innerHTML = '';
+        cats.forEach(c => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'chip-filter px-2 py-1 rounded-lg text-[11px] cursor-pointer';
+          b.dataset.active = String(rh.foodFilter === c);
+          b.textContent = c;
+          b.addEventListener('click', () => {
+            rh.foodFilter = c; rhTap(); saveRh(); renderRhFood();
+          });
+          chipsWrap.appendChild(b);
+        });
+
+        const checkedCount = allItems.filter(g => rh.groceryChecked[g.id]).length;
+        document.getElementById('rh_groceryCount').textContent = `есть: ${checkedCount} / ${allItems.length}`;
+
+        const listWrap = document.getElementById('rh_groceryListGrid');
+        listWrap.innerHTML = '';
+        const filtered = rh.foodFilter === 'ВСЕ' ? allItems : allItems.filter(g => g.cat === rh.foodFilter);
+        filtered.forEach(item => {
+          const checked = !!rh.groceryChecked[item.id];
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'rh-check-row rounded-xl p-2.5 flex items-start gap-2 text-left cursor-pointer';
+          row.dataset.done = checked ? 'true' : 'false';
+          row.innerHTML = `
+            <span class="mt-0.5 w-4 h-4 rounded-md shrink-0 flex items-center justify-center text-[11px] font-bold" style="border: 1px solid ${checked ? '#cbb2ff' : 'rgba(168,148,236,0.4)'}; background: ${checked ? '#cbb2ff' : 'transparent'}; color: #04050c;">${checked ? '✓' : ''}</span>
+            <span class="min-w-0">
+              <span class="block text-xs font-bold" style="color:${checked ? '#9d97bd' : '#f7f6ff'}; text-decoration:${checked ? 'line-through' : 'none'};">${item.name}</span>
+              <span class="block text-[11px] mt-0.5" style="color:#92b6ff;">${item.cat} · <span style="color:#9d97bd;">${item.note}</span></span>
+            </span>
+          `;
+          row.addEventListener('click', () => {
+            rh.groceryChecked[item.id] = !rh.groceryChecked[item.id];
+            rhTap(); saveRh(); renderRhFood();
+          });
+          listWrap.appendChild(row);
+        });
+      }
+
+      function renderRhStrength() {
+        const ci = getRhCycleInfo(rh.selectedDay);
+        const ph = ci.phase;
+        const banner = document.getElementById('rh_strengthCycleBanner');
+        banner.style.borderColor = ph.color;
+        banner.style.background = ph.glow.replace('0.28', '0.12');
+        document.getElementById('rh_strengthCycleTitle').style.color = ph.color;
+        document.getElementById('rh_strengthCycleTitle').textContent = `${ph.label} · ДЕНЬ ЦИКЛА ${ci.cycleDay}/${ci.length}`;
+        document.getElementById('rh_strengthCycleText').textContent = ph.strengthNote;
+
+        document.querySelectorAll('.rh-smode-btn').forEach(btn => {
+          btn.dataset.active = String(btn.dataset.rhSmode === rh.strengthMode);
+        });
+        const mode = RH_WORKOUTS[rh.strengthMode] || RH_WORKOUTS.low;
+        const wrap = document.getElementById('rh_workoutExercisesList');
+        wrap.innerHTML = `
+          <div class="text-xs font-bold uppercase pt-1" style="color:#cbb2ff;">${mode.title}</div>
+          <div class="text-xs pb-1" style="color:#9d97bd;">${mode.hint}</div>
+        `;
+        mode.items.forEach(ex => {
+          const done = !!rh.workoutDone[ex.id];
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'rh-check-row w-full rounded-xl p-2.5 flex items-start justify-between gap-2 text-left cursor-pointer';
+          row.dataset.done = done ? 'true' : 'false';
+          row.innerHTML = `
+            <div class="flex items-start gap-2 min-w-0">
+              <span class="mt-0.5 w-4 h-4 rounded-md shrink-0 flex items-center justify-center text-[11px] font-bold" style="border: 1px solid ${done ? '#ffbe73' : 'rgba(168,148,236,0.4)'}; background: ${done ? '#ffbe73' : 'transparent'}; color: #04050c;">${done ? '✓' : ''}</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold" style="color:${done ? '#9d97bd' : '#f7f6ff'};">${ex.name}</div>
+                <div class="text-[11px] mt-0.5" style="color:#9d97bd;">${ex.note}</div>
+              </div>
+            </div>
+            <span class="text-[11px] font-bold whitespace-nowrap shrink-0 px-2 py-0.5 rounded-md" style="background: rgba(110,152,247,0.16); color:#92b6ff;">${ex.dose}</span>
+          `;
+          row.addEventListener('click', () => {
+            rh.workoutDone[ex.id] = !rh.workoutDone[ex.id];
+            rhTap(); saveRh(); renderRhStrength();
+          });
+          wrap.appendChild(row);
+        });
+      }
+
+      function renderRhLabs() {
+        const doneCount = RH_LABS.filter(l => rh.labsState[l.id]?.done).length;
+        document.getElementById('rh_labsCount').textContent = `сдано: ${doneCount} / ${RH_LABS.length}`;
+        const wrap = document.getElementById('rh_labsList');
+        wrap.innerHTML = '';
+        RH_LABS.forEach(lab => {
+          const st = rh.labsState[lab.id] || { done: false, val: '' };
+          const row = document.createElement('div');
+          row.className = 'rh-check-row rounded-xl p-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2';
+          row.dataset.done = st.done ? 'true' : 'false';
+
+          const left = document.createElement('button');
+          left.type = 'button';
+          left.className = 'flex items-start gap-2 text-left flex-1 min-w-0 cursor-pointer';
+          left.innerHTML = `
+            <span class="mt-0.5 w-4 h-4 rounded-md shrink-0 flex items-center justify-center text-[11px] font-bold" style="border: 1px solid ${st.done ? '#f792bd' : 'rgba(168,148,236,0.4)'}; background: ${st.done ? '#f792bd' : 'transparent'}; color: #04050c;">${st.done ? '✓' : ''}</span>
+            <span class="min-w-0">
+              <span class="block text-xs font-bold uppercase" style="color:${st.done ? '#cbb2ff' : '#f7f6ff'};">
+                <span style="color:#ffbe73;">${lab.date}</span> · ${lab.name}
+              </span>
+              <span class="block text-[11px] mt-0.5" style="color:#9d97bd;">${lab.target}</span>
+            </span>
+          `;
+          left.addEventListener('click', () => {
+            rh.labsState[lab.id] = { ...st, done: !st.done };
+            rhTap(); saveRh(); renderRhLabs();
+          });
+
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.value = st.val || '';
+          inp.placeholder = 'результат...';
+          inp.className = 'inline-input text-xs px-2 py-1 w-full sm:w-32';
+          inp.addEventListener('input', (e) => {
+            rh.labsState[lab.id] = { ...(rh.labsState[lab.id] || { done: false }), val: e.target.value };
+            saveRh();
+          });
+
+          row.appendChild(left);
+          row.appendChild(inp);
+          wrap.appendChild(row);
+        });
+      }
+
+      function syncRhTabs() {
+        document.querySelectorAll('.rh-tab-btn').forEach(btn => {
+          btn.dataset.active = String(btn.dataset.rhTab === rh.activeTab);
+        });
+        ['prep', 'month', 'food', 'strength', 'labs'].forEach(t => {
+          document.getElementById(`rh_panel_${t}`).classList.toggle('hidden', rh.activeTab !== t);
+        });
+      }
+
+      function renderRhAll() {
+        renderRhTickers();
+        renderRhWater();
+        renderRhCycle();
+        renderRhPillars();
+        renderRhPrep();
+        renderRhMonth();
+        renderRhFood();
+        renderRhStrength();
+        renderRhLabs();
+        syncRhTabs();
+      }
+
+      /* --- EVENTS --- */
+      document.querySelectorAll('.rh-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          rh.activeTab = btn.dataset.rhTab;
+          rhTap(); saveRh(); syncRhTabs();
+        });
+      });
+
+      document.querySelectorAll('.rh-smode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          rh.strengthMode = btn.dataset.rhSmode;
+          rhTap(); saveRh(); renderRhStrength();
+        });
+      });
+
+      document.querySelectorAll('.rh-cphase-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const chosen = btn.dataset.rhCphase;
+          const ci = getRhCycleInfo(rh.selectedDay);
+          rh.cycle.manualPhase = (chosen === ci.autoPhaseId) ? null : chosen;
+          rhTap(); saveRh(); renderRhTickers(); renderRhCycle(); renderRhMonth(); renderRhStrength();
+        });
+      });
+
+      document.getElementById('rh_clearCycleOverrideBtn').addEventListener('click', () => {
+        rh.cycle.manualPhase = null;
+        rhTap(); saveRh(); renderRhTickers(); renderRhCycle(); renderRhMonth(); renderRhStrength();
+        rhToast('АВТОФАЗА ПО КАЛЕНДАРЮ');
+      });
+
+      document.getElementById('rh_cycleLengthInput').addEventListener('change', (e) => {
+        rh.cycle.length = Math.max(21, Math.min(42, Number(e.target.value) || 25));
+        saveRh(); renderRhTickers(); renderRhCycle(); renderRhMonth(); renderRhStrength();
+      });
+
+      document.getElementById('rh_setCycleDay1Btn').addEventListener('click', () => {
+        const len = rh.cycle.length || 25;
+        const offset = (rh.selectedDay - 1) % len;
+        rh.cycle.startCycleDay = ((len - offset) % len) + 1;
+        rh.cycle.manualPhase = null;
+        rhTap(); saveRh(); renderRhTickers(); renderRhCycle(); renderRhMonth(); renderRhStrength();
+        rhToast(`${getCalDate(rh.selectedDay)} = 1-Й ДЕНЬ ЦИКЛА`);
+      });
+
+      document.getElementById('rh_applyCycleStrengthBtn').addEventListener('click', () => {
+        const ci = getRhCycleInfo(rh.selectedDay);
+        rh.strengthMode = ci.phase.strengthRec;
+        rhTap(); saveRh(); renderRhStrength();
+        rhToast('РЕЖИМ ПОДСТРОЕН ПОД ФАЗУ');
+      });
+
+      document.getElementById('rh_waterGoalInput').addEventListener('change', (e) => {
+        rh.waterGoal = Math.max(1000, Math.min(4000, Number(e.target.value) || 2000));
+        saveRh(); renderRhTickers(); renderRhWater(); renderRhMonth();
+      });
+
+      document.getElementById('rh_waterAdd250').addEventListener('click', () => {
+        const d = getDayObj(rh.selectedDay);
+        d.waterMl = Math.min(4500, (d.waterMl || 0) + 250);
+        rhTap(); saveRh(); renderRhTickers(); renderRhWater(); renderRhMonth();
+      });
+      document.getElementById('rh_waterAdd500').addEventListener('click', () => {
+        const d = getDayObj(rh.selectedDay);
+        d.waterMl = Math.min(4500, (d.waterMl || 0) + 500);
+        rhTap(); saveRh(); renderRhTickers(); renderRhWater(); renderRhMonth();
+      });
+      document.getElementById('rh_waterSub250').addEventListener('click', () => {
+        const d = getDayObj(rh.selectedDay);
+        d.waterMl = Math.max(0, (d.waterMl || 0) - 250);
+        rhTap(); saveRh(); renderRhTickers(); renderRhWater(); renderRhMonth();
+      });
+
+      document.getElementById('rh_sleepInput').addEventListener('input', (e) => {
+        getDayObj(rh.selectedDay).sleep = e.target.value;
+        saveRh();
+      });
+      document.getElementById('rh_energySlider').addEventListener('input', (e) => {
+        const v = Number(e.target.value);
+        getDayObj(rh.selectedDay).energy = v;
+        document.getElementById('rh_energyVal').textContent = `${v} / 10`;
+        saveRh();
+      });
+      document.getElementById('rh_dayNoteInput').addEventListener('input', (e) => {
+        getDayObj(rh.selectedDay).note = e.target.value;
+        saveRh();
+      });
+
+      document.getElementById('rh_prevDayBtn').addEventListener('click', () => {
+        rh.selectedDay = rh.selectedDay > 1 ? rh.selectedDay - 1 : 30;
+        rhTap(); saveRh(); renderRhTickers(); renderRhWater(); renderRhCycle(); renderRhPillars(); renderRhMonth(); renderRhStrength();
+      });
+      document.getElementById('rh_nextDayBtn').addEventListener('click', () => {
+        rh.selectedDay = rh.selectedDay < 30 ? rh.selectedDay + 1 : 1;
+        rhTap(); saveRh(); renderRhTickers(); renderRhWater(); renderRhCycle(); renderRhPillars(); renderRhMonth(); renderRhStrength();
+      });
+
+      document.getElementById('rh_addFoodBtn').addEventListener('click', () => {
+        const inp = document.getElementById('rh_newFoodInput');
+        const val = inp.value.trim();
+        if (!val) return;
+        const cat = rh.foodFilter === 'ВСЕ' ? 'ЗЕЛЕНЬ' : rh.foodFilter;
+        rh.customGroceries.unshift({ id: 'cg_' + Date.now(), cat, name: val, note: 'добавлено вручную' });
+        inp.value = '';
+        rhTap(); saveRh(); renderRhFood();
+        rhToast('ПРОДУКТ ДОБАВЛЕН');
+      });
+
+      document.getElementById('rh_copyBtn').addEventListener('click', async () => {
+        const d = getDayObj(rh.selectedDay);
+        const ci = getRhCycleInfo(rh.selectedDay);
+        const done = RH_PILLARS.filter(p => d.pillars && d.pillars[p.id]).map(p => p.label).join(', ') || 'пока нет';
+        const text = `N0MAD L3DG3R // РИТМ (${getCalDate(rh.selectedDay)})\nЦИКЛ: ДЕНЬ ${ci.cycleDay}/${ci.length} (${ci.phase.short}) | ВОДА: ${d.waterMl}/${rh.waterGoal} мл | СОН: ${d.sleep || '—'} | ЭНЕРГИЯ: ${d.energy || 5}/10\nОПОРЫ: ${done}${d.note ? '\nЗАМЕТКА: ' + d.note : ''}`;
+        try {
+          await navigator.clipboard.writeText(text);
+          rhTap(); rhToast('СВОДКА РИТМА СКОПИРОВАНА');
+        } catch { rhToast('ОШИБКА КОПИРОВАНИЯ'); }
+      });
+
+      renderRhAll();
+      applyAppMode();
+    })();
   </script>
 </body>
 </html>
