@@ -1095,7 +1095,7 @@
               </div>
               <div class="text-right">
                 <div class="text-[11px]" style="color:#aba5c9;">цель месяца</div>
-                <input id="gr_monthGoalInput" type="number" min="0" step="5000" value="150000" class="inline-input text-xs font-bold text-right w-28 px-2 py-1 mt-0.5 tabular-nums" style="color:#cbb2ff;" />
+                <input id="gr_monthGoalInput" type="number" min="0" step="5000" value="500000" class="inline-input text-xs font-bold text-right w-28 px-2 py-1 mt-0.5 tabular-nums" style="color:#cbb2ff;" />
               </div>
             </div>
 
@@ -2545,14 +2545,9 @@
                 ` : `<span class="text-xs" style="color:#c99259;">${sym}</span>`}
               </div>
 
-              ${!needsRate ? `
-                <div class="flex items-center gap-1">
-                  <button type="button" data-inc-boost="${inc.id}" data-boost="${b1}" class="cyber-btn px-2 py-1 rounded-lg text-xs cursor-pointer" style="color:#ffbe73;">${l1}</button>
-                  <button type="button" data-inc-boost="${inc.id}" data-boost="${b2}" class="cyber-btn px-2 py-1 rounded-lg text-xs cursor-pointer" style="color:#92b6ff;">${l2}</button>
-                </div>
-              ` : `
+              ${needsRate ? `
                 <span id="inc-usdt-${inc.id}" class="font-display text-xs tabular-nums" style="color:#ffbe73;">= ${fmtMoney(usdtVal, 'USDT')}</span>
-              `}
+              ` : ''}
             </div>
 
             ${needsRate ? `
@@ -5013,7 +5008,7 @@
             horizon: 'long',
             color: '#92b6ff',
             goalCurr: 'RUB',
-            monthGoal: 100000,
+            monthGoal: 0,
             audience: [
               { id: 'v_tg', name: 'TELEGRAM', count: 0, delta: 0, goal: 2000 },
               { id: 'v_th', name: 'THREADS', count: 0, delta: 0, goal: 2000 },
@@ -5029,7 +5024,7 @@
             horizon: 'long',
             color: '#f792bd',
             goalCurr: 'RUB',
-            monthGoal: 80000,
+            monthGoal: 0,
             audience: [
               { id: 'k_yt', name: 'YOUTUBE', count: 0, delta: 0, goal: 2000 },
               { id: 'k_ig', name: 'INSTAGRAM', count: 0, delta: 0, goal: 3000 },
@@ -5076,7 +5071,7 @@
           id: 'sc_dm',
           title: 'DM + ПРОТОТИП',
           color: '#ffbe73',
-          text: 'привет! увидел(а) ваш проект — продукт сильный, но текущий сайт/визуал занижает уровень. за 20 минут собрал(а) живой концепт первого экрана, как это может выглядеть: [ссылка]. если откликается — соберу весь сайт за 3 дня (50 000 ₽) или сразу с пакетом 10 reels (90 000 ₽). глянете?'
+          text: 'привет! увидела ваш проект — продукт сильный, но текущий сайт и визуал занижают его уровень. за 20 минут собрала живой концепт первого экрана, как это может выглядеть: [ссылка]. если откликается — соберу весь сайт за 3 дня (50 000 ₽) или сразу с пакетом 10 reels (90 000 ₽). глянете?'
         },
         {
           id: 'sc_tg',
@@ -5088,7 +5083,7 @@
           id: 'sc_th',
           title: 'ПОСТ В THREADS',
           color: '#cbb2ff',
-          text: 'собрал(а) сайт за вечер вместо 3 недель на тильде — вот как выглядит первый экран. если у вас сильный продукт, но сайт или reels не дотягивают до вашего чека — напишите в лс, сделаю мини-концепт первого экрана.'
+          text: 'собрала сайт за вечер вместо 3 недель на тильде — вот как выглядит первый экран. если у вас сильный продукт, но сайт или reels не дотягивают до вашего чека — напишите в лс, сделаю мини-концепт первого экрана.'
         }
       ];
 
@@ -5144,7 +5139,9 @@
           const rawName = String(sp.name || `ПРОЕКТ ${idx + 1}`).trim();
           const mappedName = GR_LEGACY_SPACE_NAMES[rawName] || rawName;
           let mGoal = Math.max(0, Number(sp.monthGoal) || 0);
-          if (sp.id === 'sp_cash' && mGoal === 120000) mGoal = 500000;
+          if (sp.id === 'sp_cash' && (mGoal === 120000 || mGoal === 150000)) mGoal = 500000;
+          if (sp.id === 'sp_vibe' && mGoal === 100000) mGoal = 0;
+          if (sp.id === 'sp_cinema' && mGoal === 80000) mGoal = 0;
           return {
             id: sp.id || grUid(),
             name: mappedName,
@@ -5493,8 +5490,6 @@
                   ${badge}
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
-                  <button type="button" data-gr-ch-sp="${space.id}" data-gr-ch-bump="${ch.id}" data-bump="10" class="cyber-btn px-1.5 py-0.5 rounded-lg text-[10px] font-bold cursor-pointer" style="color:#92b6ff;">+10</button>
-                  <button type="button" data-gr-ch-sp="${space.id}" data-gr-ch-bump="${ch.id}" data-bump="50" class="cyber-btn px-1.5 py-0.5 rounded-lg text-[10px] font-bold cursor-pointer" style="color:#cbb2ff;">+50</button>
                   <button type="button" data-gr-ch-sp="${space.id}" data-gr-ch-del="${ch.id}" title="Удалить" class="px-1 text-[11px] cursor-pointer hover:text-white" style="color:#787299;">×</button>
                 </div>
               </div>
