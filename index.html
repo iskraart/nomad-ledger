@@ -1164,7 +1164,7 @@
               ВОРОНКА И КАНАЛЫ
             </button>
             <button type="button" data-gr-tab="roadmap" data-active="false" class="gr-tab-btn tab-pill px-3 py-2 rounded-xl text-[11px] font-bold tracking-wider uppercase whitespace-nowrap cursor-pointer">
-              ПУТЬ И 2 ВЕКТОРА
+              ЦЕЛЬ 15М И ПУТЬ
             </button>
           </div>
 
@@ -1394,8 +1394,75 @@
             </div>
           </section>
 
-          <!-- TAB 3: ROADMAP & 2 LONG-TERM VECTORS -->
+          <!-- TAB 3: BIG GOAL 15M, ROADMAP & 2 LONG-TERM VECTORS -->
           <section id="gr_tab_roadmap" class="hidden space-y-3">
+
+            <!-- BIG GOAL 15M CAPITAL PIPELINE (COMPOUND GROWTH x1.5 / x2 / x3) -->
+            <div class="cyber-panel hud-corners scan-grid rounded-2xl p-4 space-y-3" style="--glow: rgba(242, 158, 76, 0.28); --accent-edge: #f29e4c;">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-xs font-bold tracking-widest uppercase" style="color:#ffbe73;">БОЛЬШАЯ ЦЕЛЬ //</span>
+                  <input id="gr_bgTitle" type="text" value="КВАРТИРА" aria-label="Название большой цели" class="inline-input text-xs font-bold uppercase w-32 sm:w-40 px-1.5 py-0.5 text-white" />
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-gr-gx="1.5" class="gr-gx-btn chip-filter px-2 py-0.5 rounded-xl text-[10px] font-bold uppercase cursor-pointer">×1.5/ГОД</button>
+                  <button type="button" data-gr-gx="2" data-active="true" class="gr-gx-btn chip-filter px-2 py-0.5 rounded-xl text-[10px] font-bold uppercase cursor-pointer">×2/ГОД</button>
+                  <button type="button" data-gr-gx="3" class="gr-gx-btn chip-filter px-2 py-0.5 rounded-xl text-[10px] font-bold uppercase cursor-pointer">×3/ГОД</button>
+                </div>
+              </div>
+
+              <!-- Key Big Goal Controls -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div class="rounded-xl p-2 space-y-0.5" style="background: rgba(10,11,26,0.85); border: 1px solid rgba(242,158,76,0.34);">
+                  <div class="text-[10px] uppercase" style="color:#9d97bd;">ЦЕЛЬ (₽)</div>
+                  <input id="gr_bgTarget" type="number" min="100000" step="500000" value="15000000" class="inline-input w-full text-xs font-display font-bold tabular-nums px-1 py-0.5" style="color:#ffbe73;" />
+                </div>
+                <div class="rounded-xl p-2 space-y-0.5" style="background: rgba(10,11,26,0.85); border: 1px solid rgba(110,152,247,0.32);">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-[10px] uppercase" style="color:#9d97bd;">ЕСТЬ (₽)</span>
+                    <button id="gr_bgPullReserveBtn" type="button" title="Подтянуть резерв из кошелька" class="text-[9px] font-bold uppercase cursor-pointer" style="color:#92b6ff;">ИЗ КОШ.</button>
+                  </div>
+                  <input id="gr_bgSaved" type="number" min="0" step="50000" value="0" class="inline-input w-full text-xs font-display font-bold tabular-nums px-1 py-0.5 text-white" />
+                </div>
+                <div class="rounded-xl p-2 space-y-0.5" style="background: rgba(10,11,26,0.85); border: 1px solid rgba(173,140,247,0.32);">
+                  <div class="text-[10px] uppercase" style="color:#9d97bd;">СТАРТ / МЕС</div>
+                  <input id="gr_bgStartInc" type="number" min="50000" step="50000" value="500000" class="inline-input w-full text-xs font-display font-bold tabular-nums px-1 py-0.5" style="color:#cbb2ff;" />
+                </div>
+                <div class="rounded-xl p-2 space-y-0.5" style="background: rgba(10,11,26,0.85); border: 1px solid rgba(230,108,159,0.34);">
+                  <div class="text-[10px] uppercase" style="color:#9d97bd;">В КАПИТАЛ (%)</div>
+                  <input id="gr_bgSavePct" type="number" min="10" max="90" step="5" value="45" class="inline-input w-full text-xs font-display font-bold tabular-nums px-1 py-0.5" style="color:#f792bd;" />
+                </div>
+              </div>
+
+              <!-- Progress + Timeline + Next Month Step -->
+              <div class="rounded-xl p-3 space-y-2" style="background: rgba(8,9,22,0.88); border: 1px solid rgba(168,148,236,0.28);">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <div>
+                    <div class="text-[10px] uppercase" style="color:#9d97bd;">СРОК ДО ЦЕЛИ ПРИ РОСТЕ <span id="gr_bgGrowthLabel" class="font-bold text-white">×2/ГОД</span></div>
+                    <div id="gr_bgEtaBig" class="font-display text-xl sm:text-2xl font-bold tabular-nums glow-amber mt-0.5">0 МЕС</div>
+                  </div>
+                  <div class="text-right space-y-0.5">
+                    <div class="text-[10px] uppercase" style="color:#9d97bd;">ШАГ СЛЕДУЮЩЕГО МЕСЯЦА</div>
+                    <div id="gr_bgNextStep" class="font-display text-xs sm:text-sm font-bold tabular-nums" style="color:#92b6ff;">+0 ₽ (+0%)</div>
+                  </div>
+                </div>
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-[11px] tabular-nums">
+                    <span style="color:#aba5c9;">ПРОГРЕСС КАПИТАЛА</span>
+                    <span id="gr_bgPctLabel" class="font-display font-bold" style="color:#ffbe73;">0%</span>
+                  </div>
+                  <div class="w-full h-2.5 rounded-full overflow-hidden p-0.5" style="background: rgba(6,7,18,0.95); border: 1px solid rgba(168,148,236,0.28);">
+                    <div id="gr_bgProgressBar" class="reactor-bar h-full rounded-full transition-all duration-300" style="width: 0%;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Compound Pipeline Stages -->
+              <div class="space-y-1.5">
+                <div class="text-[10px] font-bold tracking-wider uppercase" style="color:#cbb2ff;">ПАЙПЛАЙН ПО ЭТАПАМ (ПЛАВНЫЙ РОСТ КАЖДЫЙ МЕСЯЦ)</div>
+                <div id="gr_bgPipelineList" class="space-y-2"></div>
+              </div>
+            </div>
 
             <!-- 3-Phase Unified Path -->
             <div class="cyber-panel hud-corners rounded-2xl p-4 space-y-3" style="--glow: rgba(165, 128, 242, 0.24); --accent-edge: #ad8cf7;">
@@ -5099,6 +5166,17 @@
         };
       }
 
+      function getDefaultBigGoal() {
+        return {
+          title: 'КВАРТИРА',
+          target: 15000000,
+          saved: 0,
+          startIncome: 500000,
+          savePct: 45,
+          growthX: 2
+        };
+      }
+
       function getDefaultHud() {
         return {
           scope: 'all',
@@ -5108,6 +5186,7 @@
           updatedAt: '',
           spaces: getDefaultSpaces(),
           game: getDefaultGame(),
+          bigGoal: getDefaultBigGoal(),
           roadmap: {},
           projects: [
             { id: 'p_v1', vector: 'vibe', title: 'витрина кейсов antigravity + гайд по вкусу', goal: 'первый онлайн-продукт', stage: 'idea' },
@@ -5166,6 +5245,16 @@
           dayIso: today,
           dayActs: isSameDay ? { ...defGame.dayActs, ...(rawGame.dayActs || {}) } : { ...defGame.dayActs }
         };
+        const defBg = getDefaultBigGoal();
+        const rawBg = raw.bigGoal && typeof raw.bigGoal === 'object' ? raw.bigGoal : {};
+        const bigGoal = {
+          title: String(rawBg.title || defBg.title),
+          target: Math.max(100000, Number(rawBg.target) || defBg.target),
+          saved: Math.max(0, Number(rawBg.saved) || 0),
+          startIncome: Math.max(50000, Number(rawBg.startIncome) || defBg.startIncome),
+          savePct: Math.min(90, Math.max(10, Number(rawBg.savePct) || defBg.savePct)),
+          growthX: [1.5, 2, 3].includes(Number(rawBg.growthX)) ? Number(rawBg.growthX) : defBg.growthX
+        };
         const validScope = raw.scope === 'all' || spaces.some(s => s.id === raw.scope) ? raw.scope : 'all';
         const validTab = ['builder', 'sales', 'traffic', 'roadmap'].includes(raw.tab) ? raw.tab : 'builder';
         return {
@@ -5175,6 +5264,7 @@
           tab: validTab,
           spaces,
           game,
+          bigGoal,
           roadmap: raw.roadmap && typeof raw.roadmap === 'object' ? raw.roadmap : {},
           projects: Array.isArray(raw.projects) ? raw.projects : def.projects
         };
@@ -5826,6 +5916,119 @@
         `).join('');
       }
 
+      /* --- RENDER: BIG GOAL 15M COMPOUND PIPELINE --- */
+      const GR_BG_LEVERS = [
+        'landings / reels: стабильные 500к+ на связках 50–90к и ретейнерах',
+        'поднятие чека до 120–180к + делегирование рутины и первые продукты A1_GEN',
+        'масштабирование A1_GEN (онлайн-продукты + автопродажи) и высокий чек через вкус',
+        'медиа-капитал: бренд-интеграции, авторские запуски и продакшн СКИТ',
+        'выход на финишную прямую и закрытие капитала цели'
+      ];
+      const GR_BG_MONTHS = ['ЯНВ','ФЕВ','МАР','АПР','МАЙ','ИЮН','ИЮЛ','АВГ','СЕН','ОКТ','НОЯ','ДЕК'];
+
+      function grFmtShortRub(n) {
+        const v = Number(n) || 0;
+        if (v >= 1000000) return `${(v / 1000000).toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1')} М ₽`;
+        if (v >= 1000) return `${Math.round(v / 1000)}К ₽`;
+        return `${Math.round(v)} ₽`;
+      }
+
+      function renderBigGoal() {
+        const bg = grHud.bigGoal;
+        const titleEl = document.getElementById('gr_bgTitle');
+        const targetEl = document.getElementById('gr_bgTarget');
+        const savedEl = document.getElementById('gr_bgSaved');
+        const startEl = document.getElementById('gr_bgStartInc');
+        const pctEl = document.getElementById('gr_bgSavePct');
+
+        if (document.activeElement !== titleEl) titleEl.value = bg.title;
+        if (document.activeElement !== targetEl) targetEl.value = bg.target;
+        if (document.activeElement !== savedEl) savedEl.value = bg.saved;
+        if (document.activeElement !== startEl) startEl.value = bg.startIncome;
+        if (document.activeElement !== pctEl) pctEl.value = bg.savePct;
+
+        document.querySelectorAll('.gr-gx-btn').forEach(b => {
+          b.dataset.active = String(Number(b.dataset.grGx) === Number(bg.growthX));
+        });
+
+        const monthlyMult = Math.pow(bg.growthX, 1 / 12);
+        const monthlyPct = ((monthlyMult - 1) * 100).toFixed(1);
+        const nextMonthAdd = Math.round(bg.startIncome * (monthlyMult - 1));
+
+        document.getElementById('gr_bgGrowthLabel').textContent = `×${bg.growthX}/ГОД`;
+        document.getElementById('gr_bgNextStep').textContent = `+${grFmtNum(nextMonthAdd)} ₽ (+${monthlyPct}% / МЕС)`;
+
+        const curPct = Math.min(100, Math.round((bg.saved / bg.target) * 100));
+        document.getElementById('gr_bgPctLabel').textContent = `${curPct}% · ${grFmtShortRub(bg.saved)} / ${grFmtShortRub(bg.target)}`;
+        document.getElementById('gr_bgProgressBar').style.width = `${curPct}%`;
+
+        // Simulate month by month until target reached (max 60 months)
+        let cap = bg.saved;
+        let inc = bg.startIncome;
+        let months = 0;
+        const stages = [];
+        let stageStartM = 1;
+        let stageStartInc = inc;
+        let stageSaved = 0;
+
+        while (cap < bg.target && months < 60) {
+          months += 1;
+          const addCap = inc * (bg.savePct / 100);
+          cap += addCap;
+          stageSaved += addCap;
+          const isEndOfBlock = months % 6 === 0 || cap >= bg.target || months === 60;
+          if (isEndOfBlock) {
+            stages.push({
+              fromM: stageStartM,
+              toM: months,
+              incFrom: stageStartInc,
+              incTo: inc,
+              added: stageSaved,
+              cumCap: Math.min(cap, bg.target),
+              pct: Math.min(100, Math.round((cap / bg.target) * 100))
+            });
+            stageStartM = months + 1;
+            stageStartInc = inc * monthlyMult;
+            stageSaved = 0;
+          }
+          inc = inc * monthlyMult;
+        }
+
+        const etaDate = new Date();
+        etaDate.setMonth(etaDate.getMonth() + months);
+        const etaStr = `${GR_BG_MONTHS[etaDate.getMonth()]} ${etaDate.getFullYear()}`;
+        const yearsStr = (months / 12).toFixed(1);
+        document.getElementById('gr_bgEtaBig').textContent = cap >= bg.target
+          ? `${months} МЕС (~${yearsStr} ГОДА · ${etaStr})`
+          : `60+ МЕС`;
+
+        const list = document.getElementById('gr_bgPipelineList');
+        if (!stages.length) {
+          list.innerHTML = '<div class="text-xs font-bold" style="color:#ffbe73;">ЦЕЛЬ УЖЕ ДОСТИГНУТА</div>';
+          return;
+        }
+        const colors = ['#ffbe73', '#92b6ff', '#cbb2ff', '#f792bd'];
+        list.innerHTML = stages.map((st, idx) => {
+          const col = colors[idx % colors.length];
+          const lever = GR_BG_LEVERS[Math.min(idx, GR_BG_LEVERS.length - 1)];
+          return `
+            <div class="rounded-xl p-2.5 space-y-1.5" style="background: rgba(12,13,30,0.84); border: 1px solid rgba(168,148,236,0.24);">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md uppercase tabular-nums" style="background: rgba(165,128,242,0.16); color:${col};">МЕС ${st.fromM}–${st.toM}</span>
+                  <span class="text-[11px] font-bold tabular-nums text-white">${grFmtShortRub(st.incFrom)} -> ${grFmtShortRub(st.incTo)} / мес</span>
+                </div>
+                <span class="text-[11px] font-display font-bold tabular-nums" style="color:${col};">${grFmtShortRub(st.cumCap)} (${st.pct}%)</span>
+              </div>
+              <div class="text-[10px] leading-snug" style="color:#aba5c9;">${lever} · в капитал +${grFmtShortRub(st.added)}</div>
+              <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: rgba(6,7,18,0.92);">
+                <div class="reactor-bar h-full rounded-full" style="width:${st.pct}%;"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
       function applySubTab() {
         const t = grHud.tab || 'builder';
         document.querySelectorAll('.gr-tab-btn').forEach(b => {
@@ -5842,6 +6045,7 @@
         applySubTab();
         renderOverview();
         renderGameBuilder();
+        renderBigGoal();
         renderAudience();
         renderSalePresets();
         renderSalesList();
@@ -6325,9 +6529,44 @@
         }
       });
 
+      // Big Goal 15M events
+      document.querySelectorAll('.gr-gx-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          grHud.bigGoal.growthX = Number(btn.dataset.grGx) || 2;
+          grTap(); saveHud(); renderBigGoal();
+        });
+      });
+      document.getElementById('gr_bgTitle').addEventListener('input', (e) => {
+        grHud.bigGoal.title = e.target.value || 'КВАРТИРА';
+        saveHud();
+      });
+      [
+        ['gr_bgTarget', 'target', 100000],
+        ['gr_bgSaved', 'saved', 0],
+        ['gr_bgStartInc', 'startIncome', 50000],
+        ['gr_bgSavePct', 'savePct', 10]
+      ].forEach(([elId, key, minVal]) => {
+        document.getElementById(elId).addEventListener('input', (e) => {
+          let v = Math.max(minVal, Number(e.target.value) || 0);
+          if (key === 'savePct') v = Math.min(90, v);
+          grHud.bigGoal[key] = v;
+          saveHud(); renderBigGoal();
+        });
+      });
+      document.getElementById('gr_bgPullReserveBtn').addEventListener('click', () => {
+        let resRub = 0;
+        if (typeof computeLedgerStats === 'function') {
+          const st = computeLedgerStats('RUB');
+          resRub = Math.round((st.totalReserve || 0) + (st.longTermTotal || 0));
+        }
+        grHud.bigGoal.saved = resRub;
+        grSuccess(); saveHud(); renderBigGoal();
+        grToast(`ПОДТЯНУТО ИЗ КОШЕЛЬКА: ${grFmtMoney(resRub, 'RUB')}`);
+      });
+
       // Refresh live wallet metrics whenever user switches to Growth tab
       window.addEventListener('nomad:appmode', (e) => {
-        if (e.detail === 'growth') { renderOverview(); renderGameBuilder(); }
+        if (e.detail === 'growth') { renderOverview(); renderGameBuilder(); renderBigGoal(); }
       });
 
       renderGrAll();
