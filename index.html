@@ -1172,7 +1172,7 @@
             <div class="cyber-panel hud-corners rounded-2xl p-4 space-y-3" style="--glow: rgba(242, 158, 76, 0.24); --accent-edge: #f29e4c;">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-xs font-bold tracking-widest uppercase" style="color:#ffbe73;">ЗАФИКСИРОВАТЬ ПРОДАЖУ / ПРИХОД</span>
-                <select id="gr_saleSpaceSelect" aria-label="Проект продажи" class="inline-input text-[11px] font-bold px-2 py-0.5 uppercase cursor-pointer" style="color:#cbb2ff;"></select>
+                <select id="gr_saleSpaceSelect" aria-label="Проект продажи" class="inline-input text-[11px] font-bold px-2 py-0.5 cursor-pointer" style="color:#cbb2ff;"></select>
               </div>
 
               <!-- 1-Tap Product / Service Presets -->
@@ -4895,7 +4895,7 @@
         return [
           {
             id: 'sp_cash',
-            name: 'УСЛУГИ ANTIGRAVITY',
+            name: 'landings / reels',
             horizon: 'short',
             color: '#ffbe73',
             goalCurr: 'RUB',
@@ -4910,7 +4910,7 @@
           },
           {
             id: 'sp_vibe',
-            name: 'ВАЙБ-КОДИНГ И ВКУС',
+            name: 'A1_GEN',
             horizon: 'long',
             color: '#92b6ff',
             goalCurr: 'RUB',
@@ -4926,7 +4926,7 @@
           },
           {
             id: 'sp_cinema',
-            name: 'ПУТЕШЕСТВИЯ, СКИТ, КИНО',
+            name: 'СКИТ',
             horizon: 'long',
             color: '#f792bd',
             goalCurr: 'RUB',
@@ -4960,6 +4960,12 @@
         };
       }
 
+      const GR_LEGACY_SPACE_NAMES = {
+        'УСЛУГИ ANTIGRAVITY': 'landings / reels',
+        'ВАЙБ-КОДИНГ И ВКУС': 'A1_GEN',
+        'ПУТЕШЕСТВИЯ, СКИТ, КИНО': 'СКИТ'
+      };
+
       function normalizeHud(raw) {
         const def = getDefaultHud();
         if (!raw || typeof raw !== 'object') return def;
@@ -4972,17 +4978,21 @@
           if (raw.channels) spaces[0].channels = raw.channels;
           if (raw.monthGoal) spaces[0].monthGoal = Number(raw.monthGoal) || 120000;
         }
-        spaces = spaces.map((sp, idx) => ({
-          id: sp.id || grUid(),
-          name: String(sp.name || `ПРОЕКТ ${idx + 1}`).toUpperCase(),
-          horizon: sp.horizon === 'short' ? 'short' : 'long',
-          color: sp.color || GR_SPACE_COLORS[idx % GR_SPACE_COLORS.length],
-          goalCurr: sp.goalCurr || 'RUB',
-          monthGoal: Math.max(0, Number(sp.monthGoal) || 0),
-          audience: Array.isArray(sp.audience) ? sp.audience : [],
-          funnel: { reach: 0, clicks: 0, leads: 0, sales: 0, ...(sp.funnel || {}) },
-          channels: sp.channels && typeof sp.channels === 'object' ? sp.channels : {}
-        }));
+        spaces = spaces.map((sp, idx) => {
+          const rawName = String(sp.name || `ПРОЕКТ ${idx + 1}`).trim();
+          const mappedName = GR_LEGACY_SPACE_NAMES[rawName] || rawName;
+          return {
+            id: sp.id || grUid(),
+            name: mappedName,
+            horizon: sp.horizon === 'short' ? 'short' : 'long',
+            color: sp.color || GR_SPACE_COLORS[idx % GR_SPACE_COLORS.length],
+            goalCurr: sp.goalCurr || 'RUB',
+            monthGoal: Math.max(0, Number(sp.monthGoal) || 0),
+            audience: Array.isArray(sp.audience) ? sp.audience : [],
+            funnel: { reach: 0, clicks: 0, leads: 0, sales: 0, ...(sp.funnel || {}) },
+            channels: sp.channels && typeof sp.channels === 'object' ? sp.channels : {}
+          };
+        });
         const validScope = raw.scope === 'all' || spaces.some(s => s.id === raw.scope) ? raw.scope : 'all';
         return {
           ...def,
@@ -5158,7 +5168,7 @@
           const isAct = grHud.scope === sp.id;
           const subs = sp.audience.reduce((a, c) => a + (Number(c.count) || 0), 0);
           return `
-            <button type="button" data-gr-scope="${sp.id}" data-active="${isAct}" class="tab-pill px-3 py-1.5 rounded-xl text-[11px] font-bold tracking-wider uppercase whitespace-nowrap cursor-pointer shrink-0 flex items-center gap-1.5">
+            <button type="button" data-gr-scope="${sp.id}" data-active="${isAct}" class="tab-pill px-3 py-1.5 rounded-xl text-[11px] font-bold tracking-wider whitespace-nowrap cursor-pointer shrink-0 flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full shrink-0" style="background:${sp.color};"></span>
               <span>#${idx + 1} ${grEsc(sp.name)}</span>
               <span class="text-[10px] opacity-75 tabular-nums">${subs > 0 ? grFmtNum(subs) : ''}</span>
