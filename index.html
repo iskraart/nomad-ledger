@@ -936,12 +936,54 @@
     <!-- MAIN WORKSPACE (GROWTH // ONLINE PROJECTS & MEDIA) -->
     <div id="growthWorkspace" class="hidden space-y-4">
 
-      <!-- PULSE HERO PANEL (REFERENCE-STYLE LIVE NUMBERS) -->
+      <!-- PROJECT TABS & PRIORITY RANKING BAR -->
+      <section class="cyber-panel rounded-2xl p-3 space-y-2.5" style="--glow: rgba(110, 152, 247, 0.22);">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-[11px] font-bold tracking-widest uppercase" style="color:#92b6ff;">ПРОЕКТЫ // ПРИОРИТЕТ</span>
+            <span id="gr_activeRankBadge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tabular-nums" style="background: rgba(165,128,242,0.18); color:#cbb2ff;">РАНГ #1</span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="gr_rankUpBtn" type="button" title="Выше в приоритете" class="hidden cyber-btn px-2 py-1 rounded-xl text-[10px] font-bold cursor-pointer" style="color:#92b6ff;">↑ ВЫШЕ</button>
+            <button id="gr_rankDownBtn" type="button" title="Ниже в приоритете" class="hidden cyber-btn px-2 py-1 rounded-xl text-[10px] font-bold cursor-pointer" style="color:#cbb2ff;">↓ НИЖЕ</button>
+            <button id="gr_delSpaceBtn" type="button" title="Удалить проект" class="hidden cyber-btn px-2 py-1 rounded-xl text-[10px] font-bold cursor-pointer" style="color:#f792bd;">×</button>
+            <button id="gr_toggleSpaceFormBtn" type="button" class="cyber-btn px-2.5 py-1 rounded-xl text-[10px] font-bold uppercase cursor-pointer" style="color:#ffbe73;">+ ПРОЕКТ</button>
+          </div>
+        </div>
+
+        <div id="gr_spaceTabsBar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
+
+        <!-- Inline Create Project Form -->
+        <div id="gr_addSpaceForm" class="hidden rounded-xl p-3 space-y-2" style="background: rgba(10,11,26,0.92); border: 1px solid rgba(110,152,247,0.42);">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="gr_newSpaceName" type="text" placeholder="название проекта (напр. бренд / курс)" class="inline-input sm:col-span-2 w-full text-xs px-2.5 py-1.5" />
+            <select id="gr_newSpaceHorizon" aria-label="Горизонт проекта" class="inline-input w-full text-xs px-2 py-1.5 cursor-pointer">
+              <option value="short">краткосрок · кэш</option>
+              <option value="long">долгосрок · медиа</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 items-center">
+            <input id="gr_newSpaceGoal" type="number" min="0" step="5000" placeholder="цель месяца (напр. 100000)" class="inline-input w-full text-xs px-2.5 py-1.5 tabular-nums" />
+            <select id="gr_newSpaceCurr" aria-label="Валюта проекта" class="inline-input w-full text-xs px-2 py-1.5 font-bold uppercase cursor-pointer">
+              <option value="RUB">RUB ₽</option>
+              <option value="USD">USD $</option>
+              <option value="EUR">EUR €</option>
+              <option value="USDT">USDT</option>
+            </select>
+            <div class="col-span-2 sm:col-span-1 flex items-center justify-end gap-1.5">
+              <button id="gr_cancelSpaceBtn" type="button" class="cyber-btn px-2.5 py-1 rounded-xl text-[11px] cursor-pointer" style="color:#9d97bd;">отмена</button>
+              <button id="gr_saveSpaceBtn" type="button" class="cyber-btn px-3 py-1 rounded-xl text-[11px] font-bold cursor-pointer" style="color:#ffbe73;">создать</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- OVERVIEW HERO PANEL -->
       <section class="cyber-panel hud-corners scan-grid rounded-2xl p-3.5 sm:p-4 space-y-3" style="--glow: rgba(165, 128, 242, 0.28); --accent-edge: #ad8cf7;">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-baseline gap-2.5 min-w-0">
             <span class="font-heading text-xs sm:text-sm tracking-widest uppercase text-white">ОБЗОР</span>
-            <span class="text-xs truncate" style="color:#aba5c9;">проекты, продажи и аудитория</span>
+            <span id="gr_overviewScopeLabel" class="text-xs truncate" style="color:#aba5c9;">все проекты · сводка</span>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button id="gr_syncWalletBtn" type="button" class="cyber-btn px-2.5 py-1 rounded-xl text-[11px] font-bold uppercase tracking-wider cursor-pointer" style="color:#ffbe73;">КОШЕЛЁК</button>
@@ -949,7 +991,7 @@
           </div>
         </div>
 
-        <!-- 3 Reference KPI Cards -->
+        <!-- 3 KPI Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <!-- Card 1: Audience / Socials -->
           <div class="gr-pulse-card rounded-2xl p-3.5 space-y-2.5">
@@ -986,7 +1028,7 @@
             <div>
               <div id="gr_pulseLeadsBig" class="font-display text-3xl sm:text-4xl font-bold tabular-nums glow-rose leading-none">+0</div>
               <div class="text-xs mt-1.5" style="color:#aba5c9;">новых заявок · 7 дней</div>
-              <div id="gr_pulseActiveSub" class="text-[11px] font-bold mt-0.5 tabular-nums" style="color:#e6e1ff;">0 проектов в работе</div>
+              <div id="gr_pulseActiveSub" class="text-[11px] font-bold mt-0.5 tabular-nums" style="color:#e6e1ff;">0 релизов в работе</div>
             </div>
             <div class="flex items-center gap-1.5 text-[11px] pt-0.5" style="color:#9d97bd;">
               <span class="gr-dot-pulse" style="background:#f792bd; box-shadow: 0 0 8px #f792bd;"></span>
@@ -1085,8 +1127,11 @@
           <!-- Audience Tracker by Platform -->
           <section class="cyber-panel hud-corners rounded-2xl p-4 space-y-3" style="--glow: rgba(110, 152, 247, 0.26); --accent-edge: #6e98f7;">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold tracking-widest uppercase" style="color:#92b6ff;">РОСТ АУДИТОРИИ</span>
-              <button id="gr_addChannelBtn" type="button" class="cyber-btn px-2 py-1 rounded-xl text-[10px] font-bold uppercase cursor-pointer" style="color:#92b6ff;">+ ПЛОЩАДКА</button>
+              <div class="min-w-0">
+                <span class="text-xs font-bold tracking-widest uppercase" style="color:#92b6ff;">РОСТ АУДИТОРИИ</span>
+                <div id="gr_audienceScopeHint" class="text-[10px] truncate" style="color:#9d97bd;">по всем проектам</div>
+              </div>
+              <button id="gr_addChannelBtn" type="button" class="cyber-btn px-2 py-1 rounded-xl text-[10px] font-bold uppercase cursor-pointer shrink-0" style="color:#92b6ff;">+ ПЛОЩАДКА</button>
             </div>
             <div id="gr_audienceList" class="space-y-2"></div>
             <div id="gr_addChannelForm" class="hidden rounded-xl p-2.5 space-y-2" style="background: rgba(10,11,26,0.92); border: 1px solid rgba(110,152,247,0.42);">
@@ -1127,7 +1172,7 @@
             <div class="cyber-panel hud-corners rounded-2xl p-4 space-y-3" style="--glow: rgba(242, 158, 76, 0.24); --accent-edge: #f29e4c;">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-xs font-bold tracking-widest uppercase" style="color:#ffbe73;">ЗАФИКСИРОВАТЬ ПРОДАЖУ / ПРИХОД</span>
-                <span class="text-[11px]" style="color:#9d97bd;">автопередача во вкладку финансы</span>
+                <select id="gr_saleSpaceSelect" aria-label="Проект продажи" class="inline-input text-[11px] font-bold px-2 py-0.5 uppercase cursor-pointer" style="color:#cbb2ff;"></select>
               </div>
 
               <!-- 1-Tap Product / Service Presets -->
@@ -1208,7 +1253,10 @@
             <!-- Weekly Funnel Calculator -->
             <div class="cyber-panel hud-corners rounded-2xl p-4 space-y-3" style="--glow: rgba(230, 108, 159, 0.24); --accent-edge: #e66c9f;">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-bold tracking-widest uppercase" style="color:#f792bd;">ВОРОНКА НЕДЕЛИ // ОХВАТЫ -> ПРОДАЖИ</span>
+                <div>
+                  <span class="text-xs font-bold tracking-widest uppercase" style="color:#f792bd;">ВОРОНКА НЕДЕЛИ // ОХВАТЫ -> ПРОДАЖИ</span>
+                  <div id="gr_funnelScopeNote" class="text-[10px] mt-0.5" style="color:#9d97bd;">сводка по всем проектам</div>
+                </div>
                 <button id="gr_resetFunnelBtn" type="button" class="cyber-btn px-2.5 py-1 rounded-xl text-[10px] font-bold uppercase cursor-pointer" style="color:#9d97bd;">СБРОС НЕДЕЛИ</button>
               </div>
 
@@ -4762,10 +4810,10 @@
 
       /* --- STATIC CATALOGS (NOT STORED IN CLOUDSTORAGE) --- */
       const GR_SALE_PRESETS = [
-        { title: 'лендинг antigravity', amount: 25000, curr: 'RUB', horizon: 'short', vector: 'sites', source: 'tg_chats' },
-        { title: 'пакет рилсов (5 шт)', amount: 15000, curr: 'RUB', horizon: 'short', vector: 'reels', source: 'threads' },
-        { title: 'мини-продукт / гайд', amount: 4900, curr: 'RUB', horizon: 'long', vector: 'product', source: 'tg_channel' },
-        { title: 'продакшн / скит', amount: 40000, curr: 'RUB', horizon: 'long', vector: 'cinema', source: 'reels_ig' }
+        { pid: 'sp_cash', title: 'лендинг antigravity', amount: 25000, curr: 'RUB', horizon: 'short', vector: 'sites', source: 'tg_chats' },
+        { pid: 'sp_cash', title: 'пакет рилсов (5 шт)', amount: 15000, curr: 'RUB', horizon: 'short', vector: 'reels', source: 'threads' },
+        { pid: 'sp_vibe', title: 'мини-продукт / гайд', amount: 4900, curr: 'RUB', horizon: 'long', vector: 'product', source: 'tg_channel' },
+        { pid: 'sp_cinema', title: 'продакшн / скит', amount: 40000, curr: 'RUB', horizon: 'long', vector: 'cinema', source: 'reels_ig' }
       ];
 
       const GR_VECTOR_LABELS = {
@@ -4841,22 +4889,68 @@
         { id: 'release', label: 'РЕЛИЗ', color: '#ffbe73' }
       ];
 
+      const GR_SPACE_COLORS = ['#ffbe73', '#92b6ff', '#f792bd', '#cbb2ff'];
+
+      function getDefaultSpaces() {
+        return [
+          {
+            id: 'sp_cash',
+            name: 'УСЛУГИ ANTIGRAVITY',
+            horizon: 'short',
+            color: '#ffbe73',
+            goalCurr: 'RUB',
+            monthGoal: 120000,
+            audience: [
+              { id: 'c_tg', name: 'TELEGRAM', count: 0, delta: 0, goal: 500 },
+              { id: 'c_th', name: 'THREADS', count: 0, delta: 0, goal: 1000 },
+              { id: 'c_av', name: 'АВИТО', count: 0, delta: 0, goal: 100 }
+            ],
+            funnel: { reach: 0, clicks: 0, leads: 0, sales: 0 },
+            channels: {}
+          },
+          {
+            id: 'sp_vibe',
+            name: 'ВАЙБ-КОДИНГ И ВКУС',
+            horizon: 'long',
+            color: '#92b6ff',
+            goalCurr: 'RUB',
+            monthGoal: 100000,
+            audience: [
+              { id: 'v_tg', name: 'TELEGRAM', count: 0, delta: 0, goal: 2000 },
+              { id: 'v_th', name: 'THREADS', count: 0, delta: 0, goal: 2000 },
+              { id: 'v_ig', name: 'INSTAGRAM', count: 0, delta: 0, goal: 3000 },
+              { id: 'v_yt', name: 'YOUTUBE', count: 0, delta: 0, goal: 1000 }
+            ],
+            funnel: { reach: 0, clicks: 0, leads: 0, sales: 0 },
+            channels: {}
+          },
+          {
+            id: 'sp_cinema',
+            name: 'ПУТЕШЕСТВИЯ, СКИТ, КИНО',
+            horizon: 'long',
+            color: '#f792bd',
+            goalCurr: 'RUB',
+            monthGoal: 80000,
+            audience: [
+              { id: 'k_yt', name: 'YOUTUBE', count: 0, delta: 0, goal: 2000 },
+              { id: 'k_ig', name: 'INSTAGRAM', count: 0, delta: 0, goal: 3000 },
+              { id: 'k_tg', name: 'TELEGRAM', count: 0, delta: 0, goal: 1000 }
+            ],
+            funnel: { reach: 0, clicks: 0, leads: 0, sales: 0 },
+            channels: {}
+          }
+        ];
+      }
+
       /* --- STATE --- */
       function getDefaultHud() {
         return {
+          scope: 'all',
           tab: 'sales',
           saleFilter: 'all',
           goalCurr: 'RUB',
-          monthGoal: 150000,
           updatedAt: '',
-          audience: [
-            { id: 'tg', name: 'TELEGRAM', count: 0, delta: 0, goal: 1000 },
-            { id: 'th', name: 'THREADS', count: 0, delta: 0, goal: 1000 },
-            { id: 'ig', name: 'INSTAGRAM', count: 0, delta: 0, goal: 2000 },
-            { id: 'yt', name: 'YOUTUBE', count: 0, delta: 0, goal: 1000 }
-          ],
-          funnel: { reach: 0, clicks: 0, leads: 0, sales: 0 },
-          channels: {},
+          spaces: getDefaultSpaces(),
           roadmap: {},
           projects: [
             { id: 'p_v1', vector: 'vibe', title: 'витрина кейсов antigravity + гайд по вкусу', goal: 'первый онлайн-продукт', stage: 'idea' },
@@ -4869,12 +4963,32 @@
       function normalizeHud(raw) {
         const def = getDefaultHud();
         if (!raw || typeof raw !== 'object') return def;
+        let spaces = Array.isArray(raw.spaces) && raw.spaces.length ? raw.spaces : null;
+        if (!spaces) {
+          spaces = getDefaultSpaces();
+          // Migrate legacy flat data into first space if present
+          if (Array.isArray(raw.audience) && raw.audience.length) spaces[0].audience = raw.audience;
+          if (raw.funnel) spaces[0].funnel = { reach: 0, clicks: 0, leads: 0, sales: 0, ...raw.funnel };
+          if (raw.channels) spaces[0].channels = raw.channels;
+          if (raw.monthGoal) spaces[0].monthGoal = Number(raw.monthGoal) || 120000;
+        }
+        spaces = spaces.map((sp, idx) => ({
+          id: sp.id || grUid(),
+          name: String(sp.name || `ПРОЕКТ ${idx + 1}`).toUpperCase(),
+          horizon: sp.horizon === 'short' ? 'short' : 'long',
+          color: sp.color || GR_SPACE_COLORS[idx % GR_SPACE_COLORS.length],
+          goalCurr: sp.goalCurr || 'RUB',
+          monthGoal: Math.max(0, Number(sp.monthGoal) || 0),
+          audience: Array.isArray(sp.audience) ? sp.audience : [],
+          funnel: { reach: 0, clicks: 0, leads: 0, sales: 0, ...(sp.funnel || {}) },
+          channels: sp.channels && typeof sp.channels === 'object' ? sp.channels : {}
+        }));
+        const validScope = raw.scope === 'all' || spaces.some(s => s.id === raw.scope) ? raw.scope : 'all';
         return {
           ...def,
           ...raw,
-          audience: Array.isArray(raw.audience) && raw.audience.length ? raw.audience : def.audience,
-          funnel: { ...def.funnel, ...(raw.funnel || {}) },
-          channels: raw.channels && typeof raw.channels === 'object' ? raw.channels : {},
+          scope: validScope,
+          spaces,
           roadmap: raw.roadmap && typeof raw.roadmap === 'object' ? raw.roadmap : {},
           projects: Array.isArray(raw.projects) ? raw.projects : def.projects
         };
@@ -4897,6 +5011,27 @@
 
       let grHud = loadHud();
       let grSales = loadSales();
+
+      function getActiveSpace() {
+        if (grHud.scope === 'all') return null;
+        return grHud.spaces.find(s => s.id === grHud.scope) || null;
+      }
+
+      function getSpaceById(id) {
+        return grHud.spaces.find(s => s.id === id) || grHud.spaces[0] || null;
+      }
+
+      function getScopedSpaces() {
+        const sp = getActiveSpace();
+        return sp ? [sp] : grHud.spaces;
+      }
+
+      function getScopedSales() {
+        const sp = getActiveSpace();
+        if (!sp) return grSales;
+        const firstId = grHud.spaces[0] ? grHud.spaces[0].id : null;
+        return grSales.filter(s => (s.pid || firstId) === sp.id);
+      }
 
       function touchUpdated() {
         grHud.updatedAt = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
@@ -4945,8 +5080,10 @@
         const ledger = state.ledgers[currCode];
         if (!Array.isArray(ledger.incomes)) ledger.incomes = [];
         const existing = ledger.incomes.find(i => i.growthSaleId === sale.id);
+        const sp = getSpaceById(sale.pid);
+        const tag = sp ? sp.name.split(' ')[0] : 'МЕДИА';
         const noteText = `${GR_SOURCE_LABELS[sale.source] || sale.source} · ${GR_VECTOR_LABELS[sale.vector] || sale.vector}`;
-        const incName = `[МЕДИА] ${sale.title}`;
+        const incName = `[${tag}] ${sale.title}`;
         const incType = sale.horizon === 'short' ? 'Переменный' : 'Регулярный';
         if (existing) {
           existing.name = incName;
@@ -4987,29 +5124,99 @@
         }
       }
 
-      /* --- RENDER: PULSE & WALLET SYNC BAR --- */
-      function renderPulse() {
-        const totalSubs = grHud.audience.reduce((a, c) => a + (Number(c.count) || 0), 0);
-        const totalDelta = grHud.audience.reduce((a, c) => a + (Number(c.delta) || 0), 0);
+      /* --- RENDER: PROJECT TABS & PRIORITY RANKING --- */
+      function renderSpaceBar() {
+        const bar = document.getElementById('gr_spaceTabsBar');
+        const activeSp = getActiveSpace();
+        const activeIdx = activeSp ? grHud.spaces.findIndex(s => s.id === activeSp.id) : -1;
+
+        const rankBadge = document.getElementById('gr_activeRankBadge');
+        const upBtn = document.getElementById('gr_rankUpBtn');
+        const downBtn = document.getElementById('gr_rankDownBtn');
+        const delBtn = document.getElementById('gr_delSpaceBtn');
+
+        if (activeSp) {
+          rankBadge.textContent = `РАНГ #${activeIdx + 1} · ${activeSp.horizon === 'short' ? 'КРАТКОСРОК' : 'ДОЛГОСРОК'}`;
+          rankBadge.classList.remove('hidden');
+          upBtn.classList.toggle('hidden', activeIdx <= 0);
+          downBtn.classList.toggle('hidden', activeIdx >= grHud.spaces.length - 1);
+          delBtn.classList.toggle('hidden', grHud.spaces.length <= 1);
+        } else {
+          rankBadge.classList.add('hidden');
+          upBtn.classList.add('hidden');
+          downBtn.classList.add('hidden');
+          delBtn.classList.add('hidden');
+        }
+
+        const allActive = grHud.scope === 'all';
+        let html = `
+          <button type="button" data-gr-scope="all" data-active="${allActive}" class="tab-pill px-3 py-1.5 rounded-xl text-[11px] font-bold tracking-wider uppercase whitespace-nowrap cursor-pointer shrink-0">
+            ВСЕ ПРОЕКТЫ (${grHud.spaces.length})
+          </button>
+        `;
+        html += grHud.spaces.map((sp, idx) => {
+          const isAct = grHud.scope === sp.id;
+          const subs = sp.audience.reduce((a, c) => a + (Number(c.count) || 0), 0);
+          return `
+            <button type="button" data-gr-scope="${sp.id}" data-active="${isAct}" class="tab-pill px-3 py-1.5 rounded-xl text-[11px] font-bold tracking-wider uppercase whitespace-nowrap cursor-pointer shrink-0 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background:${sp.color};"></span>
+              <span>#${idx + 1} ${grEsc(sp.name)}</span>
+              <span class="text-[10px] opacity-75 tabular-nums">${subs > 0 ? grFmtNum(subs) : ''}</span>
+            </button>
+          `;
+        }).join('');
+        bar.innerHTML = html;
+
+        // Sync project selector inside sale form
+        const saleSpaceSel = document.getElementById('gr_saleSpaceSelect');
+        const prevVal = saleSpaceSel.value;
+        saleSpaceSel.innerHTML = grHud.spaces.map((sp, idx) =>
+          `<option value="${sp.id}">#${idx + 1} ${grEsc(sp.name)}</option>`
+        ).join('');
+        if (activeSp) {
+          saleSpaceSel.value = activeSp.id;
+        } else if (prevVal && grHud.spaces.some(s => s.id === prevVal)) {
+          saleSpaceSel.value = prevVal;
+        }
+      }
+
+      /* --- RENDER: OVERVIEW & WALLET SYNC BAR --- */
+      function renderOverview() {
+        const sp = getActiveSpace();
+        const spaces = getScopedSpaces();
+        const sales = getScopedSales();
+        const curr = sp ? (sp.goalCurr || 'RUB') : (grHud.goalCurr || 'RUB');
+
+        document.getElementById('gr_overviewScopeLabel').textContent = sp
+          ? `${sp.name.toLowerCase()} · отдельный контур`
+          : `все проекты (${grHud.spaces.length}) · сводка`;
+
+        const totalSubs = spaces.reduce((a, s) => a + s.audience.reduce((b, c) => b + (Number(c.count) || 0), 0), 0);
+        const totalDelta = spaces.reduce((a, s) => a + s.audience.reduce((b, c) => b + (Number(c.delta) || 0), 0), 0);
         document.getElementById('gr_pulseAudienceBig').textContent = grFmtNum(totalSubs);
         document.getElementById('gr_pulseAudienceDelta').textContent = `${totalDelta >= 0 ? '+' : ''}${grFmtNum(totalDelta)} · 7 ДН`;
         document.getElementById('gr_pulseAudienceStatus').textContent = grHud.updatedAt ? `обновлено в ${grHud.updatedAt}` : 'обновлено сейчас';
 
-        const chLeads = Object.values(grHud.channels).reduce((a, v) => a + (Number(v.leads) || 0), 0);
-        const leadsVal = Math.max(Number(grHud.funnel.leads) || 0, chLeads);
-        const activeProj = grHud.projects.filter(p => p.stage !== 'release').length;
-        const reach = Number(grHud.funnel.reach) || 0;
-        const cr = leadsVal > 0 && (Number(grHud.funnel.sales) || 0) > 0
-          ? Math.round(((Number(grHud.funnel.sales) || 0) / leadsVal) * 100)
-          : (reach > 0 && leadsVal > 0 ? Math.round((leadsVal / reach) * 100) : 0);
+        const aggFunnel = spaces.reduce((acc, s) => {
+          const chL = Object.values(s.channels || {}).reduce((x, v) => x + (Number(v.leads) || 0), 0);
+          acc.reach += Number(s.funnel.reach) || 0;
+          acc.clicks += Number(s.funnel.clicks) || 0;
+          acc.leads += Math.max(Number(s.funnel.leads) || 0, chL);
+          acc.sales += Number(s.funnel.sales) || 0;
+          return acc;
+        }, { reach: 0, clicks: 0, leads: 0, sales: 0 });
 
-        document.getElementById('gr_pulseLeadsBig').textContent = `+${grFmtNum(leadsVal)}`;
-        document.getElementById('gr_pulseActiveSub').textContent = `${activeProj} проектов в работе`;
+        const activeProj = grHud.projects.filter(p => p.stage !== 'release').length;
+        const cr = aggFunnel.leads > 0 && aggFunnel.sales > 0
+          ? Math.round((aggFunnel.sales / aggFunnel.leads) * 100)
+          : (aggFunnel.reach > 0 && aggFunnel.leads > 0 ? Math.round((aggFunnel.leads / aggFunnel.reach) * 100) : 0);
+
+        document.getElementById('gr_pulseLeadsBig').textContent = `+${grFmtNum(aggFunnel.leads)}`;
+        document.getElementById('gr_pulseActiveSub').textContent = `${activeProj} релизов в работе`;
         document.getElementById('gr_pulseLeadsStatus').textContent = `конверсия воронки: ${cr}%`;
 
         const today = grTodayIso();
-        const curr = grHud.goalCurr || 'RUB';
-        const todaySales = grSales.filter(s => s.date === today);
+        const todaySales = sales.filter(s => s.date === today);
         const todaySumCurr = todaySales.filter(s => s.curr === curr).reduce((a, s) => a + (Number(s.amount) || 0), 0);
         const todaySumAny = todaySales.reduce((a, s) => a + (Number(s.amount) || 0), 0);
 
@@ -5018,7 +5225,7 @@
           ? grFmtMoney(todaySumCurr, curr)
           : (todaySumAny > 0 ? grFmtMoney(todaySumAny, todaySales[0].curr) : grFmtMoney(0, curr));
 
-        const syncedSales = grSales.filter(s => s.synced);
+        const syncedSales = sales.filter(s => s.synced);
         document.getElementById('gr_pulseSyncStatus').textContent = syncedSales.length > 0
           ? `синхронизировано: ${syncedSales.length} записей`
           : 'синхронизировано с кошельком';
@@ -5034,8 +5241,8 @@
         if (typeof state !== 'undefined' && state.ledgers && state.ledgers[curr]) {
           ledgerSyncedCount = (state.ledgers[curr].incomes || []).filter(i => i.growthSaleId).length;
         }
-        const paidInCurr = grSales.filter(s => s.curr === curr && s.paid).reduce((a, s) => a + (Number(s.amount) || 0), 0);
-        const pendingInCurr = grSales.filter(s => s.curr === curr && !s.paid).reduce((a, s) => a + (Number(s.amount) || 0), 0);
+        const paidInCurr = sales.filter(s => s.curr === curr && s.paid).reduce((a, s) => a + (Number(s.amount) || 0), 0);
+        const pendingInCurr = sales.filter(s => s.curr === curr && !s.paid).reduce((a, s) => a + (Number(s.amount) || 0), 0);
 
         document.getElementById('gr_walletNetBig').textContent = grFmtMoney(walletNet, curr);
         document.getElementById('gr_syncedTotalBig').textContent = grFmtMoney(paidInCurr, curr);
@@ -5046,13 +5253,18 @@
         const goalSelect = document.getElementById('gr_goalCurrSelect');
         if (goalSelect.value !== curr) goalSelect.value = curr;
         const goalInput = document.getElementById('gr_monthGoalInput');
-        if (document.activeElement !== goalInput) goalInput.value = grHud.monthGoal;
+        const totalGoal = sp
+          ? (Number(sp.monthGoal) || 0)
+          : grHud.spaces.filter(s => (s.goalCurr || 'RUB') === curr).reduce((a, s) => a + (Number(s.monthGoal) || 0), 0);
 
-        const shortSum = grSales.filter(s => s.curr === curr && s.horizon === 'short' && s.paid).reduce((a, s) => a + (Number(s.amount) || 0), 0);
-        const longSum = grSales.filter(s => s.curr === curr && s.horizon === 'long' && s.paid).reduce((a, s) => a + (Number(s.amount) || 0), 0);
+        goalInput.disabled = !sp;
+        goalInput.title = sp ? 'Цель месяца этого проекта' : 'Выбери проект выше, чтобы менять его цель';
+        if (document.activeElement !== goalInput) goalInput.value = totalGoal;
+
+        const shortSum = sales.filter(s => s.curr === curr && s.horizon === 'short' && s.paid).reduce((a, s) => a + (Number(s.amount) || 0), 0);
+        const longSum = sales.filter(s => s.curr === curr && s.horizon === 'long' && s.paid).reduce((a, s) => a + (Number(s.amount) || 0), 0);
         const actual = shortSum + longSum;
-        const goal = Math.max(0, Number(grHud.monthGoal) || 0);
-        const pct = goal > 0 ? Math.min(100, Math.round((actual / goal) * 100)) : 0;
+        const pct = totalGoal > 0 ? Math.min(100, Math.round((actual / totalGoal) * 100)) : 0;
 
         document.getElementById('gr_monthActualBig').textContent = grFmtMoney(actual, curr);
         document.getElementById('gr_monthGoalPct').textContent = `${pct}%`;
@@ -5061,33 +5273,54 @@
         document.getElementById('gr_longSumBig').textContent = grFmtMoney(longSum, curr);
       }
 
-      /* --- RENDER: AUDIENCE TRACKER --- */
+      /* --- RENDER: AUDIENCE TRACKER (PER PROJECT OR GROUPED ALL) --- */
       function renderAudience() {
+        const sp = getActiveSpace();
+        const hint = document.getElementById('gr_audienceScopeHint');
+        const addBtn = document.getElementById('gr_addChannelBtn');
+        hint.textContent = sp ? sp.name.toLowerCase() : 'все проекты · редактируется напрямую';
+        addBtn.textContent = sp ? '+ ПЛОЩАДКА' : '+ В #1';
+
+        const rows = [];
+        getScopedSpaces().forEach(space => {
+          space.audience.forEach(ch => rows.push({ space, ch }));
+        });
+
         const list = document.getElementById('gr_audienceList');
-        list.innerHTML = grHud.audience.map(ch => {
+        if (!rows.length) {
+          list.innerHTML = '<div class="text-xs" style="color:#9d97bd;">добавь первую соцсеть для этого проекта.</div>';
+          return;
+        }
+        list.innerHTML = rows.map(({ space, ch }) => {
           const pct = ch.goal > 0 ? Math.min(100, Math.round(((Number(ch.count) || 0) / ch.goal) * 100)) : 0;
+          const badge = !sp
+            ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-md uppercase truncate max-w-[110px]" style="background: rgba(165,128,242,0.14); color:${space.color};">${grEsc(space.name.split(' ')[0])}</span>`
+            : '';
           return `
             <div class="rounded-xl p-2.5 space-y-2" style="background: rgba(12,13,30,0.82); border: 1px solid rgba(110,152,247,0.26);">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold tracking-wider uppercase truncate" style="color:#e6e1ff;">${grEsc(ch.name)}</span>
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="text-[11px] font-bold tracking-wider uppercase truncate" style="color:#e6e1ff;">${grEsc(ch.name)}</span>
+                  ${badge}
+                </div>
                 <div class="flex items-center gap-1 shrink-0">
-                  <button type="button" data-gr-ch-bump="${ch.id}" data-bump="10" class="cyber-btn px-1.5 py-0.5 rounded-lg text-[10px] font-bold cursor-pointer" style="color:#92b6ff;">+10</button>
-                  <button type="button" data-gr-ch-bump="${ch.id}" data-bump="50" class="cyber-btn px-1.5 py-0.5 rounded-lg text-[10px] font-bold cursor-pointer" style="color:#cbb2ff;">+50</button>
-                  <button type="button" data-gr-ch-del="${ch.id}" title="Удалить" class="px-1 text-[11px] cursor-pointer hover:text-white" style="color:#787299;">×</button>
+                  <button type="button" data-gr-ch-sp="${space.id}" data-gr-ch-bump="${ch.id}" data-bump="10" class="cyber-btn px-1.5 py-0.5 rounded-lg text-[10px] font-bold cursor-pointer" style="color:#92b6ff;">+10</button>
+                  <button type="button" data-gr-ch-sp="${space.id}" data-gr-ch-bump="${ch.id}" data-bump="50" class="cyber-btn px-1.5 py-0.5 rounded-lg text-[10px] font-bold cursor-pointer" style="color:#cbb2ff;">+50</button>
+                  <button type="button" data-gr-ch-sp="${space.id}" data-gr-ch-del="${ch.id}" title="Удалить" class="px-1 text-[11px] cursor-pointer hover:text-white" style="color:#787299;">×</button>
                 </div>
               </div>
               <div class="grid grid-cols-3 gap-1.5 text-[10px]">
                 <div>
                   <span style="color:#9d97bd;">сейчас</span>
-                  <input type="number" min="0" data-gr-ch-id="${ch.id}" data-gr-ch-field="count" value="${Number(ch.count) || 0}" class="inline-input w-full text-xs font-bold tabular-nums px-1.5 py-0.5 mt-0.5 text-white" />
+                  <input type="number" min="0" data-gr-ch-sp="${space.id}" data-gr-ch-id="${ch.id}" data-gr-ch-field="count" value="${Number(ch.count) || 0}" class="inline-input w-full text-xs font-bold tabular-nums px-1.5 py-0.5 mt-0.5 text-white" />
                 </div>
                 <div>
                   <span style="color:#9d97bd;">+7 дн</span>
-                  <input type="number" data-gr-ch-id="${ch.id}" data-gr-ch-field="delta" value="${Number(ch.delta) || 0}" class="inline-input w-full text-xs font-bold tabular-nums px-1.5 py-0.5 mt-0.5" style="color:#92b6ff;" />
+                  <input type="number" data-gr-ch-sp="${space.id}" data-gr-ch-id="${ch.id}" data-gr-ch-field="delta" value="${Number(ch.delta) || 0}" class="inline-input w-full text-xs font-bold tabular-nums px-1.5 py-0.5 mt-0.5" style="color:#92b6ff;" />
                 </div>
                 <div>
                   <span style="color:#9d97bd;">цель</span>
-                  <input type="number" min="0" data-gr-ch-id="${ch.id}" data-gr-ch-field="goal" value="${Number(ch.goal) || 0}" class="inline-input w-full text-xs font-bold tabular-nums px-1.5 py-0.5 mt-0.5" style="color:#cbb2ff;" />
+                  <input type="number" min="0" data-gr-ch-sp="${space.id}" data-gr-ch-id="${ch.id}" data-gr-ch-field="goal" value="${Number(ch.goal) || 0}" class="inline-input w-full text-xs font-bold tabular-nums px-1.5 py-0.5 mt-0.5" style="color:#cbb2ff;" />
                 </div>
               </div>
               <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: rgba(6,7,18,0.9);">
@@ -5113,12 +5346,13 @@
         document.querySelectorAll('.gr-sfilter-btn').forEach(b => {
           b.dataset.active = String(b.dataset.grSfilter === filter);
         });
-        const items = filter === 'all' ? grSales : grSales.filter(s => s.horizon === filter);
+        const scoped = getScopedSales();
+        const items = filter === 'all' ? scoped : scoped.filter(s => s.horizon === filter);
         const list = document.getElementById('gr_salesList');
         if (!items.length) {
           list.innerHTML = `
             <div class="rounded-xl p-4 text-center text-xs" style="background: rgba(12,13,30,0.65); border: 1px dashed rgba(168,148,236,0.28); color:#9d97bd;">
-              пока нет записей. добавь первую продажу выше или нажми быстрый пресет — сумма сразу попадёт в кошелёк.
+              пока нет записей по выбранному проекту. добавь первую продажу выше — сумма сразу попадёт в кошелёк.
             </div>
           `;
           return;
@@ -5127,6 +5361,7 @@
           const isShort = s.horizon === 'short';
           const hColor = isShort ? '#92b6ff' : '#cbb2ff';
           const hLabel = isShort ? 'КРАТКОСРОК' : 'ДОЛГОСРОК';
+          const sp = getSpaceById(s.pid);
           const paidStyle = s.paid
             ? 'background: rgba(242,158,76,0.18); border: 1px solid rgba(242,158,76,0.52); color:#ffdfb8;'
             : 'background: rgba(14,13,30,0.85); border: 1px solid rgba(168,148,236,0.3); color:#9d97bd;';
@@ -5134,6 +5369,7 @@
             <div class="rounded-xl p-3 flex flex-wrap items-center justify-between gap-2" style="background: rgba(12,13,30,0.82); border: 1px solid rgba(168,148,236,0.24);">
               <div class="min-w-0 flex-1 space-y-1">
                 <div class="flex flex-wrap items-center gap-1.5">
+                  ${sp ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md uppercase" style="background: rgba(165,128,242,0.14); color:${sp.color};">${grEsc(sp.name.split(' ')[0])}</span>` : ''}
                   <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md uppercase" style="background: rgba(110,152,247,0.14); color:${hColor};">${hLabel}</span>
                   <span class="text-xs font-bold text-white truncate">${grEsc(s.title)}</span>
                 </div>
@@ -5159,17 +5395,32 @@
         }).join('');
       }
 
-      /* --- RENDER: FUNNEL & TRAFFIC CHANNELS --- */
+      /* --- RENDER: FUNNEL & TRAFFIC CHANNELS (PER PROJECT OR ROLLUP) --- */
       function renderFunnel() {
-        const f = grHud.funnel;
-        const reachEl = document.getElementById('gr_fReach');
-        const clicksEl = document.getElementById('gr_fClicks');
-        const leadsEl = document.getElementById('gr_fLeads');
-        const salesEl = document.getElementById('gr_fSales');
-        if (document.activeElement !== reachEl) reachEl.value = f.reach || 0;
-        if (document.activeElement !== clicksEl) clicksEl.value = f.clicks || 0;
-        if (document.activeElement !== leadsEl) leadsEl.value = f.leads || 0;
-        if (document.activeElement !== salesEl) salesEl.value = f.sales || 0;
+        const sp = getActiveSpace();
+        const spaces = getScopedSpaces();
+        const f = spaces.reduce((acc, s) => ({
+          reach: acc.reach + (Number(s.funnel.reach) || 0),
+          clicks: acc.clicks + (Number(s.funnel.clicks) || 0),
+          leads: acc.leads + (Number(s.funnel.leads) || 0),
+          sales: acc.sales + (Number(s.funnel.sales) || 0)
+        }), { reach: 0, clicks: 0, leads: 0, sales: 0 });
+
+        document.getElementById('gr_funnelScopeNote').textContent = sp
+          ? `проект: ${sp.name.toLowerCase()}`
+          : 'сводка по всем проектам · выбери проект выше для редактирования';
+
+        const fields = [
+          ['gr_fReach', f.reach],
+          ['gr_fClicks', f.clicks],
+          ['gr_fLeads', f.leads],
+          ['gr_fSales', f.sales]
+        ];
+        fields.forEach(([id, val]) => {
+          const el = document.getElementById(id);
+          el.disabled = !sp;
+          if (document.activeElement !== el) el.value = val;
+        });
 
         const ctr = f.reach > 0 ? ((f.clicks / f.reach) * 100).toFixed(1) : '0';
         const crLead = f.clicks > 0 ? ((f.leads / f.clicks) * 100).toFixed(1) : '0';
@@ -5180,9 +5431,16 @@
       }
 
       function renderTrafficChannels() {
+        const sp = getActiveSpace();
+        const spaces = getScopedSpaces();
         const grid = document.getElementById('gr_trafficChannelsGrid');
         grid.innerHTML = GR_TRAFFIC_CATALOG.map(ch => {
-          const st = grHud.channels[ch.id] || { actions: 0, leads: 0 };
+          const st = spaces.reduce((acc, s) => {
+            const v = (s.channels || {})[ch.id] || { actions: 0, leads: 0 };
+            acc.actions += Number(v.actions) || 0;
+            acc.leads += Number(v.leads) || 0;
+            return acc;
+          }, { actions: 0, leads: 0 });
           return `
             <div class="rounded-xl p-3 space-y-2" style="background: rgba(12,13,30,0.82); border: 1px solid rgba(168,148,236,0.24);">
               <div class="flex items-center justify-between gap-2">
@@ -5192,8 +5450,8 @@
               <p class="text-[11px] leading-relaxed" style="color:#aba5c9;">${ch.note}</p>
               <div class="flex items-center justify-between gap-2 pt-1 text-[11px]">
                 <div class="flex items-center gap-2 tabular-nums">
-                  <span style="color:#9d97bd;">касаний: <strong class="text-white">${st.actions || 0}</strong></span>
-                  <span style="color:#9d97bd;">лидов: <strong style="color:#f792bd;">${st.leads || 0}</strong></span>
+                  <span style="color:#9d97bd;">касаний: <strong class="text-white">${st.actions}</strong></span>
+                  <span style="color:#9d97bd;">лидов: <strong style="color:#f792bd;">${st.leads}</strong></span>
                 </div>
                 <div class="flex items-center gap-1">
                   <button type="button" data-gr-ch-act="${ch.id}" class="cyber-btn px-2 py-0.5 rounded-lg text-[10px] font-bold cursor-pointer" style="color:#92b6ff;">+1 КАСАНИЕ</button>
@@ -5203,6 +5461,7 @@
             </div>
           `;
         }).join('');
+        void sp;
       }
 
       /* --- RENDER: ROADMAP & 2 VECTORS --- */
@@ -5282,8 +5541,9 @@
       }
 
       function renderGrAll() {
+        renderSpaceBar();
         applySubTab();
-        renderPulse();
+        renderOverview();
         renderAudience();
         renderSalePresets();
         renderSalesList();
@@ -5293,19 +5553,92 @@
         renderProjects();
       }
 
-      /* --- EVENTS --- */
+      /* --- EVENTS: PROJECT SPACES & RANKING --- */
+      document.getElementById('gr_spaceTabsBar').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-gr-scope]');
+        if (!btn) return;
+        grHud.scope = btn.dataset.grScope;
+        const sp = getActiveSpace();
+        if (sp) {
+          document.getElementById('gr_saleHorizon').value = sp.horizon;
+          document.getElementById('gr_saleCurr').value = sp.goalCurr || 'RUB';
+        }
+        grTap(); saveHud(); renderGrAll();
+      });
+
+      function moveActiveSpace(delta) {
+        const sp = getActiveSpace();
+        if (!sp) return;
+        const idx = grHud.spaces.findIndex(s => s.id === sp.id);
+        const next = idx + delta;
+        if (next < 0 || next >= grHud.spaces.length) return;
+        const [item] = grHud.spaces.splice(idx, 1);
+        grHud.spaces.splice(next, 0, item);
+        grTap(); saveHud(); renderSpaceBar();
+        grToast(`ПРИОРИТЕТ: #${next + 1} ${item.name}`);
+      }
+
+      document.getElementById('gr_rankUpBtn').addEventListener('click', () => moveActiveSpace(-1));
+      document.getElementById('gr_rankDownBtn').addEventListener('click', () => moveActiveSpace(1));
+
+      document.getElementById('gr_delSpaceBtn').addEventListener('click', () => {
+        const sp = getActiveSpace();
+        if (!sp || grHud.spaces.length <= 1) return;
+        grHud.spaces = grHud.spaces.filter(s => s.id !== sp.id);
+        grHud.scope = 'all';
+        grTap(); saveHud(); renderGrAll();
+        grToast(`ПРОЕКТ УДАЛЁН: ${sp.name}`);
+      });
+
+      document.getElementById('gr_toggleSpaceFormBtn').addEventListener('click', () => {
+        grTap();
+        document.getElementById('gr_addSpaceForm').classList.toggle('hidden');
+      });
+      document.getElementById('gr_cancelSpaceBtn').addEventListener('click', () => {
+        grTap();
+        document.getElementById('gr_addSpaceForm').classList.add('hidden');
+      });
+      document.getElementById('gr_saveSpaceBtn').addEventListener('click', () => {
+        const name = (document.getElementById('gr_newSpaceName').value || '').trim().toUpperCase();
+        if (!name) return grToast('ВВЕДИ НАЗВАНИЕ ПРОЕКТА');
+        const horizon = document.getElementById('gr_newSpaceHorizon').value || 'long';
+        const goalCurr = document.getElementById('gr_newSpaceCurr').value || 'RUB';
+        const monthGoal = Math.max(0, Number(document.getElementById('gr_newSpaceGoal').value) || 50000);
+        const newSp = {
+          id: grUid(),
+          name,
+          horizon,
+          color: GR_SPACE_COLORS[grHud.spaces.length % GR_SPACE_COLORS.length],
+          goalCurr,
+          monthGoal,
+          audience: [
+            { id: grUid(), name: 'TELEGRAM', count: 0, delta: 0, goal: 1000 },
+            { id: grUid(), name: 'INSTAGRAM', count: 0, delta: 0, goal: 1000 }
+          ],
+          funnel: { reach: 0, clicks: 0, leads: 0, sales: 0 },
+          channels: {}
+        };
+        grHud.spaces.push(newSp);
+        grHud.scope = newSp.id;
+        document.getElementById('gr_newSpaceName').value = '';
+        document.getElementById('gr_newSpaceGoal').value = '';
+        document.getElementById('gr_addSpaceForm').classList.add('hidden');
+        grSuccess(); saveHud(); renderGrAll();
+        grToast(`ПРОЕКТ СОЗДАН: ${name}`);
+      });
+
+      /* --- EVENTS: SUB-TABS & HEADER ACTIONS --- */
       document.querySelectorAll('.gr-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           grHud.tab = btn.dataset.grTab;
-          grTap();
-          saveHud();
-          applySubTab();
+          grTap(); saveHud(); applySubTab();
         });
       });
 
       document.getElementById('gr_syncWalletBtn').addEventListener('click', () => {
         grTap();
-        const curr = grHud.goalCurr || 'RUB';
+        const sp = getActiveSpace();
+        const curr = sp ? (sp.goalCurr || 'RUB') : (grHud.goalCurr || 'RUB');
         if (typeof switchCurrency === 'function' && typeof state !== 'undefined' && state.activeCurr !== curr) {
           switchCurrency(curr);
         }
@@ -5315,15 +5648,20 @@
 
       document.getElementById('gr_copyBtn').addEventListener('click', () => {
         grTap();
-        const curr = grHud.goalCurr || 'RUB';
-        const totalSubs = grHud.audience.reduce((a, c) => a + (Number(c.count) || 0), 0);
-        const totalDelta = grHud.audience.reduce((a, c) => a + (Number(c.delta) || 0), 0);
-        const paidSum = grSales.filter(s => s.curr === curr && s.paid).reduce((a, s) => a + (Number(s.amount) || 0), 0);
+        const sp = getActiveSpace();
+        const spaces = getScopedSpaces();
+        const sales = getScopedSales();
+        const curr = sp ? (sp.goalCurr || 'RUB') : (grHud.goalCurr || 'RUB');
+        const totalSubs = spaces.reduce((a, s) => a + s.audience.reduce((b, c) => b + (Number(c.count) || 0), 0), 0);
+        const totalDelta = spaces.reduce((a, s) => a + s.audience.reduce((b, c) => b + (Number(c.delta) || 0), 0), 0);
+        const paidSum = sales.filter(s => s.curr === curr && s.paid).reduce((a, s) => a + (Number(s.amount) || 0), 0);
+        const totalGoal = sp
+          ? sp.monthGoal
+          : grHud.spaces.filter(s => (s.goalCurr || 'RUB') === curr).reduce((a, s) => a + (Number(s.monthGoal) || 0), 0);
         const lines = [
-          'N0MAD L3DG3R // ОБЗОР МЕДИА И ПРОЕКТОВ',
+          `N0MAD L3DG3R // ОБЗОР: ${sp ? sp.name : 'ВСЕ ПРОЕКТЫ'}`,
           `АУДИТОРИЯ: ${grFmtNum(totalSubs)} (${totalDelta >= 0 ? '+' : ''}${grFmtNum(totalDelta)} за 7 дн)`,
-          `ВОРОНКА 7 ДН: охваты ${grFmtNum(grHud.funnel.reach)} -> клики ${grFmtNum(grHud.funnel.clicks)} -> лиды ${grFmtNum(grHud.funnel.leads)} -> продажи ${grFmtNum(grHud.funnel.sales)}`,
-          `ПРИХОД (${curr}): ${grFmtMoney(paidSum, curr)} / цель ${grFmtMoney(grHud.monthGoal, curr)}`
+          `ПРИХОД (${curr}): ${grFmtMoney(paidSum, curr)} / цель ${grFmtMoney(totalGoal, curr)}`
         ];
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(lines.join('\n')).then(() => grToast('СВОДКА СКОПИРОВАНА')).catch(() => grToast('НЕ УДАЛОСЬ СКОПИРОВАТЬ'));
@@ -5334,13 +5672,17 @@
 
       // Goal currency & target
       document.getElementById('gr_goalCurrSelect').addEventListener('change', (e) => {
-        grHud.goalCurr = e.target.value;
-        document.getElementById('gr_saleCurr').value = grHud.goalCurr;
-        grTap(); saveHud(); renderPulse();
+        const sp = getActiveSpace();
+        if (sp) sp.goalCurr = e.target.value;
+        else grHud.goalCurr = e.target.value;
+        document.getElementById('gr_saleCurr').value = e.target.value;
+        grTap(); saveHud(); renderOverview();
       });
       document.getElementById('gr_monthGoalInput').addEventListener('input', (e) => {
-        grHud.monthGoal = Math.max(0, Number(e.target.value) || 0);
-        saveHud(); renderPulse();
+        const sp = getActiveSpace();
+        if (!sp) return;
+        sp.monthGoal = Math.max(0, Number(e.target.value) || 0);
+        saveHud(); renderOverview();
       });
 
       // Audience events
@@ -5355,43 +5697,51 @@
       document.getElementById('gr_saveChBtn').addEventListener('click', () => {
         const name = (document.getElementById('gr_newChName').value || '').trim().toUpperCase();
         if (!name) return grToast('ВВЕДИ НАЗВАНИЕ ПЛОЩАДКИ');
+        const targetSp = getActiveSpace() || grHud.spaces[0];
+        if (!targetSp) return;
         const count = Math.max(0, Number(document.getElementById('gr_newChCount').value) || 0);
         const goal = Math.max(0, Number(document.getElementById('gr_newChGoal').value) || 1000);
-        grHud.audience.push({ id: grUid(), name, count, delta: 0, goal });
+        targetSp.audience.push({ id: grUid(), name, count, delta: 0, goal });
         document.getElementById('gr_newChName').value = '';
         document.getElementById('gr_newChCount').value = '';
         document.getElementById('gr_newChGoal').value = '';
         document.getElementById('gr_addChannelForm').classList.add('hidden');
-        grSuccess(); saveHud(); renderAudience(); renderPulse();
-        grToast(`ПЛОЩАДКА: ${name}`);
+        grSuccess(); saveHud(); renderSpaceBar(); renderAudience(); renderOverview();
+        grToast(`${targetSp.name}: +${name}`);
       });
 
       document.getElementById('gr_audienceList').addEventListener('input', (e) => {
+        const spId = e.target.dataset.grChSp;
         const id = e.target.dataset.grChId;
         const field = e.target.dataset.grChField;
-        if (!id || !field) return;
-        const ch = grHud.audience.find(x => x.id === id);
+        if (!spId || !id || !field) return;
+        const space = getSpaceById(spId);
+        const ch = space ? space.audience.find(x => x.id === id) : null;
         if (!ch) return;
         ch[field] = Number(e.target.value) || 0;
-        saveHud(); renderPulse();
+        saveHud(); renderSpaceBar(); renderOverview();
       });
 
       document.getElementById('gr_audienceList').addEventListener('click', (e) => {
         const bumpBtn = e.target.closest('[data-gr-ch-bump]');
         if (bumpBtn) {
-          const ch = grHud.audience.find(x => x.id === bumpBtn.dataset.grChBump);
+          const space = getSpaceById(bumpBtn.dataset.grChSp);
+          const ch = space ? space.audience.find(x => x.id === bumpBtn.dataset.grChBump) : null;
           const delta = Number(bumpBtn.dataset.bump) || 0;
           if (ch) {
             ch.count = (Number(ch.count) || 0) + delta;
             ch.delta = (Number(ch.delta) || 0) + delta;
-            grTap(); saveHud(); renderAudience(); renderPulse();
+            grTap(); saveHud(); renderSpaceBar(); renderAudience(); renderOverview();
           }
           return;
         }
         const delBtn = e.target.closest('[data-gr-ch-del]');
         if (delBtn) {
-          grHud.audience = grHud.audience.filter(x => x.id !== delBtn.dataset.grChDel);
-          grTap(); saveHud(); renderAudience(); renderPulse();
+          const space = getSpaceById(delBtn.dataset.grChSp);
+          if (space) {
+            space.audience = space.audience.filter(x => x.id !== delBtn.dataset.grChDel);
+            grTap(); saveHud(); renderSpaceBar(); renderAudience(); renderOverview();
+          }
         }
       });
 
@@ -5408,6 +5758,10 @@
         document.getElementById('gr_saleHorizon').value = p.horizon;
         document.getElementById('gr_saleVector').value = p.vector;
         document.getElementById('gr_saleSource').value = p.source;
+        const sp = getActiveSpace();
+        if (!sp && grHud.spaces.some(s => s.id === p.pid)) {
+          document.getElementById('gr_saleSpaceSelect').value = p.pid;
+        }
         document.getElementById('gr_saleTitle').focus();
       });
 
@@ -5418,8 +5772,10 @@
           grToast('УКАЖИ НАЗВАНИЕ И СУММУ');
           return;
         }
+        const pid = document.getElementById('gr_saleSpaceSelect').value || (grHud.spaces[0] ? grHud.spaces[0].id : 'sp_cash');
         const sale = {
           id: grUid(),
+          pid,
           date: grTodayIso(),
           title,
           amount,
@@ -5433,14 +5789,15 @@
         const wantSync = document.getElementById('gr_saleSyncWallet').checked;
         if (wantSync) syncSaleToLedger(sale);
         grSales.unshift(sale);
-        grHud.funnel.sales = (Number(grHud.funnel.sales) || 0) + 1;
+        const ownerSp = getSpaceById(pid);
+        if (ownerSp) ownerSp.funnel.sales = (Number(ownerSp.funnel.sales) || 0) + 1;
         saveSales();
         saveHud();
         document.getElementById('gr_saleTitle').value = '';
         document.getElementById('gr_saleAmount').value = '';
         grSuccess();
         try { if (typeof spawnBurst === 'function') spawnBurst(e.clientX, e.clientY, '#ffbf75'); } catch {}
-        renderPulse();
+        renderOverview();
         renderSalesList();
         renderFunnel();
         grToast(wantSync ? 'ПРОДАЖА ДОБАВЛЕНА И В КОШЕЛЬКЕ' : 'ПРОДАЖА ДОБАВЛЕНА');
@@ -5460,7 +5817,7 @@
           if (s) {
             s.paid = !s.paid;
             if (s.synced) syncSaleToLedger(s);
-            grTap(); saveSales(); renderSalesList(); renderPulse();
+            grTap(); saveSales(); renderSalesList(); renderOverview();
           }
           return;
         }
@@ -5469,7 +5826,7 @@
           const s = grSales.find(x => x.id === syncBtn.dataset.grSaleSync);
           if (s) {
             syncSaleToLedger(s);
-            grSuccess(); saveSales(); renderSalesList(); renderPulse();
+            grSuccess(); saveSales(); renderSalesList(); renderOverview();
             grToast('ПЕРЕДАНО В КОШЕЛЁК');
           }
           return;
@@ -5479,11 +5836,11 @@
           const s = grSales.find(x => x.id === delBtn.dataset.grSaleDel);
           if (s && s.synced) removeSaleFromLedger(s);
           grSales = grSales.filter(x => x.id !== delBtn.dataset.grSaleDel);
-          grTap(); saveSales(); renderSalesList(); renderPulse();
+          grTap(); saveSales(); renderSalesList(); renderOverview();
         }
       });
 
-      // Funnel inputs
+      // Funnel inputs (scoped to active project)
       [
         ['gr_fReach', 'reach'],
         ['gr_fClicks', 'clicks'],
@@ -5491,35 +5848,41 @@
         ['gr_fSales', 'sales']
       ].forEach(([elId, key]) => {
         document.getElementById(elId).addEventListener('input', (e) => {
-          grHud.funnel[key] = Math.max(0, Number(e.target.value) || 0);
-          saveHud(); renderFunnel(); renderPulse();
+          const sp = getActiveSpace();
+          if (!sp) return;
+          sp.funnel[key] = Math.max(0, Number(e.target.value) || 0);
+          saveHud(); renderFunnel(); renderOverview();
         });
       });
 
       document.getElementById('gr_resetFunnelBtn').addEventListener('click', () => {
-        grHud.funnel = { reach: 0, clicks: 0, leads: 0, sales: 0 };
-        Object.keys(grHud.channels).forEach(k => { grHud.channels[k] = { actions: 0, leads: 0 }; });
-        grTap(); saveHud(); renderFunnel(); renderTrafficChannels(); renderPulse();
+        getScopedSpaces().forEach(s => {
+          s.funnel = { reach: 0, clicks: 0, leads: 0, sales: 0 };
+          s.channels = {};
+        });
+        grTap(); saveHud(); renderFunnel(); renderTrafficChannels(); renderOverview();
         grToast('ВОРОНКА НЕДЕЛИ ОБНУЛЕНА');
       });
 
       // Traffic channels clicks
       document.getElementById('gr_trafficChannelsGrid').addEventListener('click', (e) => {
+        const targetSp = getActiveSpace() || grHud.spaces[0];
+        if (!targetSp) return;
         const actBtn = e.target.closest('[data-gr-ch-act]');
         if (actBtn) {
           const id = actBtn.dataset.grChAct;
-          if (!grHud.channels[id]) grHud.channels[id] = { actions: 0, leads: 0 };
-          grHud.channels[id].actions += 1;
+          if (!targetSp.channels[id]) targetSp.channels[id] = { actions: 0, leads: 0 };
+          targetSp.channels[id].actions += 1;
           grTap(); saveHud(); renderTrafficChannels();
           return;
         }
         const leadBtn = e.target.closest('[data-gr-ch-lead]');
         if (leadBtn) {
           const id = leadBtn.dataset.grChLead;
-          if (!grHud.channels[id]) grHud.channels[id] = { actions: 0, leads: 0 };
-          grHud.channels[id].leads += 1;
-          grHud.funnel.leads = (Number(grHud.funnel.leads) || 0) + 1;
-          grSuccess(); saveHud(); renderTrafficChannels(); renderFunnel(); renderPulse();
+          if (!targetSp.channels[id]) targetSp.channels[id] = { actions: 0, leads: 0 };
+          targetSp.channels[id].leads += 1;
+          targetSp.funnel.leads = (Number(targetSp.funnel.leads) || 0) + 1;
+          grSuccess(); saveHud(); renderTrafficChannels(); renderFunnel(); renderOverview();
         }
       });
 
@@ -5551,7 +5914,7 @@
         document.getElementById('gr_projTitle').value = '';
         document.getElementById('gr_projGoal').value = '';
         document.getElementById('gr_addProjectForm').classList.add('hidden');
-        grSuccess(); saveHud(); renderProjects(); renderPulse();
+        grSuccess(); saveHud(); renderProjects(); renderOverview();
         grToast('ПРОЕКТ ДОБАВЛЕН');
       });
 
@@ -5563,21 +5926,21 @@
             if (p) {
               const idx = GR_STAGES.findIndex(s => s.id === p.stage);
               p.stage = GR_STAGES[(idx + 1) % GR_STAGES.length].id;
-              grTap(); saveHud(); renderProjects(); renderPulse();
+              grTap(); saveHud(); renderProjects(); renderOverview();
             }
             return;
           }
           const delBtn = e.target.closest('[data-gr-proj-del]');
           if (delBtn) {
             grHud.projects = grHud.projects.filter(x => x.id !== delBtn.dataset.grProjDel);
-            grTap(); saveHud(); renderProjects(); renderPulse();
+            grTap(); saveHud(); renderProjects(); renderOverview();
           }
         });
       });
 
       // Refresh live wallet metrics whenever user switches to Growth tab
       window.addEventListener('nomad:appmode', (e) => {
-        if (e.detail === 'growth') renderPulse();
+        if (e.detail === 'growth') renderOverview();
       });
 
       renderGrAll();
