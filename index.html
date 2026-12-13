@@ -940,8 +940,8 @@
       <section class="cyber-panel hud-corners scan-grid rounded-2xl p-3.5 sm:p-4 space-y-3" style="--glow: rgba(165, 128, 242, 0.28); --accent-edge: #ad8cf7;">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-baseline gap-2.5 min-w-0">
-            <span class="font-heading text-xs sm:text-sm tracking-widest uppercase text-white">РАДАР</span>
-            <span class="text-xs truncate" style="color:#aba5c9;">сводка проектов, продаж и аудитории</span>
+            <span class="font-heading text-xs sm:text-sm tracking-widest uppercase text-white">ОБЗОР</span>
+            <span class="text-xs truncate" style="color:#aba5c9;">проекты, продажи и аудитория</span>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button id="gr_syncWalletBtn" type="button" class="cyber-btn px-2.5 py-1 rounded-xl text-[11px] font-bold uppercase tracking-wider cursor-pointer" style="color:#ffbe73;">КОШЕЛЁК</button>
@@ -5320,7 +5320,7 @@
         const totalDelta = grHud.audience.reduce((a, c) => a + (Number(c.delta) || 0), 0);
         const paidSum = grSales.filter(s => s.curr === curr && s.paid).reduce((a, s) => a + (Number(s.amount) || 0), 0);
         const lines = [
-          'N0MAD L3DG3R // РАДАР МЕДИА И ПРОЕКТОВ',
+          'N0MAD L3DG3R // ОБЗОР МЕДИА И ПРОЕКТОВ',
           `АУДИТОРИЯ: ${grFmtNum(totalSubs)} (${totalDelta >= 0 ? '+' : ''}${grFmtNum(totalDelta)} за 7 дн)`,
           `ВОРОНКА 7 ДН: охваты ${grFmtNum(grHud.funnel.reach)} -> клики ${grFmtNum(grHud.funnel.clicks)} -> лиды ${grFmtNum(grHud.funnel.leads)} -> продажи ${grFmtNum(grHud.funnel.sales)}`,
           `ПРИХОД (${curr}): ${grFmtMoney(paidSum, curr)} / цель ${grFmtMoney(grHud.monthGoal, curr)}`
