@@ -1258,7 +1258,7 @@
                 <div class="flex items-center gap-1 shrink-0">
                   <button type="button" data-gr-scen="s50" class="gr-scen-btn chip-filter px-2 py-1 rounded-xl text-[10px] font-bold uppercase cursor-pointer">30К / 50К</button>
                   <button type="button" data-gr-scen="s90" class="gr-scen-btn chip-filter px-2 py-1 rounded-xl text-[10px] font-bold uppercase cursor-pointer">СВЯЗКИ 70К</button>
-                  <button type="button" data-gr-scen="ladder" class="gr-scen-btn chip-filter px-2 py-1 rounded-xl text-[10px] font-bold uppercase cursor-pointer">ЛЕСТНИЦА</button>
+                  <button type="button" data-gr-scen="ladder" class="gr-scen-btn chip-filter px-2 py-1 rounded-xl text-[10px] font-bold uppercase cursor-pointer">БАЛАНС</button>
                 </div>
               </div>
 
@@ -5201,16 +5201,15 @@
       }
 
       const GR_GAME_BLOCKS = [
-        { id: 't5', title: 'ЛЁГКИЙ ВХОД: ТЕСТ 3 REELS', price: 5000, sub: 'быстрый тест -> переход в 30 reels', color: '#cbb2ff' },
         { id: 'l50', title: 'ЛЕНДИНГ (ДО 10 БЛОКОВ)', price: 30000, sub: '24–48ч · авторская дизайн-система', color: '#92b6ff' },
         { id: 'r50', title: 'ПАКЕТ 30 REELS', price: 50000, sub: '~1 660 ₽ / ролик · контент на месяц', color: '#f792bd' },
         { id: 'b90', title: 'СВЯЗКА: САЙТ + 30 REELS', price: 70000, sub: 'выгода 10к · сайт до 10 бл. + 30 reels', color: '#ffbe73' }
       ];
 
       const GR_GAME_SCENARIOS = {
-        s50: { t5: 0, l50: 10, r50: 4, b90: 0 },
-        s90: { t5: 0, l50: 0, r50: 3, b90: 5 },
-        ladder: { t5: 4, l50: 3, r50: 5, b90: 2 }
+        s50: { l50: 10, r50: 4, b90: 0 },
+        s90: { l50: 0, r50: 3, b90: 5 },
+        ladder: { l50: 3, r50: 4, b90: 3 }
       };
 
       const GR_DAILY_QUESTS = [
@@ -5241,7 +5240,7 @@
           id: 'sc_tg',
           title: 'TELEGRAM-ЧАТ',
           color: '#92b6ff',
-          text: 'привет! сделаю стильный лендинг до 10 блоков за 48ч (30 000 ₽) или пакет 30 reels на месяц под ключ (50 000 ₽, можно начать с теста 3 ролика за 5 000 ₽). вместе — 70 000 ₽. вот 2 живых примера: [ссылка]. могу сегодня собрать превью первого экрана — скинуть?'
+          text: 'привет! сделаю стильный лендинг до 10 блоков за 48ч (30 000 ₽) или пакет 30 reels на месяц под ключ (50 000 ₽). вместе — 70 000 ₽. вот 2 живых примера: [ссылка]. могу сегодня собрать превью первого экрана — скинуть?'
         },
         {
           id: 'sc_th',
@@ -5254,7 +5253,7 @@
       /* --- STATE --- */
       function getDefaultGame() {
         return {
-          mix: { t5: 0, l50: 0, r50: 3, b90: 5 },
+          mix: { l50: 0, r50: 3, b90: 5 },
           xp: 0,
           streak: 0,
           lastDay: '',
