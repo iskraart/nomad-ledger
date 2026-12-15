@@ -1201,27 +1201,46 @@
           <!-- TAB 0: INTERACTIVE 500K CONSTRUCTOR & DAILY QUESTS GAME -->
           <section id="gr_tab_builder" class="space-y-3">
 
-            <!-- Daily Mission & XP Status Bar -->
+            <!-- Grounded Action Counter to Next Payment & Goal -->
             <div class="cyber-panel hud-corners scan-grid rounded-2xl p-4 space-y-3" style="--glow: rgba(242, 158, 76, 0.26); --accent-edge: #f29e4c;">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
-                  <span id="gr_gameRankTitle" class="text-xs font-bold tracking-widest uppercase" style="color:#ffbe73;">УРОВЕНЬ 1 // СТАРТ</span>
+                  <span class="text-xs font-bold tracking-widest uppercase" style="color:#ffbe73;">ДЕЙСТВИЯ ДО ОПЛАТЫ</span>
                   <span id="gr_gameStreakBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tabular-nums" style="background: rgba(110,152,247,0.18); color:#92b6ff;">СЕРИЯ: 0 ДН</span>
                 </div>
-                <div class="flex items-center gap-2 shrink-0 text-[11px] tabular-nums">
-                  <span style="color:#cbb2ff;"><strong id="gr_gameXpBig">0</strong> XP</span>
-                  <button id="gr_gameResetDayBtn" type="button" class="cyber-btn px-2 py-0.5 rounded-lg text-[10px] uppercase cursor-pointer" style="color:#9d97bd;">СБРОС ДНЯ</button>
+                <button id="gr_gameResetDayBtn" type="button" class="cyber-btn px-2 py-0.5 rounded-lg text-[10px] uppercase cursor-pointer" style="color:#9d97bd;">СБРОС ДНЯ</button>
+              </div>
+
+              <!-- 3 Real Counters: Touches to Next Pay / Dialogs / Paid Deals -->
+              <div class="grid grid-cols-3 gap-2">
+                <div class="rounded-xl p-2.5 space-y-0.5" style="background: rgba(10,11,26,0.86); border: 1px solid rgba(110,152,247,0.34);">
+                  <div class="text-[9px] font-bold uppercase" style="color:#92b6ff;">КАСАНИЯ ДО ОПЛАТЫ</div>
+                  <div id="gr_toNextPayTouches" class="font-display text-base sm:text-lg font-bold tabular-nums text-white">0 / 20</div>
+                  <div id="gr_toNextPayTouchesSub" class="text-[10px] tabular-nums" style="color:#9d97bd;">осталось 20</div>
+                </div>
+                <div class="rounded-xl p-2.5 space-y-0.5" style="background: rgba(10,11,26,0.86); border: 1px solid rgba(230,108,159,0.34);">
+                  <div class="text-[9px] font-bold uppercase" style="color:#f792bd;">ЖИВЫЕ ДИАЛОГИ</div>
+                  <div id="gr_toNextPayLeads" class="font-display text-base sm:text-lg font-bold tabular-nums text-white">0 / 4</div>
+                  <div id="gr_toNextPayLeadsSub" class="text-[10px] tabular-nums" style="color:#9d97bd;">осталось 4</div>
+                </div>
+                <div class="rounded-xl p-2.5 space-y-0.5" style="background: rgba(10,11,26,0.86); border: 1px solid rgba(242,158,76,0.40);">
+                  <div class="text-[9px] font-bold uppercase" style="color:#ffbe73;">ОПЛАТЫ / ЦЕЛЬ</div>
+                  <div id="gr_goalDealsDone" class="font-display text-base sm:text-lg font-bold tabular-nums glow-amber">0 / 8</div>
+                  <div id="gr_goalRubLeft" class="text-[10px] tabular-nums truncate" style="color:#9d97bd;">осталось 500К ₽</div>
                 </div>
               </div>
 
-              <!-- Daily Mission Progress -->
+              <!-- Progress to Next Payment -->
               <div class="space-y-1">
                 <div class="flex items-center justify-between text-xs">
-                  <span style="color:#c9c3e2;">МИССИЯ ДНЯ (НОРМА КАСАНИЙ)</span>
+                  <span style="color:#c9c3e2;">ШАГ ДО БЛИЖАЙШЕЙ ОПЛАТЫ</span>
                   <span id="gr_dayQuestPct" class="font-display text-xs tabular-nums" style="color:#ffbe73;">0%</span>
                 </div>
                 <div class="w-full h-2.5 rounded-full overflow-hidden p-0.5" style="background: rgba(6,7,18,0.95); border: 1px solid rgba(168,148,236,0.28);">
                   <div id="gr_dayQuestBar" class="reactor-bar h-full rounded-full transition-all duration-300" style="width: 0%;"></div>
+                </div>
+                <div id="gr_calibrationNote" class="text-[10px] leading-snug" style="color:#9d97bd;">
+                  ориентир рынка: ~20 касаний -> ~4 диалога -> 1 оплата (после 1-й оплаты пересчитается на твой факт).
                 </div>
               </div>
 
@@ -5194,20 +5213,12 @@
       };
 
       const GR_DAILY_QUESTS = [
-        { id: 'dm', label: 'DM + ПРОТОТИП', goal: 3, xp: 40, chId: 'outreach', isLead: false, weight: 2, color: '#ffbe73', hint: '20 мин первый экран -> ссылка в лс' },
-        { id: 'tg', label: 'TELEGRAM-ЧАТ', goal: 5, xp: 20, chId: 'tg_chats', isLead: false, weight: 1, color: '#92b6ff', hint: 'отклик + 2 демо + превью' },
-        { id: 'th', label: 'ПОСТ В THREADS', goal: 1, xp: 30, chId: 'threads', isLead: false, weight: 1.5, color: '#cbb2ff', hint: 'кейс до/после или разбор вкуса' },
-        { id: 'av', label: 'АВИТО / ОТВЕТ', goal: 1, xp: 20, chId: 'avito', isLead: false, weight: 1, color: '#92b6ff', hint: 'поднять объявление / закрыть диалог' },
-        { id: 'lead', label: 'ЖИВОЙ ДИАЛОГ', goal: 2, xp: 50, chId: 'outreach', isLead: true, weight: 0, color: '#f792bd', hint: 'переписка или созвон с клиентом' },
-        { id: 'deal', label: 'ЗАКРЫТА СДЕЛКА', goal: 1, xp: 150, chId: null, isLead: false, weight: 0, color: '#ffbe73', hint: 'перейти к фиксации оплаты в кошелёк' }
-      ];
-
-      const GR_GAME_RANKS = [
-        { xp: 0, title: 'УРОВЕНЬ 1 // СТАРТ' },
-        { xp: 250, title: 'УРОВЕНЬ 2 // РАЗГОН' },
-        { xp: 700, title: 'УРОВЕНЬ 3 // АРТ-ДИРЕКТОР' },
-        { xp: 1500, title: 'УРОВЕНЬ 4 // МАГНИТ 500К' },
-        { xp: 3000, title: 'УРОВЕНЬ 5 // СТУДИЯ В КАРМАНЕ' }
+        { id: 'dm', label: 'DM + ПРОТОТИП', goal: 3, tag: '+1 КАСАНИЕ', chId: 'outreach', isLead: false, color: '#ffbe73', hint: '20 мин первый экран -> ссылка в лс' },
+        { id: 'tg', label: 'TELEGRAM-ЧАТ', goal: 5, tag: '+1 КАСАНИЕ', chId: 'tg_chats', isLead: false, color: '#92b6ff', hint: 'отклик + 2 демо + превью' },
+        { id: 'th', label: 'ПОСТ В THREADS', goal: 1, tag: '+1 КАСАНИЕ', chId: 'threads', isLead: false, color: '#cbb2ff', hint: 'кейс до/после или разбор вкуса' },
+        { id: 'av', label: 'АВИТО / ОТВЕТ', goal: 1, tag: '+1 КАСАНИЕ', chId: 'avito', isLead: false, color: '#92b6ff', hint: 'поднять объявление / закрыть диалог' },
+        { id: 'lead', label: 'ЖИВОЙ ДИАЛОГ', goal: 2, tag: '+1 ДИАЛОГ', chId: 'outreach', isLead: true, color: '#f792bd', hint: 'переписка или созвон с клиентом' },
+        { id: 'deal', label: 'ЗАКРЫТА ОПЛАТА', goal: 1, tag: 'В КОШЕЛЁК', chId: null, isLead: false, color: '#ffbe73', hint: 'зафиксировать реальный приход' }
       ];
 
       const GR_SCRIPTS = [
@@ -5235,7 +5246,8 @@
       function getDefaultGame() {
         return {
           mix: { l50: 0, r50: 3, b90: 5 },
-          xp: 0,
+          mTouches: 0,
+          mLeads: 0,
           streak: 0,
           lastDay: '',
           dayIso: grTodayIso(),
@@ -5316,7 +5328,8 @@
         const isSameDay = rawGame.dayIso === today;
         const game = {
           mix: { ...defGame.mix, ...(rawGame.mix || {}) },
-          xp: Math.max(0, Number(rawGame.xp) || 0),
+          mTouches: Math.max(0, Number(rawGame.mTouches) || 0),
+          mLeads: Math.max(0, Number(rawGame.mLeads) || 0),
           streak: Math.max(0, Number(rawGame.streak) || 0),
           lastDay: rawGame.lastDay || '',
           dayIso: today,
@@ -5880,7 +5893,7 @@
           : '<div class="text-[11px]" style="color:#787299;">добавь идею скита или короткометражки</div>';
       }
 
-      /* --- RENDER: 500K CONSTRUCTOR & DAILY QUESTS GAME --- */
+      /* --- RENDER: 500K CONSTRUCTOR & GROUNDED ACTION COUNTER --- */
       function renderGameBuilder() {
         const g = grHud.game;
         const mix = g.mix;
@@ -5893,9 +5906,24 @@
           totalDeals += qty;
           totalSum += qty * b.price;
         });
-        // Reverse funnel math: CR lead->sale = 20% (5 leads per deal), CR touch->lead = 25% (4 touches per lead)
-        const leadsNeed = totalDeals * 5;
-        const touchesNeed = leadsNeed * 4;
+
+        // 2. Real paid deals & self-calibrating funnel
+        const paidSales = grSales.filter(s => s.paid && s.curr === 'RUB');
+        const paidCount = paidSales.length;
+        const paidRub = paidSales.reduce((a, s) => a + (Number(s.amount) || 0), 0);
+        const targetRub = totalSum > 0 ? totalSum : 500000;
+        const leftRub = Math.max(0, targetRub - paidRub);
+
+        const mTouches = Math.max(0, Number(g.mTouches) || 0);
+        const mLeads = Math.max(0, Number(g.mLeads) || 0);
+
+        // Realistic baseline: 20 touches -> 4 dialogs -> 1 paid deal; auto-calibrates once >= 1 paid deal & >= 5 touches
+        const calibrated = paidCount >= 1 && mTouches >= 5;
+        const touchesPerDeal = calibrated ? Math.max(4, Math.round(mTouches / paidCount)) : 20;
+        const leadsPerDeal = calibrated ? Math.max(1, Math.round(Math.max(mLeads, paidCount) / paidCount)) : 4;
+
+        const leadsNeed = totalDeals * leadsPerDeal;
+        const touchesNeed = totalDeals * touchesPerDeal;
         const dailyNorm = Math.max(1, Math.ceil(touchesNeed / 22));
         const mixPct = Math.min(100, Math.round((totalSum / 500000) * 100));
 
@@ -5906,22 +5934,29 @@
         document.getElementById('gr_mixDailyNorm').textContent = String(dailyNorm);
         document.getElementById('gr_mixReactorBar').style.width = `${mixPct}%`;
 
-        // 2. Rank, XP, Streak & Daily Mission
-        let rankObj = GR_GAME_RANKS[0];
-        GR_GAME_RANKS.forEach(r => { if (g.xp >= r.xp) rankObj = r; });
-        document.getElementById('gr_gameRankTitle').textContent = rankObj.title;
+        // Progress toward the NEXT single payment
+        const cycleTouches = mTouches === 0 ? 0 : (mTouches % touchesPerDeal === 0 ? touchesPerDeal : mTouches % touchesPerDeal);
+        const leftTouches = Math.max(0, touchesPerDeal - cycleTouches);
+        const cycleLeads = mLeads === 0 ? 0 : (mLeads % leadsPerDeal === 0 ? leadsPerDeal : mLeads % leadsPerDeal);
+        const leftLeads = Math.max(0, leadsPerDeal - cycleLeads);
+        const nextPayPct = Math.min(100, Math.round((cycleTouches / touchesPerDeal) * 100));
+
         document.getElementById('gr_gameStreakBadge').textContent = `СЕРИЯ: ${g.streak} ДН`;
-        document.getElementById('gr_gameXpBig').textContent = grFmtNum(g.xp);
+        document.getElementById('gr_toNextPayTouches').textContent = `${cycleTouches} / ${touchesPerDeal}`;
+        document.getElementById('gr_toNextPayTouchesSub').textContent = leftTouches > 0 ? `осталось ${leftTouches}` : 'норма на оплату собрана';
+        document.getElementById('gr_toNextPayLeads').textContent = `${cycleLeads} / ${leadsPerDeal}`;
+        document.getElementById('gr_toNextPayLeadsSub').textContent = leftLeads > 0 ? `осталось ${leftLeads}` : 'достаточно для сделки';
+        document.getElementById('gr_goalDealsDone').textContent = `${paidCount} / ${Math.max(1, totalDeals)}`;
+        document.getElementById('gr_goalRubLeft').textContent = leftRub > 0 ? `осталось ${grFmtShortRub(leftRub)}` : 'цель закрыта';
 
+        document.getElementById('gr_dayQuestPct').textContent = `${nextPayPct}% (${cycleTouches}/${touchesPerDeal})`;
+        document.getElementById('gr_dayQuestBar').style.width = `${nextPayPct}%`;
+        document.getElementById('gr_calibrationNote').textContent = calibrated
+          ? `твоя реальная статистика: 1 оплата каждые ~${touchesPerDeal} касаний и ~${leadsPerDeal} диалогов (всего: ${mTouches} касаний, ${mLeads} диалогов).`
+          : `ориентир рынка: ~${touchesPerDeal} касаний -> ~${leadsPerDeal} диалога -> 1 оплата (после 1-й оплаты пересчитается на твой факт).`;
+
+        // 3. Action Buttons (no XP, pure real action contribution)
         const acts = g.dayActs || {};
-        const touchCount = (acts.dm || 0) + (acts.tg || 0) + (acts.th || 0) + (acts.av || 0);
-        const dayQuestGoal = Math.max(dailyNorm, 8);
-        const dayPct = Math.min(100, Math.round((touchCount / dayQuestGoal) * 100));
-
-        document.getElementById('gr_dayQuestPct').textContent = `${dayPct}% (${touchCount}/${dayQuestGoal})`;
-        document.getElementById('gr_dayQuestBar').style.width = `${dayPct}%`;
-
-        // 3. Daily Quests Grid
         document.getElementById('gr_dailyQuestsGrid').innerHTML = GR_DAILY_QUESTS.map(q => {
           const curVal = q.id === 'deal' ? grSales.filter(s => s.date === grTodayIso()).length : (acts[q.id] || 0);
           const done = curVal >= q.goal;
@@ -5936,7 +5971,7 @@
                 <div class="text-[10px] truncate" style="color:#aba5c9;">${q.hint}</div>
               </div>
               <div class="text-right shrink-0">
-                <div class="text-[11px] font-display font-bold uppercase" style="color:#cbb2ff;">+${q.xp} XP</div>
+                <div class="text-[10px] font-bold uppercase" style="color:${q.color};">${q.tag}</div>
               </div>
             </button>
           `;
@@ -6367,6 +6402,7 @@
         renderOverview();
         renderSalesList();
         renderFunnel();
+        renderGameBuilder();
         grToast(wantSync ? 'ПРОДАЖА ДОБАВЛЕНА И В КОШЕЛЬКЕ' : 'ПРОДАЖА ДОБАВЛЕНА');
       });
 
@@ -6384,7 +6420,7 @@
           if (s) {
             s.paid = !s.paid;
             if (s.synced) syncSaleToLedger(s);
-            grTap(); saveSales(); renderSalesList(); renderOverview();
+            grTap(); saveSales(); renderSalesList(); renderOverview(); renderGameBuilder();
           }
           return;
         }
@@ -6393,7 +6429,7 @@
           const s = grSales.find(x => x.id === syncBtn.dataset.grSaleSync);
           if (s) {
             syncSaleToLedger(s);
-            grSuccess(); saveSales(); renderSalesList(); renderOverview();
+            grSuccess(); saveSales(); renderSalesList(); renderOverview(); renderGameBuilder();
             grToast('ПЕРЕДАНО В КОШЕЛЁК');
           }
           return;
@@ -6403,7 +6439,7 @@
           const s = grSales.find(x => x.id === delBtn.dataset.grSaleDel);
           if (s && s.synced) removeSaleFromLedger(s);
           grSales = grSales.filter(x => x.id !== delBtn.dataset.grSaleDel);
-          grTap(); saveSales(); renderSalesList(); renderOverview();
+          grTap(); saveSales(); renderSalesList(); renderOverview(); renderGameBuilder();
         }
       });
 
@@ -6546,7 +6582,11 @@
           grHud.game.dayActs = { dm: 0, tg: 0, th: 0, av: 0, lead: 0 };
         }
         grHud.game.dayActs[q.id] = (Number(grHud.game.dayActs[q.id]) || 0) + 1;
-        grHud.game.xp = (Number(grHud.game.xp) || 0) + q.xp;
+        if (q.isLead) {
+          grHud.game.mLeads = (Number(grHud.game.mLeads) || 0) + 1;
+        } else {
+          grHud.game.mTouches = (Number(grHud.game.mTouches) || 0) + 1;
+        }
         if (grHud.game.lastDay !== today) {
           grHud.game.streak = (Number(grHud.game.streak) || 0) + 1;
           grHud.game.lastDay = today;
@@ -6571,7 +6611,7 @@
         renderTrafficChannels();
         renderFunnel();
         renderOverview();
-        grToast(`${q.label} +1 · +${q.xp} XP`);
+        grToast(`${q.label} · ${q.tag}`);
       });
 
       document.getElementById('gr_gameResetDayBtn').addEventListener('click', () => {
