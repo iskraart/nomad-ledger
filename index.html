@@ -833,7 +833,7 @@
               </div>
               <div id="rh_groceryListGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
               <div class="rounded-xl p-3 text-xs leading-relaxed" style="background: rgba(230,108,159,0.10); border: 1px solid rgba(230,108,159,0.36); color:#e5d8e8;">
-                <strong style="color:#f792bd;">СТОП-ЛИСТ:</strong> кофе, цикорий и любые заменители · сахар и сладости · белая мука, дрожжевой хлеб · привозные плоды (авокадо, бананы, манго, киви) · щавель и сырой шпинат (оксалаты для почек) · жёсткие желчегонные (полынь/пижма) и голод &gt; 14–16 ч.
+                <strong style="color:#f792bd;">СТОП-ЛИСТ:</strong> кофе, цикорий и любые заменители · сахар и сладости · белая мука, дрожжевой хлеб · привозные плоды (авокадо, бананы, манго, киви) · щавель и сырой шпинат (оксалаты для почек) · калина и калиновый сироп (роняет давление при 95/65) · жёсткие желчегонные (полынь/пижма) и голод &gt; 14–16 ч.
               </div>
             </div>
           </section>
@@ -887,6 +887,36 @@
                 отмечай сданные анализы и вписывай цифры — потом сверим динамику с 2023 годом и обсудим с врачом.
               </p>
               <div id="rh_labsList" class="space-y-2"></div>
+            </div>
+
+            <div class="cyber-panel hud-corners rounded-2xl p-4 space-y-3" style="--glow: rgba(110, 152, 247, 0.28); --accent-edge: #92b6ff;">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[11px] tracking-widest uppercase" style="color:#92b6ff;">ДЫХАНИЕ // ГЛУБОКОЕ ВОССТАНОВЛЕНИЕ</span>
+                  <h3 class="font-display text-sm uppercase text-white mt-0.5">ПРОТОКОЛ 3×3 (9 ЗАХОДОВ · БАЗА ВИМА ХОФА)</h3>
+                </div>
+                <span id="rh_breathBestBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums" style="background: rgba(110,152,247,0.16); border: 1px solid rgba(110,152,247,0.45); color:#92b6ff;">РЕКОРД: 1:50</span>
+              </div>
+
+              <div class="rounded-xl p-2.5 text-xs leading-relaxed space-y-1" style="background: rgba(12,12,28,0.82); border: 1px solid rgba(168,148,236,0.24); color:#d7d2ee;">
+                <div><strong style="color:#92b6ff;">1 ЗАХОД:</strong> 30 полных вдохов и выдохов животом -> вдох (короткая задержка) -> выдох (длинная задержка до мягкого позыва) -> вдох (короткая задержка) -> выдох и отдых.</div>
+                <div><strong style="color:#cbb2ff;">СТРУКТУРА:</strong> 3 цикла по 3 захода (всего 9 заходов), между циклами отдых длиннее. утром в рабочие дни можно короткую версию (1 цикл = 3 захода).</div>
+                <div><strong style="color:#ffbe73;">ГРАДАЦИЯ ЗАДЕРЖКИ НА ВЫДОХЕ:</strong> 0:30–1:00 база/истощение · 1:00–1:30 уверенный · 1:30–2:30 отличный уровень здорового человека · 2:30–3:00+ спецтренировка.</div>
+                <div style="color:#f792bd;"><strong>БЕЗОПАСНОСТЬ (ДАВЛЕНИЕ 95/65):</strong> строго лёжа или сидя, никогда в воде/стоя, не дожимать до потемнения в глазах.</div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] uppercase" style="color:#9d97bd;">ЗАДЕРЖКА:</span>
+                  <span id="rh_holdTimerDisplay" class="font-display text-base tabular-nums glow-blue">0:00</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button id="rh_holdToggleBtn" type="button" class="cyber-btn px-3 py-1 rounded-xl text-[11px] font-bold cursor-pointer" style="color:#92b6ff;">СТАРТ ЗАДЕРЖКИ</button>
+                  <button id="rh_holdResetBtn" type="button" class="cyber-btn px-2.5 py-1 rounded-xl text-[11px] cursor-pointer" style="color:#f792bd;">СБРОС</button>
+                </div>
+              </div>
+
+              <div id="rh_breathRoundsGrid" class="grid grid-cols-3 sm:grid-cols-9 gap-1.5"></div>
             </div>
 
             <div class="cyber-panel rounded-2xl p-4 space-y-2.5" style="--glow: rgba(110, 152, 247, 0.22);">
@@ -3999,7 +4029,7 @@
       ];
 
       const RH_PILLARS = [
-        { id: 'breath', label: 'ДЫХАНИЕ', sub: 'вим хоф утром / длинный выдох вечером', color: '#92b6ff' },
+        { id: 'breath', label: 'ДЫХАНИЕ', sub: 'протокол 3×3 (9 заходов) / 1×3 утром', color: '#92b6ff' },
         { id: 'clean', label: 'БЕЗ КОФЕИНА И САХАРА', sub: 'чистая вода, травы, без заменителей', color: '#ffbe73' },
         { id: 'alkaline', label: 'МАЛОЕДЕНИЕ И ТАРЕЛКА РФ', sub: 'порция 250–350 г, нутриенты, без заедания', color: '#cbb2ff' },
         { id: 'sound', label: 'ЗВУЧАНИЕ', sub: 'прогуживание 3–5 мин, живой голос', color: '#f792bd' },
@@ -4172,8 +4202,12 @@
           foodFilter: 'ВСЕ',
           strengthMode: 'low',
           cycle: { length: 25, anchorIso: '2026-12-13', manualPhase: null },
+          breathBestSec: 110,
+          breathRounds: {},
           days: {
-            '2026-12-13': { waterMl: 0, pillars: {}, sleep: '23:30 - 8:00', energy: 5, note: '1-й день цикла' }
+            '2026-12-13': { waterMl: 0, pillars: {}, sleep: '23:30 - 8:00', energy: 5, note: '1-й день цикла' },
+            '2026-12-14': { waterMl: 0, pillars: { breath: true }, sleep: '23:00 - 9:40 (+17–19)', energy: 6, note: 'калина уронила давление; дыхание 3×3: 1:50' },
+            '2026-12-15': { waterMl: 0, pillars: {}, sleep: '1:00 - 9:40', energy: 6, note: '3-й день цикла' }
           },
           prepDone: {},
           groceryChecked: {},
@@ -4926,6 +4960,70 @@
         rhTap(); renderFocusTimer();
       });
 
+      /* --- 3x3 BREATHING RECOVERY TRACKER & HOLD STOPWATCH --- */
+      let holdSec = 0;
+      let holdInt = null;
+
+      function fmtSec(s) {
+        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      }
+
+      function renderBreath3x3() {
+        const best = Number(rh.breathBestSec) || 110;
+        document.getElementById('rh_breathBestBadge').textContent = `РЕКОРД: ${fmtSec(best)}`;
+        document.getElementById('rh_holdTimerDisplay').textContent = fmtSec(holdSec);
+        document.getElementById('rh_holdToggleBtn').textContent = holdInt ? 'СТОП ЗАДЕРЖКИ' : 'СТАРТ ЗАДЕРЖКИ';
+
+        if (!rh.breathRounds || typeof rh.breathRounds !== 'object') rh.breathRounds = {};
+        const grid = document.getElementById('rh_breathRoundsGrid');
+        grid.innerHTML = '';
+        for (let r = 1; r <= 9; r++) {
+          const cyc = Math.ceil(r / 3);
+          const done = !!rh.breathRounds[r];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'rh-water-slot rounded-xl py-1.5 px-1 text-center cursor-pointer';
+          btn.dataset.filled = done ? 'true' : 'false';
+          btn.innerHTML = `
+            <div class="text-[10px] font-bold" style="color:${done ? '#ffffff' : '#92b6ff'};">Ц${cyc}·${r}</div>
+            <div class="text-[10px]" style="color:${done ? '#dbe7ff' : '#807a9e'};">${done ? '✓' : '30×'}</div>
+          `;
+          btn.addEventListener('click', () => {
+            rh.breathRounds[r] = !rh.breathRounds[r];
+            rhTap(); saveRh(); renderBreath3x3();
+          });
+          grid.appendChild(btn);
+        }
+      }
+
+      document.getElementById('rh_holdToggleBtn').addEventListener('click', () => {
+        rhTap();
+        if (holdInt) {
+          clearInterval(holdInt); holdInt = null;
+          if (holdSec > (Number(rh.breathBestSec) || 0)) {
+            rh.breathBestSec = holdSec;
+            saveRh();
+            rhToast(`НОВЫЙ РЕКОРД ЗАДЕРЖКИ: ${fmtSec(holdSec)}`);
+          }
+          renderBreath3x3();
+          return;
+        }
+        holdSec = 0;
+        holdInt = setInterval(() => {
+          holdSec += 1;
+          document.getElementById('rh_holdTimerDisplay').textContent = fmtSec(holdSec);
+        }, 1000);
+        renderBreath3x3();
+      });
+
+      document.getElementById('rh_holdResetBtn').addEventListener('click', () => {
+        if (holdInt) { clearInterval(holdInt); holdInt = null; }
+        holdSec = 0;
+        rh.breathRounds = {};
+        rhTap(); saveRh(); renderBreath3x3();
+      });
+
+      renderBreath3x3();
       renderFocusTimer();
       renderRhAll();
       applyAppMode();
