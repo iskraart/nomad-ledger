@@ -5068,11 +5068,10 @@
 
       /* --- STATIC CATALOGS (NOT STORED IN CLOUDSTORAGE) --- */
       const GR_SALE_PRESETS = [
+        { pid: 'sp_cash', title: 'тест 3 reels (лёгкий вход)', amount: 5000, curr: 'RUB', horizon: 'short', vector: 'reels', source: 'avito' },
         { pid: 'sp_cash', title: 'лендинг antigravity', amount: 50000, curr: 'RUB', horizon: 'short', vector: 'sites', source: 'tg_chats' },
-        { pid: 'sp_cash', title: 'пакет 10 reels', amount: 50000, curr: 'RUB', horizon: 'short', vector: 'reels', source: 'threads' },
-        { pid: 'sp_cash', title: 'флагманский сайт', amount: 120000, curr: 'RUB', horizon: 'short', vector: 'sites', source: 'outreach' },
-        { pid: 'sp_cash', title: 'сайт + 10 reels', amount: 150000, curr: 'RUB', horizon: 'short', vector: 'sites', source: 'outreach' },
-        { pid: 'sp_cinema', title: 'продакшн / бренд-скит', amount: 150000, curr: 'RUB', horizon: 'long', vector: 'cinema', source: 'reels_ig' }
+        { pid: 'sp_cash', title: 'пакет 30 reels', amount: 50000, curr: 'RUB', horizon: 'short', vector: 'reels', source: 'threads' },
+        { pid: 'sp_cash', title: 'сайт + 30 reels', amount: 90000, curr: 'RUB', horizon: 'short', vector: 'sites', source: 'outreach' }
       ];
 
       const GR_VECTOR_LABELS = {
@@ -5202,16 +5201,16 @@
       }
 
       const GR_GAME_BLOCKS = [
+        { id: 't5', title: 'ЛЁГКИЙ ВХОД: ТЕСТ 3 REELS', price: 5000, sub: 'быстрый тест -> переход в 30 reels', color: '#cbb2ff' },
         { id: 'l50', title: 'ЛЕНДИНГ ANTIGRAVITY', price: 50000, sub: '2–3 дня · кастомный сайт', color: '#92b6ff' },
-        { id: 'r50', title: 'ПАКЕТ 10 REELS', price: 50000, sub: '5 000 ₽ / ролик · можно в ретейнер', color: '#f792bd' },
-        { id: 'b90', title: 'СВЯЗКА: САЙТ + 10 REELS', price: 90000, sub: 'главный хит · 1 клиент = 90к', color: '#ffbe73' },
-        { id: 'f150', title: 'ФЛАГМАН / ЗАПУСК', price: 150000, sub: 'арт-дирекшн сайта + серия reels', color: '#cbb2ff' }
+        { id: 'r50', title: 'ПАКЕТ 30 REELS', price: 50000, sub: '~1 660 ₽ / ролик · контент на месяц', color: '#f792bd' },
+        { id: 'b90', title: 'СВЯЗКА: САЙТ + 30 REELS', price: 90000, sub: 'главный хит · 1 клиент = 90к', color: '#ffbe73' }
       ];
 
       const GR_GAME_SCENARIOS = {
-        s50: { l50: 5, r50: 5, b90: 0, f150: 0 },
-        s90: { l50: 1, r50: 0, b90: 5, f150: 0 },
-        ladder: { l50: 4, r50: 3, b90: 0, f150: 1 }
+        s50: { t5: 0, l50: 5, r50: 5, b90: 0 },
+        s90: { t5: 0, l50: 1, r50: 0, b90: 5 },
+        ladder: { t5: 4, l50: 2, r50: 4, b90: 2 }
       };
 
       const GR_DAILY_QUESTS = [
@@ -5236,13 +5235,13 @@
           id: 'sc_dm',
           title: 'DM + ПРОТОТИП',
           color: '#ffbe73',
-          text: 'привет! увидела ваш проект — продукт сильный, но текущий сайт и визуал занижают его уровень. за 20 минут собрала живой концепт первого экрана, как это может выглядеть: [ссылка]. если откликается — соберу весь сайт за 3 дня (50 000 ₽) или сразу с пакетом 10 reels (90 000 ₽). глянете?'
+          text: 'привет! увидела ваш проект — продукт сильный, но текущий сайт и визуал занижают его уровень. за 20 минут собрала живой концепт первого экрана, как это может выглядеть: [ссылка]. если откликается — соберу весь сайт за 3 дня (50 000 ₽) или сразу с пакетом 30 reels на месяц (90 000 ₽). глянете?'
         },
         {
           id: 'sc_tg',
           title: 'TELEGRAM-ЧАТ',
           color: '#92b6ff',
-          text: 'привет! сделаю кастомный сайт со вкусом (не шаблонная тильда) за 3 дня или пакет 10 reels под ключ. вот 2 живых примера: [ссылка]. могу сегодня за 2 часа собрать превью первого экрана под вашу нишу — написать в лс?'
+          text: 'привет! сделаю кастомный сайт со вкусом за 3 дня (50 000 ₽) или пакет 30 reels на месяц под ключ (50 000 ₽, можно начать с теста 3 ролика за 5 000 ₽). вот 2 живых примера: [ссылка]. могу сегодня за 2 часа собрать превью первого экрана — написать в лс?'
         },
         {
           id: 'sc_th',
@@ -5255,7 +5254,7 @@
       /* --- STATE --- */
       function getDefaultGame() {
         return {
-          mix: { l50: 1, r50: 0, b90: 5, f150: 0 },
+          mix: { t5: 0, l50: 1, r50: 0, b90: 5 },
           xp: 0,
           streak: 0,
           lastDay: '',
