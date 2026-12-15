@@ -1214,25 +1214,6 @@
                 </div>
               </div>
 
-              <!-- Action-to-Money Value Banner -->
-              <div class="grid grid-cols-3 gap-2 text-center">
-                <div class="rounded-xl p-2" style="background: rgba(10,11,26,0.85); border: 1px solid rgba(110,152,247,0.32);">
-                  <div class="text-[10px] uppercase" style="color:#9d97bd;">1 КАСАНИЕ =</div>
-                  <div id="gr_valPerTouch" class="font-display text-sm sm:text-base font-bold tabular-nums glow-blue mt-0.5">0 ₽</div>
-                </div>
-                <div class="rounded-xl p-2" style="background: rgba(10,11,26,0.85); border: 1px solid rgba(230,108,159,0.34);">
-                  <div class="text-[10px] uppercase" style="color:#9d97bd;">1 ДИАЛОГ =</div>
-                  <div id="gr_valPerLead" class="font-display text-sm sm:text-base font-bold tabular-nums glow-rose mt-0.5">0 ₽</div>
-                </div>
-                <div class="rounded-xl p-2" style="background: rgba(10,11,26,0.85); border: 1px solid rgba(242,158,76,0.40);">
-                  <div class="text-[10px] uppercase" style="color:#9d97bd;">ЗАРАБОТАНО СЕГОДНЯ*</div>
-                  <div id="gr_dayPotentialBig" class="font-display text-sm sm:text-base font-bold tabular-nums glow-amber mt-0.5">0 ₽</div>
-                </div>
-              </div>
-              <div class="text-[10px] leading-snug" style="color:#9d97bd;">
-                *ожидаемая стоимость твоих действий сегодня: каждое касание в avito, threads, telegram и dm статистически приближает оплату на эту сумму.
-              </div>
-
               <!-- Daily Mission Progress -->
               <div class="space-y-1">
                 <div class="flex items-center justify-between text-xs">
@@ -5916,8 +5897,6 @@
         const leadsNeed = totalDeals * 5;
         const touchesNeed = leadsNeed * 4;
         const dailyNorm = Math.max(1, Math.ceil(touchesNeed / 22));
-        const valPerTouch = touchesNeed > 0 ? Math.round(totalSum / touchesNeed) : 0;
-        const valPerLead = leadsNeed > 0 ? Math.round(totalSum / leadsNeed) : 0;
         const mixPct = Math.min(100, Math.round((totalSum / 500000) * 100));
 
         document.getElementById('gr_mixTotalBig').textContent = grFmtMoney(totalSum, 'RUB');
@@ -5927,10 +5906,7 @@
         document.getElementById('gr_mixDailyNorm').textContent = String(dailyNorm);
         document.getElementById('gr_mixReactorBar').style.width = `${mixPct}%`;
 
-        document.getElementById('gr_valPerTouch').textContent = grFmtMoney(valPerTouch, 'RUB');
-        document.getElementById('gr_valPerLead').textContent = grFmtMoney(valPerLead, 'RUB');
-
-        // 2. Rank, XP, Streak & Daily Potential
+        // 2. Rank, XP, Streak & Daily Mission
         let rankObj = GR_GAME_RANKS[0];
         GR_GAME_RANKS.forEach(r => { if (g.xp >= r.xp) rankObj = r; });
         document.getElementById('gr_gameRankTitle').textContent = rankObj.title;
@@ -5939,12 +5915,9 @@
 
         const acts = g.dayActs || {};
         const touchCount = (acts.dm || 0) + (acts.tg || 0) + (acts.th || 0) + (acts.av || 0);
-        const weightedTouches = (acts.dm || 0) * 2 + (acts.tg || 0) * 1 + (acts.th || 0) * 1.5 + (acts.av || 0) * 1;
-        const dayPotential = Math.round(weightedTouches * valPerTouch + (acts.lead || 0) * valPerLead * 0.5);
         const dayQuestGoal = Math.max(dailyNorm, 8);
         const dayPct = Math.min(100, Math.round((touchCount / dayQuestGoal) * 100));
 
-        document.getElementById('gr_dayPotentialBig').textContent = grFmtMoney(dayPotential, 'RUB');
         document.getElementById('gr_dayQuestPct').textContent = `${dayPct}% (${touchCount}/${dayQuestGoal})`;
         document.getElementById('gr_dayQuestBar').style.width = `${dayPct}%`;
 
@@ -5952,9 +5925,6 @@
         document.getElementById('gr_dailyQuestsGrid').innerHTML = GR_DAILY_QUESTS.map(q => {
           const curVal = q.id === 'deal' ? grSales.filter(s => s.date === grTodayIso()).length : (acts[q.id] || 0);
           const done = curVal >= q.goal;
-          const moneyAdd = q.isLead
-            ? grFmtMoney(Math.round(valPerLead * 0.5), 'RUB')
-            : (q.weight > 0 ? grFmtMoney(Math.round(valPerTouch * q.weight), 'RUB') : 'В КОШЕЛЁК');
           return `
             <button type="button" data-gr-quest="${q.id}" class="text-left rounded-xl p-2.5 transition cursor-pointer flex items-center justify-between gap-2"
               style="background: ${done ? 'linear-gradient(135deg, rgba(110,152,247,0.18), rgba(165,128,242,0.22))' : 'rgba(12,13,30,0.84)'}; border: 1px solid ${done ? 'rgba(203,178,255,0.68)' : 'rgba(168,148,236,0.24)'};">
@@ -5966,8 +5936,7 @@
                 <div class="text-[10px] truncate" style="color:#aba5c9;">${q.hint}</div>
               </div>
               <div class="text-right shrink-0">
-                <div class="text-[11px] font-display font-bold tabular-nums" style="color:#ffbe73;">+${moneyAdd}</div>
-                <div class="text-[9px] font-bold uppercase" style="color:#cbb2ff;">+${q.xp} XP</div>
+                <div class="text-[11px] font-display font-bold uppercase" style="color:#cbb2ff;">+${q.xp} XP</div>
               </div>
             </button>
           `;
